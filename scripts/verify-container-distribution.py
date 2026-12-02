@@ -113,9 +113,22 @@ def verify_bundle(bundle, output):
     missing = set(required) - set(files)
     if missing or manifest not in files:
         raise ValueError("Missing required material or manifest: " + repr(sorted(missing | ({manifest} - set(files)))))
+    external_sources = []
+    for source in bundle.get("externalSources", []):
+        name = safe_path(source["filename"])
+        if "/" in name:
+            raise ValueError("External source must have a plain filename")
+        item = {
+            "localPath": f"external-sources/{identifier}/{name}",
+            "sourceURL": source["url"],
+            "sha256": source["sha256"],
+            "bytes": source["bytes"],
+        }
+        external_sources.append({**source, "verifiedSHA256": fetcher.acquire(item, output)["sha256"]})
     return {"id": identifier, "url": bundle["url"], "sha256": acquired["digest"], "bytes": acquired["bytes"],
             "manifestPath": manifest, "manifestSHA256": files[manifest]["sha256"],
-            "requiredMembersVerified": True, "verifiedMemberCount": len(files), "verifiedMembers": files}
+            "requiredMembersVerified": True, "verifiedMemberCount": len(files), "verifiedMembers": files,
+            "externalSources": external_sources}
 
 
 def require_bundles(identifiers, bundles):
@@ -227,7 +240,10 @@ def write_distribution_materials(lock, bundles, receipt, output, repository):
                     raise ValueError("An original notice is absent from the verified bundle")
                 body = archive.extractfile(name).read()
                 notices.append("\n\nOriginal notice member: " + item["id"] + ":" + name + "\n\n" + body.decode("utf-8"))
-        sources.append({key: item[key] for key in ("id", "url", "sha256", "bytes", "noticeMembers")})
+        source = {key: item[key] for key in ("id", "url", "sha256", "bytes", "noticeMembers")}
+        if bundles[item["id"]]["externalSources"]:
+            source["externalSources"] = bundles[item["id"]]["externalSources"]
+        sources.append(source)
     (output / "NOTICES.txt").write_bytes("".join(notices).encode("utf-8"))
     inspector.write_json(output / "source-materials.json", {
         "schemaVersion": 1, "archiveSHA256": receipt["archiveSHA256"], "images": receipt["images"],

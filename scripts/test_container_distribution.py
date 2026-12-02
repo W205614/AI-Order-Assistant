@@ -141,6 +141,27 @@ class ContainerDistributionTest(unittest.TestCase):
         self.assertEqual(sources["images"], result["images"])
         self.assertEqual(hashes["noticesSHA256"], gate.sha256(self.output / "NOTICES.txt"))
 
+    def test_external_source_is_verified_and_listed_with_original_notices(self):
+        bundle = self.lock["bundles"][0]
+        bundle["noticeMembers"] = ["LICENSE"]
+        content = b"official source input"
+        external = self.output / "external-sources" / bundle["id"] / "source.tar.gz"
+        external.parent.mkdir(parents=True)
+        external.write_bytes(content)
+        bundle["externalSources"] = [{
+            "filename": external.name, "url": "https://example.test/source.tar.gz",
+            "bytes": len(content), "sha256": digest(content),
+        }]
+        (self.repository / "LICENSE").write_text("Project MIT license", encoding="utf-8")
+        result = self.verify()
+        reviewed = gate.verify_bundle(bundle, self.output)
+        gate.write_distribution_materials(self.lock, {bundle["id"]: reviewed}, result, self.output, self.repository)
+        source = json.loads((self.output / "source-materials.json").read_text(encoding="utf-8"))["materials"][0]
+        self.assertEqual(source["externalSources"][0]["verifiedSHA256"], digest(content))
+        external.write_bytes(b"incorrect source")
+        with self.assertRaisesRegex(ValueError, "Material size mismatch"):
+            gate.verify_bundle(bundle, self.output)
+
     def test_missing_original_notice_blocks_distribution_materials(self):
         result = self.verify()
         self.lock["bundles"][0]["noticeMembers"] = ["missing-NOTICE"]

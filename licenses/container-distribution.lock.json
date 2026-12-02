@@ -549,15 +549,20 @@
     "0a55dc8f6505597af0b48e9d45798d55ce84d2f9d41c986cca8e2cd806b4443f",
     "10f40061031ab9ce9d527757ee86d7ee2f606bd6784ebcee0759a71920e2b3c5",
     "119ccfd8f10282b7c5d4b2c08c76a76ff8cf5afc853f7ffd7b220591857bb9f6",
+    "18777f0842a632b5ed8cf026c44f221ac6e19d21c3217163eb2a8d100b23db2d",
     "1a1eeb67510dad304138c2b746b74896d486b992cbc38dbf3f7713307fe0ab78",
     "1de00bababbbe1ff03a598b83f18d6353a483ceebb7881393b2279f582f54e27",
+    "1f4fa4c1883947d73370af7e65be50a5260f68690305cf80f6ce33e83daef1ad",
     "2408114f75ab3ec9d51e9805f33e06810983387fa905a4073dd01f35657e8921",
     "2df8b880aa220f9826e04698bed321cb38674f3e31880d6c7082a435485a5114",
+    "342e90b5d70f31748929f52f99456b6be4ce76ace1e117a1171218e55e0b89da",
     "39d9a7191ab8cb4412787eb5d43047e14ec12ac2a138d2cba70495c42035a82d",
     "3c721cd5ef8ed5a54bcd14e6a25d5a1879e7e9e1e9ee4bac243e4678eed3e9c4",
     "41546aefb19d31d685b3fb0a973f4fce3231196e973e226047772b244e4b82e2",
     "450ac0169df1402959f3b5b06122b410df5ed8d5fb60e96cc388f8cfbadd8697",
+    "4b0eebaaba39bc5fe1469accb939b61f92aef6d5d351005f3f6fbe446a9b3bd5",
     "59f8f3d94cf901d35b63c27ac2c1ce39d2eea41e836b79c7d31a1104292e94d3",
+    "5ec61eddc304ee3d3ddeb85182118137dcc7c61a6ff6bdb2ae20c55ad356f5a3",
     "5f66c2cded461e401e59d4b79c08861058ccda3df28e7bb7b0a42117fb99df83",
     "61f33569051345681ae150ac573e50abce43d3c17853f6185dd5a7f78648d5a9",
     "64950357bb82b30acf5a8ca1701f5dd918c1bbf47e271027e5b4cf6bbc26c1e6",
@@ -565,6 +570,7 @@
     "6ba74b8b3749e9260d0912b014abb8dc464c4f5c9414e8eb26bc1b75b6afc286",
     "6d7d81c1b95293f47cf200b93f1aca29326f3186e93c37ccaa4f54d1a59554e9",
     "7a7bdf9b9021b676b2842657257bb99d77b3047dbb08100600e6616e72e035b6",
+    "8375b8000a49f7c11cf74d4ccc18055ec93cac706b61c029fd477e4d099013fb",
     "83f3f719c14a1b2729264c14d5f3563bfb9599e09cb77e53c0418c025c60bf51",
     "88cb12cee3a7d28570ed46a6230d5c0ff32ba3936ab3b726757ad91abd70fb76",
     "8ec141778485023d10fa68c2a299a8789ec9382e6ec23e8fa19f296b561ea522",
@@ -577,6 +583,7 @@
     "a92edea3ad1a98e5ee3c8a0889c6d9c7c404c7b834c8dc4c526185225f3553a6",
     "aa14eca029d7e136147768eef925c2af6e291def5f68e67ccc15034a55699357",
     "abab3792b17d2bed4502f1e3383e8e41bfde68077d0b555097256968b15cd0c2",
+    "afa45c902325e8a18a76259d9efc71a197e96f42d3f87949d73b8629d1f2eb76",
     "b9526f8bdbb699745d0a2c3f8a3a349c10b9bd29c5993a6b4ca273d61483a76a",
     "b9c6505fb6c2dc58f288586fba695517baa699f7bd81ded089e8dca9b9809a41",
     "bbc46638607e551ffc8e9b4f0b02afb75cd52c8c560b386f7436a42fe840047f",
@@ -633,6 +640,16 @@
         "os",
         "caddy-alpine-20261125",
         "caddy-alpine-20261202"
+      ]
+    },
+    {
+      "path": "lib/apk/db/installed",
+      "sha256": "50a4048cba93ebeef84e31278eca317ea108b4be5a66033680d30b0511e31d99",
+      "bundles": [
+        "os",
+        "caddy-alpine-20261125",
+        "caddy-alpine-20261202",
+        "caddy-openssl-20261202"
       ]
     }
   ],
@@ -20149,7 +20166,56 @@
           "sha256": "8bf9f4caa14f2e0a1ded5f76130bfec07c325e89045e5ba6fc10f890270b5752",
           "bytes": 315
         }
+      ],
+      "noticeMembers": [
+        "apk-tools/original-notices/LICENSE",
+        "busybox/original-notices/LICENSE"
       ]
+    },
+    {
+      "id": "caddy-openssl-20261202",
+      "sha256": "f7da7ace94ea19a0c4a58097cd79fece7f09d757aa7f9317b908ee7fa4162df2",
+      "bytes": 8006,
+      "manifestPath": "MANIFEST.json",
+      "requiredMembers": [
+        {
+          "path": "APKBUILD",
+          "sha256": "151e9608a87571b61b1c718292d866f57a9dbb385419e59a49ebb419450fbb06",
+          "bytes": 7610
+        },
+        {
+          "path": "auxv.patch",
+          "sha256": "0b3a36c0f1b3d8e0adcf02c251374ce4d2578b0c9f4b88207bf85c5c1b58c7d8",
+          "bytes": 2013
+        },
+        {
+          "path": "openssl-fips.post-install",
+          "sha256": "c0a577c5bc04764084adc337135e05bdfc29a641983def7c6514e9dd2affc586",
+          "bytes": 235
+        },
+        {
+          "path": "LICENSE.txt",
+          "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+          "bytes": 10175
+        },
+        {
+          "path": "ORIGIN.json",
+          "sha256": "cf8271dd572a3a7033ec6416c6adfee9ae0d838c33c8921041808b3855d3629c",
+          "bytes": 495
+        }
+      ],
+      "noticeMembers": [
+        "LICENSE.txt"
+      ],
+      "externalSources": [
+        {
+          "filename": "openssl-3.5.10.tar.gz",
+          "url": "https://distfiles.alpinelinux.org/distfiles/v3.23/openssl-3.5.10.tar.gz",
+          "sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
+          "bytes": 53337293
+        }
+      ],
+      "url": "https://raw.githubusercontent.com/W205614/AI-Order-Assistant/46418577d5f8cdf12ae7353f12a3e7aedaaf9aaa/licenses/caddy-openssl-20261202-source-materials.tar.gz"
     }
   ],
   "compiledGoPaths": [
@@ -24648,6 +24714,21 @@
         }
       },
       "bundle": "caddy-alpine-20261202"
+    },
+    "caddyOpenSSL20261202": {
+      "osDatabaseSHA256": "50a4048cba93ebeef84e31278eca317ea108b4be5a66033680d30b0511e31d99",
+      "aportsCommit": "ca300c84a591f8d66fcc58f99b6d72beb42b04c7",
+      "version": "3.5.10-r0",
+      "newNative": {
+        "usr/lib/engines-3/afalg.so": "8375b8000a49f7c11cf74d4ccc18055ec93cac706b61c029fd477e4d099013fb",
+        "usr/lib/engines-3/capi.so": "18777f0842a632b5ed8cf026c44f221ac6e19d21c3217163eb2a8d100b23db2d",
+        "usr/lib/engines-3/loader_attic.so": "afa45c902325e8a18a76259d9efc71a197e96f42d3f87949d73b8629d1f2eb76",
+        "usr/lib/engines-3/padlock.so": "4b0eebaaba39bc5fe1469accb939b61f92aef6d5d351005f3f6fbe446a9b3bd5",
+        "usr/lib/libcrypto.so.3": "342e90b5d70f31748929f52f99456b6be4ce76ace1e117a1171218e55e0b89da",
+        "usr/lib/libssl.so.3": "5ec61eddc304ee3d3ddeb85182118137dcc7c61a6ff6bdb2ae20c55ad356f5a3",
+        "usr/lib/ossl-modules/legacy.so": "1f4fa4c1883947d73370af7e65be50a5260f68690305cf80f6ce33e83daef1ad"
+      },
+      "bundle": "caddy-openssl-20261202"
     }
   },
   "schemaVersion": 1,
