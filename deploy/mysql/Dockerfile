@@ -9,6 +9,7 @@ RUN go mod download \
     && CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -ldflags='-s -w' -o /out/gosu .
 
 FROM scratch AS runtime-rpms
+ADD --checksum=sha256:8ba774bbc930c441df492a80c894b37ed69729dcc6751ed096bfb5e434faddc9 https://yum.oracle.com/repo/OracleLinux/OL9/baseos/latest/x86_64/getPackage/sqlite-libs-3.34.1-12.el9_9.x86_64.rpm /runtime-rpms/sqlite-libs-3.34.1-12.el9_9.x86_64.rpm
 ADD --checksum=sha256:23638b167b22d02f086de25c38a2d6d9ec4f0c436ff0e84976d115262c5f2e36 https://yum.oracle.com/repo/OracleLinux/OL9/baseos/latest/x86_64/getPackage/curl-7.76.1-44.el9_9.1.x86_64.rpm /runtime-rpms/curl-7.76.1-44.el9_9.1.x86_64.rpm
 ADD --checksum=sha256:055159674ff959959d02f694406faccbf23c1be08786d7ce72111f42de5f7618 https://yum.oracle.com/repo/OracleLinux/OL9/baseos/latest/x86_64/getPackage/glib2-2.68.4-29.el9_9.1.x86_64.rpm /runtime-rpms/glib2-2.68.4-29.el9_9.1.x86_64.rpm
 ADD --checksum=sha256:18404803e37c8f17b0f32ffac1a248e60879163017fd1960c0ead1a6f10704c8 https://yum.oracle.com/repo/OracleLinux/OL9/baseos/latest/x86_64/getPackage/glibc-2.34-290.0.1.el9_9.x86_64.rpm /runtime-rpms/glibc-2.34-290.0.1.el9_9.x86_64.rpm
@@ -56,3 +57,4 @@ RUN gosu --version \
     && mysql --version \
     && mysqldump --version \
     && mysqladmin --version
+
