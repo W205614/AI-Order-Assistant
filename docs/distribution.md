@@ -1,21 +1,21 @@
 # 应用分发
 
-应用通过 Gateway、Agent 两张 Docker/OCI 镜像交付。源码、镜像身份、验证和对应许可材料见 [v0.2.2 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.2)。Maven 用于 Java 源码构建和测试。
+应用通过 Gateway、Agent 两张 Docker/OCI 镜像交付。源码、镜像身份、验证和对应许可材料见 [v0.2.4 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.4)。Maven 用于 Java 源码构建和测试。
 
-## 当前版本 v0.2.2
+## 当前版本 v0.2.4
 
-本版完善推荐组合失效后的加购提示，并验证售罄、价格变化和店铺暂停接单时的跨店加购拦截、重新报价与确认。数据库使用 Flyway V11。已有数据库先准备备份并独立恢复，再按[升级步骤](#已有数据的升级)切换。
+本版升级 Tomcat、Temurin 和 FastAPI，固定已使用的 Aliyun Tea，并修复 MySQL 配套镜像中的 Oracle Linux SQLite 系统库。数据库使用 Flyway V11。已有数据库先准备备份并独立恢复，再按[升级步骤](#已有数据的升级)切换。
 
 ## 版本与镜像身份
 
-平台为 **Linux amd64**。源码 Tag 为 `v0.2.2`。两个镜像都以完整源码 SHA 作为标签，Registry 摘要见 [v0.2.2 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.2)。
+平台为 **Linux amd64**。源码 Tag 为 `v0.2.4`。两个镜像都以完整源码 SHA 作为标签，Registry 摘要见 [v0.2.4 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.4)。
 
 ### GHCR 应用镜像
 
 使用 `仓库:完整源码SHA` 或 `仓库@sha256:manifest摘要` 获取固定版本：
 
 ```powershell
-$source = git rev-parse 'v0.2.2^{commit}'
+$source = git rev-parse 'v0.2.4^{commit}'
 $gateway = "ghcr.io/w205614/ai-order-assistant-gateway:$source"
 $agent = "ghcr.io/w205614/ai-order-assistant-agent:$source"
 docker pull --platform linux/amd64 $gateway
@@ -31,7 +31,7 @@ docker image inspect --format '{{json .RepoDigests}}' $agent
 
 ### 镜像身份与使用验收
 
-候选采用经核验的最终文件系统及运行 `Config` 制作单层镜像，并加入 `/licenses` 原始通知及固定对应源码入口。[v0.2.2 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.2)列出镜像和分发材料。[本版验证](verification/2026-11-27-v0.2.2.md)记录隔离验收和日常升级。
+候选采用经核验的最终文件系统及运行 `Config` 制作单层镜像，并加入 `/licenses` 原始通知及固定对应源码入口。[v0.2.4 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.4)列出镜像和分发材料。[本版验证](verification/2026-12-02-v0.2.4.md)记录隔离验收和日常升级。
 
 Docker save可能重新序列化配置JSON，因此运行配置字段相同，不保证配置字节或整个归档SHA相同。image ID在不同存储实现中可能表示manifest或config digest；工具沿实际描述链、按身份类型分别核对，不假设二者相等。拉取和升级使用Release记录的完整仓库manifest摘要，源码SHA、config digest、diffID和归档SHA不能互相替代。
 
@@ -46,7 +46,7 @@ $project = 'ai-order-assistant'
 $envPath = Join-Path $PWD '.env'
 $env:APP_REVISION = git rev-parse HEAD
 .\scripts\initialize-env.ps1 -EnvPath $envPath
-$source = git rev-parse 'v0.2.2^{commit}'
+$source = git rev-parse 'v0.2.4^{commit}'
 $gatewayImage = "ghcr.io/w205614/ai-order-assistant-gateway:$source"
 $agentImage = "ghcr.io/w205614/ai-order-assistant-agent:$source"
 docker pull --platform linux/amd64 $gatewayImage
@@ -78,7 +78,7 @@ foreach ($image in ($images | Sort-Object -Unique)) {
 
 ```bash
 export APP_REVISION="$(git rev-parse HEAD)"
-source="$(git rev-parse 'v0.2.2^{commit}')"
+source="$(git rev-parse 'v0.2.4^{commit}')"
 gateway="ghcr.io/w205614/ai-order-assistant-gateway:$source"
 agent="ghcr.io/w205614/ai-order-assistant-agent:$source"
 docker pull --platform linux/amd64 "$gateway" && docker pull --platform linux/amd64 "$agent"

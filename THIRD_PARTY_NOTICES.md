@@ -83,3 +83,9 @@ Gateway/Agent 候选还核对 Java 依赖、Python 包及原生扩展、OS、JRE
 六个实际升级的 Python 分发为 Click 8.5.1、FastAPI 0.162.2、LangGraph SDK 0.4.14、Pydantic 2.14.3、pydantic-core 2.50.4 和 websockets 17.4。所选官方 wheel 的原始文件（不含安装器生成的 RECORD 与 .pyc 缓存）均与实际候选安装文件逐摘要相同；其他 48 个分发的原始安装文件与 v0.1.3 相同，其 .pyc 缓存仅生成时间头不同，完整编译代码一致。pydantic-core 与 websockets 的两个原生扩展已更新；pydantic-core 的实际 Rust 编译提交仍为 `58cf8f9c35b355199727627d07ae34a4e2846d67`，复用旧集合的完整标准库及编译器原始法律材料。其新 `Cargo.lock` 的 101 个 registry crate 中，95 个与旧集合的名称、版本、checksum 完全一致，六个新增版本另附完整源码和原文，没有 git source。集合保守包含构建、开发与其他平台依赖，不声称所有 crate 都链接在 Linux 扩展中。
 
 新增通知按完整上游原文字节保留，包括源码归档中的独立 NOTICE；历史 Java、Python、Rust、OS、JRE、CPython 与 GNU runtime 材料继续保留。镜像内 `inventories/` 标识当前实际组件，`source-materials.json` 记录固定公共来源与摘要，历史超集不表示每个旧版本仍安装。根 MIT、SBOM、同版本号或地址可访问均不能代替这项匹配。
+
+## v0.2.4 安全补丁材料
+
+Gateway 和 Agent 镜像的对应源码、实际版本与原始许可记录在各自的 `/licenses`。新增 Tomcat、FastAPI、Temurin 和 Alpine 源码由正式发布附件提供。[v0.2.4 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.4)
+
+Caddy 对应材料覆盖 Alpine 3.23 层里的 BusyBox、apk-tools 与 OpenSSL 3.5.10。OpenSSL 上游源码归档由分发锁固定 URL 和 SHA-256，配方与原始许可随项目的 Caddy 材料提供。[容器分发锁](licenses/container-distribution.lock.json)

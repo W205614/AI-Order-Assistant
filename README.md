@@ -21,11 +21,11 @@
 
 ## 当前版本与维护
 
-当前版本为 **[v0.2.2](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.2)**，面向个人学习与本地多角色使用。推荐组合在加购前失效时，页面会提示商品的新旧单价或店铺暂停接单，并引导重新查找组合。数据库使用 Flyway V11。
+当前版本为 **[v0.2.4](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.4)**，面向个人学习与本地多角色使用。本版更新 Gateway、Agent 与 MySQL 配套镜像的安全依赖。数据库使用 Flyway V11。
 
-Gateway 与 Agent 以 **Docker/OCI 镜像**分发，平台为 Linux amd64，镜像标签使用源码 Tag 的完整提交 SHA。镜像摘要、许可材料与当前验收见 [v0.2.2 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.2)。[镜像获取与数据库升级](docs/distribution.md#版本与镜像身份)。
+Gateway 与 Agent 以 **Docker/OCI 镜像**分发，平台为 Linux amd64，镜像标签使用源码 Tag 的完整提交 SHA。镜像摘要、许可材料与当前验收见 [v0.2.4 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.4)。[镜像获取与数据库升级](docs/distribution.md#版本与镜像身份)。
 
-默认运行模拟支付。[v0.2.2 验证](docs/verification/2026-11-27-v0.2.2.md)记录三类重新报价场景、公开镜像验收及 V11 独立恢复。
+默认运行模拟支付。[v0.2.4 验证](docs/verification/2026-12-02-v0.2.4.md)记录公开镜像验收、推荐与下单回归以及 V11 独立恢复。
 
 不使用时停止容器，保留源码、`.env` 和业务数据卷。后续按具体故障、安全问题或明确需求维护；再次运行、修改代码或启用外部服务时，按[运维指南](docs/operations.md)检查配置并执行相关验证。正式服务接入步骤见[上线准入](docs/production-readiness.md)。
 
@@ -46,11 +46,11 @@ Gateway 与 Agent 以 **Docker/OCI 镜像**分发，平台为 Linux amd64，镜�
 **使用发布的应用镜像（Windows PowerShell）**：
 
 ```powershell
-git clone --branch v0.2.2 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
+git clone --branch v0.2.4 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 $env:APP_REVISION = git rev-parse HEAD
 .\scripts\initialize-env.ps1
-$source = git rev-parse 'v0.2.2^{commit}'
+$source = git rev-parse 'v0.2.4^{commit}'
 $gateway = "ghcr.io/w205614/ai-order-assistant-gateway:$source"
 $agent = "ghcr.io/w205614/ai-order-assistant-agent:$source"
 docker pull --platform linux/amd64 $gateway
@@ -81,7 +81,7 @@ $env:APP_REVISION = git rev-parse HEAD
 <summary>Linux：从源码首次部署</summary>
 
 ```bash
-git clone --branch v0.2.2 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
+git clone --branch v0.2.4 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 cp .env.example .env
 # 先按下方说明编辑 .env，再启动
@@ -94,7 +94,7 @@ Linux 使用预构建应用镜像的对应步骤见[应用分发](docs/distribut
 
 </details>
 
-以上命令固定取得稳定版本源码。参与开发时省略 `--branch v0.2.2 --depth 1`，取得默认分支；默认分支可能包含尚未标记发布的修改。
+以上命令固定取得稳定版本源码。参与开发时省略 `--branch v0.2.4 --depth 1`，取得默认分支；默认分支可能包含尚未标记发布的修改。
 
 需要断点调试时，使用 JDK21/Maven 和 Python3.13，按[宿主源码开发](docs/operations.md#宿主源码开发)配置独立数据库、迁移与两个进程。已有数据的镜像升级继续通过 `scripts/release.py` 的备份、独立恢复及迁移门禁，不通过覆盖日常 `latest` 标签代替升级。
 
@@ -239,8 +239,8 @@ LLM_MODEL=gpt-6-luna
 - [开发与协作](CONTRIBUTING.md)：本地环境、修改边界、必要检查与提交材料。
 - [应用分发](docs/distribution.md)：两张 GHCR 应用镜像、源码版本、首次启动、许可材料与按摘要升级。
 - [安全说明](SECURITY.md)：安全问题报告、版本检查与部署配置。
-- [v0.2.2 发布与镜像](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.2)
-- [v0.2.2 验证记录](docs/verification/2026-11-27-v0.2.2.md)
+- [v0.2.4 发布与镜像](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.4)
+- [v0.2.4 验证记录](docs/verification/2026-12-02-v0.2.4.md)
 
 默认启动仍面向本地演示。真实服务以接入配置和本轮验收记录为准；自动派单、平台抽佣及骑手资金结算不在当前范围。商家确认实际食材与后厨交叉接触信息后录入过敏原资料。
 
