@@ -546,9 +546,11 @@
     "01e3b793ecda1146c4853dfa350e0515f2137f380fb9fa2370428f7bf9481148",
     "0245018bc932c56f56702dea6d5c08b19408edee0f1e4205ab0cb7740992b371",
     "04dbcaade0f977029b82c6552bde50614fce305bff3d3e65a964388c30d24f12",
+    "0a55dc8f6505597af0b48e9d45798d55ce84d2f9d41c986cca8e2cd806b4443f",
     "10f40061031ab9ce9d527757ee86d7ee2f606bd6784ebcee0759a71920e2b3c5",
     "119ccfd8f10282b7c5d4b2c08c76a76ff8cf5afc853f7ffd7b220591857bb9f6",
     "1a1eeb67510dad304138c2b746b74896d486b992cbc38dbf3f7713307fe0ab78",
+    "1de00bababbbe1ff03a598b83f18d6353a483ceebb7881393b2279f582f54e27",
     "2408114f75ab3ec9d51e9805f33e06810983387fa905a4073dd01f35657e8921",
     "2df8b880aa220f9826e04698bed321cb38674f3e31880d6c7082a435485a5114",
     "39d9a7191ab8cb4412787eb5d43047e14ec12ac2a138d2cba70495c42035a82d",
@@ -559,16 +561,20 @@
     "5f66c2cded461e401e59d4b79c08861058ccda3df28e7bb7b0a42117fb99df83",
     "61f33569051345681ae150ac573e50abce43d3c17853f6185dd5a7f78648d5a9",
     "64950357bb82b30acf5a8ca1701f5dd918c1bbf47e271027e5b4cf6bbc26c1e6",
+    "68a565c71dcfd70e59b2659cec765e704949b088e288648483680470c7827792",
     "6ba74b8b3749e9260d0912b014abb8dc464c4f5c9414e8eb26bc1b75b6afc286",
     "6d7d81c1b95293f47cf200b93f1aca29326f3186e93c37ccaa4f54d1a59554e9",
     "7a7bdf9b9021b676b2842657257bb99d77b3047dbb08100600e6616e72e035b6",
+    "83f3f719c14a1b2729264c14d5f3563bfb9599e09cb77e53c0418c025c60bf51",
     "88cb12cee3a7d28570ed46a6230d5c0ff32ba3936ab3b726757ad91abd70fb76",
     "8ec141778485023d10fa68c2a299a8789ec9382e6ec23e8fa19f296b561ea522",
+    "9434432b3b184080cacbe77d8976408198a0cafdcb193ed7043be6b1113afac5",
     "96aa66d9cd6ec98e6e74809870cad5d762b0d9520c833f40a1877c9e4e78ed2b",
     "973e3319939d79e452618c93a51799e0e920909c8576ce61b4179fd9f8872e10",
     "9d0c6842cd414d116357113e89d287f6bdc9cb4dfc17decb96a088b06a327e39",
     "9fed16348185577fd61e1bf16f40806d77ac1633bd93f74f976eb23e104bc0c0",
     "a6e95f65e8229400707bca29b055fee31c64e6d5bec4355d6db979f49b7d9cc9",
+    "a92edea3ad1a98e5ee3c8a0889c6d9c7c404c7b834c8dc4c526185225f3553a6",
     "aa14eca029d7e136147768eef925c2af6e291def5f68e67ccc15034a55699357",
     "abab3792b17d2bed4502f1e3383e8e41bfde68077d0b555097256968b15cd0c2",
     "b9526f8bdbb699745d0a2c3f8a3a349c10b9bd29c5993a6b4ca273d61483a76a",
@@ -580,6 +586,7 @@
     "cd1eb55596d9b1939adc7a1a7eca665946028da4e5b6afbd487c7e7fbf3d5450",
     "ce63901c850302b0eaacf96ad895f38ebcd0f6c67f038a6fac513e976cd77719",
     "d2aa699d738b187ccfd2ac3aaace341dc46dd02249e1bd74200a5dde3da465d5",
+    "d5c0caa47663dcbe6a0954c736e68bc92c3d0210e4cb8f6de47768ab11932a54",
     "dfa7a953d1e8f6f43a74e38c8a331fa6ea0f9c996ab917c70780715a84ede5a2",
     "e05be4b6d9d82f0c4d308498b895d3a904686b79af3ce516a324a87a3d8f6516",
     "e1bc9392eb00116f8bc5ea5c1b9931d58e9013a987214a98b1e5695c7ada193d",
@@ -587,10 +594,7 @@
     "f2f8cd781f5353406386d34da203892f223a19adcd141db288ebf6e7d59d26b7",
     "f3547b3d78d08a028a4833ddb83b77cf012838c078bfd2b76355f53d1d8bba62",
     "f737d4948fc1ef95b32775c94fbc892bd84d5f080e18cd6efb6e3b4c8056c839",
-    "fa9c856a9ade2a121fa9e7ad7ae918e54404b4cf43d46e6af8084953d3ca4784",
-    "1de00bababbbe1ff03a598b83f18d6353a483ceebb7881393b2279f582f54e27",
-    "a92edea3ad1a98e5ee3c8a0889c6d9c7c404c7b834c8dc4c526185225f3553a6",
-    "d5c0caa47663dcbe6a0954c736e68bc92c3d0210e4cb8f6de47768ab11932a54"
+    "fa9c856a9ade2a121fa9e7ad7ae918e54404b4cf43d46e6af8084953d3ca4784"
   ],
   "approvedOsDatabases": [
     {
@@ -620,6 +624,15 @@
       "bundles": [
         "os",
         "caddy-alpine-20261125"
+      ]
+    },
+    {
+      "path": "lib/apk/db/installed",
+      "sha256": "4abfa8572426338a7f0ffd3e0186064f670a4fc163c671fd1270e6f09f0e23c5",
+      "bundles": [
+        "os",
+        "caddy-alpine-20261125",
+        "caddy-alpine-20261202"
       ]
     }
   ],
@@ -19698,6 +19711,445 @@
         }
       ],
       "url": "https://raw.githubusercontent.com/W205614/AI-Order-Assistant/1e24508ba94ccd43397a634ead91c8d924345d4d/licenses/caddy-alpine-20261125-source-materials.tar.gz"
+    },
+    {
+      "id": "caddy-alpine-20261202",
+      "url": "https://raw.githubusercontent.com/W205614/AI-Order-Assistant/6922e7d0b9190fa66a218b912a144a9de2a393a3/licenses/caddy-alpine-20261202-source-materials.tar.gz",
+      "sha256": "6f098a7c085409f361b95ed4e3b700cc4dc3a33a853efaed057a1ee106468446",
+      "bytes": 505814,
+      "manifestPath": "MANIFEST.json",
+      "requiredMembers": [
+        {
+          "path": "apk-tools/apk-tools-v3.0.11.tar.gz",
+          "sha256": "6098fed5888a392bf5337a728a78ce1707a28cf9ec2650f078e29f21e9bc926f",
+          "bytes": 406958
+        },
+        {
+          "path": "apk-tools/APKBUILD",
+          "sha256": "b6e7c5b9b33e733b9d8e14d24ed7e1c9e23e51b08827de4e821d83a58742ce9d",
+          "bytes": 3964
+        },
+        {
+          "path": "apk-tools/original-notices/LICENSE",
+          "sha256": "b3c87315aae4c9f276c37168f2655dd8bd990544d7a0bbfb929664155c7ab257",
+          "bytes": 17622
+        },
+        {
+          "path": "apk-tools/repo-hash-sha1.patch",
+          "sha256": "0ef3ecc88a5c627ee9486632bbc26e66dd0073e6a9be0c143b25c6e366162df0",
+          "bytes": 1245
+        },
+        {
+          "path": "busybox/0001-awk-fix-handling-of-literal-backslashes-in-replaceme.patch",
+          "sha256": "522e48b25b320b854885419f3ee3a092bd58ad2ed111da87a57cafbc8420feae",
+          "bytes": 2187
+        },
+        {
+          "path": "busybox/0001-blkdiscard-ship-link-to-sbin-instead-of-usr-bin.patch",
+          "sha256": "f490ce643412a33dfd3c92aaaeff501a10c0f78662172d1cf55e5d632b7f8033",
+          "bytes": 1100
+        },
+        {
+          "path": "busybox/0001-hexdump-fix-regression-with-n4-e-u.patch",
+          "sha256": "c289b3ed7096557846069f6814e063226b2552e6d26a959c9e35116469dddf35",
+          "bytes": 1619
+        },
+        {
+          "path": "busybox/0001-init-add-support-for-separate-reboot-action.patch",
+          "sha256": "df5b272582ebf19de062341469ade926b1c747278871190855ac0d16c079f519",
+          "bytes": 7263
+        },
+        {
+          "path": "busybox/0001-mount-fix-parsing-proc-mounts-with-long-lines.patch",
+          "sha256": "5971026ad9e4b252370bf4be615f7da6ab146cccc58a7e5cb3f21b92c32ae50d",
+          "bytes": 2098
+        },
+        {
+          "path": "busybox/0001-netstat-sanitize-process-names.patch",
+          "sha256": "daf4282120acbc4eb1d90721565d2e01c9ddc3eeeabed4c5f5faa04fe3d33dd3",
+          "bytes": 970
+        },
+        {
+          "path": "busybox/0001-tar-fix-16018-masking-of-potentially-malicious-tar-cpio-content.patch",
+          "sha256": "8b4262ffbaaa721d3c1d6a2b1deb84a794a99252b1b15e974ec76ccb9eb3c517",
+          "bytes": 3442
+        },
+        {
+          "path": "busybox/0001-tar-fix-TOCTOU-symlink-race-condition.patch",
+          "sha256": "1a65d0870075fc83d58d75e91a2e518d1bee1898083086fb950281eb79b7d3a8",
+          "bytes": 1103
+        },
+        {
+          "path": "busybox/0001-tunctl-fix-segfault-on-ioctl-failure.patch",
+          "sha256": "d8488651d7af4450310dce234bc62cf5737a473478f67e298a1ad50c6205a78c",
+          "bytes": 1387
+        },
+        {
+          "path": "busybox/0001-wget-add-header-Accept.patch",
+          "sha256": "0edc53c34e0b7f82efb4010ac417c42c182890088f83944f1fb557ba5826968b",
+          "bytes": 3158
+        },
+        {
+          "path": "busybox/0002-adduser-default-to-sbin-nologin-as-shell-for-system-.patch",
+          "sha256": "1f7d95849b0cda0a75d608afca994d782f0a67fe0f1cb47578424ebadeb266c7",
+          "bytes": 789
+        },
+        {
+          "path": "busybox/0003-ash-add-built-in-BB_ASH_VERSION-variable.patch",
+          "sha256": "9059fe07e7a872ed16e66f9cb711dbfcf4d5d28308f20dd9a6c36956326911c9",
+          "bytes": 3423
+        },
+        {
+          "path": "busybox/0004-Avoid-redefined-warnings-when-buiding-with-utmps.patch",
+          "sha256": "8ac54787fe6bfeb42a6c13e49b39ac7c61e839c4cea243d273c71ba10f1b4a2c",
+          "bytes": 3226
+        },
+        {
+          "path": "busybox/0005-libbb-sockaddr2str-ensure-only-printable-characters-.patch",
+          "sha256": "3d16e43c11fa3afeb441c64129071168ce9a7a9e584fc78ccc18bbae99feda87",
+          "bytes": 1313
+        },
+        {
+          "path": "busybox/0006-modinfo-add-k-option-for-kernel-version.patch",
+          "sha256": "6832669fa413d9a236a22bb4d0519e6cc89771a0ef24abd723afd99ce52e900f",
+          "bytes": 4906
+        },
+        {
+          "path": "busybox/0007-nologin-Install-applet-to-sbin-instead-of-usr-sbin.patch",
+          "sha256": "3bf06e5cdd1a0d4a0ad541c8a838004fd0c4e46e44ad3af6d146ad2f69967d3b",
+          "bytes": 1064
+        },
+        {
+          "path": "busybox/0008-pgrep-add-support-for-matching-against-UID-and-RUID.patch",
+          "sha256": "c43b6ede059656adb473481aff2aa29239d232b998f735302e97a324650e77a3",
+          "bytes": 4704
+        },
+        {
+          "path": "busybox/0009-properly-fix-wget-https-support.patch",
+          "sha256": "4be0a9d28acaa4c117c694a4816fad4a2d3f78e224676dfc2d1407d3ad0dc17a",
+          "bytes": 2560
+        },
+        {
+          "path": "busybox/0010-fsck-resolve-LABEL-.-UUID-.-spec-to-device.patch",
+          "sha256": "f45615c7a985b30465da5d93a3535404636f45a83cbeefafbd0bcb6b0c86371f",
+          "bytes": 1986
+        },
+        {
+          "path": "busybox/0011-nslookup-sanitize-all-printed-strings-with-printable.patch",
+          "sha256": "a1f28268047e9e268f9760f3f3c9bf53f41eb5a712e0922f105dd23b96c00dc7",
+          "bytes": 2412
+        },
+        {
+          "path": "busybox/0012-ash-exec-busybox.static.patch",
+          "sha256": "813555bb69bc9b97ff3d7ec14569eb2763ec16bfd9650bba5f1f08ba5cd4226c",
+          "bytes": 841
+        },
+        {
+          "path": "busybox/0013-app-location-for-cpio-vi-and-lspci.patch",
+          "sha256": "7f083b5705dac1cfa80953e32e83aaa65e4234c41a59f1578bfc403a1abf4eed",
+          "bytes": 1730
+        },
+        {
+          "path": "busybox/0014-udhcpc-set-default-discover-retries-to-5.patch",
+          "sha256": "3e306b052a2df4134de61012de907893aebeb9cd107e9410e81770d60608c41d",
+          "bytes": 2459
+        },
+        {
+          "path": "busybox/0015-ping-make-ping-work-without-root-privileges.patch",
+          "sha256": "802827589eb1c04f634ba8f69158cf0ba87e41061935ba5047ccc8322bf20f41",
+          "bytes": 6389
+        },
+        {
+          "path": "busybox/0016-fbsplash-support-console-switching.patch",
+          "sha256": "4db1b0fe9178c1a04f8ea63a9915db86159120398e8bd619c0231afa303472d4",
+          "bytes": 5465
+        },
+        {
+          "path": "busybox/0017-fbsplash-support-image-and-bar-alignment-and-positio.patch",
+          "sha256": "d128fa633cfad0845d6bd5f0aee634ab9971b2edd6001ad91d99b3c1be8aee91",
+          "bytes": 5655
+        },
+        {
+          "path": "busybox/0018-depmod-support-generating-kmod-binary-index-files.patch",
+          "sha256": "6817e14f68dae612a91aa7d75e76b1212a5bba8e9cfdff11336e606bdeed98eb",
+          "bytes": 14161
+        },
+        {
+          "path": "busybox/0019-Add-flag-for-not-following-symlinks-when-recursing.patch",
+          "sha256": "a4f0e598874e0229071c6fe59380cd6c739d68ecbc74e1eef2de76e60ea49030",
+          "bytes": 2471
+        },
+        {
+          "path": "busybox/0020-udhcpc-Don-t-background-if-n-is-given.patch",
+          "sha256": "3cc2b21429514b57d75e66a48b6e4c2068c931f91e993e8625a8f22d04daad4b",
+          "bytes": 3578
+        },
+        {
+          "path": "busybox/0021-tests-fix-tarball-creation.patch",
+          "sha256": "dd4c10e0d2a1479d2367cf116e05bda09f0f2921636f65af99428d0cff542412",
+          "bytes": 1012
+        },
+        {
+          "path": "busybox/0022-tests-musl-doesn-t-seem-to-recognize-UTC0-as-a-timez.patch",
+          "sha256": "ab1f225416915acf048a2cce3571dbbe942ecd7b114492401b9e0634567e633a",
+          "bytes": 1258
+        },
+        {
+          "path": "busybox/0023-Hackfix-to-disable-HW-acceleration-for-MD5-SHA1-on-x.patch",
+          "sha256": "bb9858725f62c1aec9baeeace4a217a4a216ae8488a4a04e92fc225ef4f063c5",
+          "bytes": 1731
+        },
+        {
+          "path": "busybox/0024-umount-Implement-O-option-to-unmount-by-mount-option.patch",
+          "sha256": "fe1b1ed4983c26960bf9d88062e52f6f1f2735a54d15234361d2b2c53eef14ce",
+          "bytes": 6560
+        },
+        {
+          "path": "busybox/0025-find-fix-xdev-depth-and-delete.patch",
+          "sha256": "d88146dbec6996345b825805408a8c855e616decb4ad25555012b37d605c6b62",
+          "bytes": 8172
+        },
+        {
+          "path": "busybox/0026-awk.c-fix-CVE-2023-42366-bug-15874.patch",
+          "sha256": "34a52455ba3866c43d53558047fa40edba5118218930a3f860d1d343dc7d09a8",
+          "bytes": 926
+        },
+        {
+          "path": "busybox/0027-awk-Mark-test-for-handling-of-start-of-word-pattern-.patch",
+          "sha256": "f478b2c38a12fad318b43839f4aa97c6116087d4c986ed6ce11320e19b8409c1",
+          "bytes": 1572
+        },
+        {
+          "path": "busybox/0028-od-Skip-od-B-on-big-endian.patch",
+          "sha256": "83483a14589224a6f7e7c03883abd8b54d68dc46f00628be59a61ecc68d79067",
+          "bytes": 785
+        },
+        {
+          "path": "busybox/0029-ash-reject-unknown-long-options.patch",
+          "sha256": "4ed1b9592b75abb740878804dc8cc48cffc5e6da6cd6d4319a8c35082b6b1a77",
+          "bytes": 1500
+        },
+        {
+          "path": "busybox/0030-hexdump-Skip-a-single-test-on-big-endian-systems.patch",
+          "sha256": "a03e66c5768d4fa5acb2778943019c1ccc96c9f7f5b8b56206df917c9d28967c",
+          "bytes": 1101
+        },
+        {
+          "path": "busybox/0031-syslogd-fix-wrong-OPT_locallog-flag-detection.patch",
+          "sha256": "a4b8e95aefd53ac360bfc898f0f08ca7d86ef5178058a3499783a99e37247412",
+          "bytes": 1225
+        },
+        {
+          "path": "busybox/0032-lineedit-fix-some-tab-completions-written-to-stdout.patch",
+          "sha256": "032a2e416980a21a6dca1b702543b29b675a8ef843998d9c24d31eacb7fc27cb",
+          "bytes": 1551
+        },
+        {
+          "path": "busybox/0033-lineedit-use-stdout-for-shell-history-builtin.patch",
+          "sha256": "61265873d32d0d0b12c429a736de6c949f0dbcd434e1ead1765bf3fd19cfc084",
+          "bytes": 1499
+        },
+        {
+          "path": "busybox/0034-adduser-remove-preconfigured-GECOS-full-name-field.patch",
+          "sha256": "b1b62318d5b4550c2a4ae6cad74330bbb9159dacdd8f0617759311d9d977dbbf",
+          "bytes": 1602
+        },
+        {
+          "path": "busybox/0035-cpio-map-F-to-file-long-option.patch",
+          "sha256": "6a65af49b8497220eb8ef502167d76bf12a30f7cf1a12eb620041e1efd0747b5",
+          "bytes": 998
+        },
+        {
+          "path": "busybox/acpid-poweroff.sh",
+          "sha256": "745a5f25dd586f7574f5867fdb3d9b0f7cda97224cadc7a178fc72e26b51b7e7",
+          "bytes": 19
+        },
+        {
+          "path": "busybox/acpid.initd",
+          "sha256": "e9a57d04084733e20b57c4f17e94e8d277ef42f2836f33d96be1250e9672b2a8",
+          "bytes": 267
+        },
+        {
+          "path": "busybox/acpid.logrotate",
+          "sha256": "d608a3b7715886b5735def0cc50a6359fd364fac2e0e0a459c588c04be471031",
+          "bytes": 140
+        },
+        {
+          "path": "busybox/APKBUILD",
+          "sha256": "209db7555b9b8a1e96268bb386524705b46ef7bfa5a37a1e3ec0230fd93c1d3f",
+          "bytes": 24763
+        },
+        {
+          "path": "busybox/bbsuid.c",
+          "sha256": "99f6275a53a4005d8f03d87e5361699419b33a52b2b2e2fe1c45e90ab6d51f58",
+          "bytes": 2182
+        },
+        {
+          "path": "busybox/busybox-extras.post-install",
+          "sha256": "d9fc2353305920237a46b75c8b184166e6a2f9b6aaba5c96ed80d5234534141c",
+          "bytes": 79
+        },
+        {
+          "path": "busybox/busybox-extras.pre-deinstall",
+          "sha256": "921289ece87e6a645d15dcd7fea4cd96e3c1a3ad393f7a98f6cad03bb7266aea",
+          "bytes": 195
+        },
+        {
+          "path": "busybox/busybox.post-install",
+          "sha256": "13c120a1c714ecafa7fe1fc748406a89dfffc549118ebce324b53d4bbb4ba75f",
+          "bytes": 335
+        },
+        {
+          "path": "busybox/busybox.post-upgrade",
+          "sha256": "3cf0a22d2d6c6ed34be6b77ed3973b7c0b7434525744026c0159f5a76f827f49",
+          "bytes": 1640
+        },
+        {
+          "path": "busybox/busybox.trigger",
+          "sha256": "c7840b111dd82669de2074ea3c7e345c063928db2bbff650a81289777b3ff98f",
+          "bytes": 576
+        },
+        {
+          "path": "busybox/busyboxconfig",
+          "sha256": "65b29f6085cd79ab5f032d7e4299534a86c3efad240e78c16186a19bf847fcca",
+          "bytes": 31637
+        },
+        {
+          "path": "busybox/busyboxconfig-extras",
+          "sha256": "1d539797a78b17e815acb6afb97e8883fe65d0c094801395c014ac5f7b3a7e98",
+          "bytes": 37893
+        },
+        {
+          "path": "busybox/crond.confd",
+          "sha256": "d058d9ed0824f877b4e88158fe25d71ad76fca4b71542c4c6d7991ee2ecd20f8",
+          "bytes": 54
+        },
+        {
+          "path": "busybox/crond.initd",
+          "sha256": "9c7955d5227326ea4a1e55c225606e34d148a831cca3e05b23ad5c58f525c8e0",
+          "bytes": 204
+        },
+        {
+          "path": "busybox/dad.if-up",
+          "sha256": "2fd20d1bc67d9ee711990002b24f156635a73f56b8935b2f76592938817fa4e7",
+          "bytes": 285
+        },
+        {
+          "path": "busybox/default.script",
+          "sha256": "c7b39bba4d7f1ce05dbdeba7d2fd97b96a8c3c0c1ebc0259f641fb8e1c3827d2",
+          "bytes": 4010
+        },
+        {
+          "path": "busybox/dnsd.initd",
+          "sha256": "4a2b86475c9a3e06729265093cfc71711575089472b68671fe59158999f829c3",
+          "bytes": 198
+        },
+        {
+          "path": "busybox/httpd.confd",
+          "sha256": "7dfc9491d4ce0c25aa12785932bd83fc4ceba8c9ed58a5b0f0c4579e84c676ea",
+          "bytes": 347
+        },
+        {
+          "path": "busybox/httpd.initd",
+          "sha256": "d29cd14891556fb491481f0e95721573b2ae30b3390b8076540b163c437a1b20",
+          "bytes": 278
+        },
+        {
+          "path": "busybox/inetd.initd",
+          "sha256": "bc35f55a9cb9930f5ffbde4cd93037b29a384b155a45a9bd1e1c7ea0a9139138",
+          "bytes": 216
+        },
+        {
+          "path": "busybox/klogd.confd",
+          "sha256": "f6cd63d6e5f384dcb01a4906c9a0b6c5923794380235dfe0d79b48a686b03c5d",
+          "bytes": 14
+        },
+        {
+          "path": "busybox/klogd.initd",
+          "sha256": "855bf399d4c689dcb8c67a1062e02f1f925297eb18e7ac6942219ab84330a547",
+          "bytes": 280
+        },
+        {
+          "path": "busybox/loadkmap.confd",
+          "sha256": "85de66e8a23c60061d8ddf20075ce89ae3cab368a4b995aa863a6e9ec552a0d0",
+          "bytes": 111
+        },
+        {
+          "path": "busybox/loadkmap.initd",
+          "sha256": "7778397c308a89ab2b49e22be498051808ee97c2918afca6563638c0d9d6aae3",
+          "bytes": 289
+        },
+        {
+          "path": "busybox/mdev.initd",
+          "sha256": "754d37775157f138ed8834e041765ee6aed3a14915a783be480d1f34a6d5783d",
+          "bytes": 745
+        },
+        {
+          "path": "busybox/ntpd.confd",
+          "sha256": "4224e5c6b5ffeb815c15f3e9f17ddaa169d4e6b7da169dbd0939fe06dbe8914d",
+          "bytes": 106
+        },
+        {
+          "path": "busybox/ntpd.initd",
+          "sha256": "7c64ee24b972bee7397407955198d3d336c71deb83a784c7e2656709802c0040",
+          "bytes": 305
+        },
+        {
+          "path": "busybox/original-notices/LICENSE",
+          "sha256": "bbfc9843646d483c334664f651c208b9839626891d8f17604db2146962f43548",
+          "bytes": 18348
+        },
+        {
+          "path": "busybox/rdate.confd",
+          "sha256": "521f5171e20a353e68155620ce7c847c53dcfb7c45ab02d7566efd99cff2dbf2",
+          "bytes": 48
+        },
+        {
+          "path": "busybox/rdate.initd",
+          "sha256": "0c6eb4dc269386472f475cf9c549ba53b73aa33f044fbfb3b6bc6dd2574bb341",
+          "bytes": 253
+        },
+        {
+          "path": "busybox/securetty",
+          "sha256": "713fcea5109728883b9147e822429133fcc8b5e253afd3c2a197b10cd0bc3b4d",
+          "bytes": 156
+        },
+        {
+          "path": "busybox/ssl_client.c",
+          "sha256": "f36fb83637a12fe0706f828a3e9a4181ac6ed452b59d5d30fcf4dbe1884b8aed",
+          "bytes": 3418
+        },
+        {
+          "path": "busybox/syslog.confd",
+          "sha256": "47b6e2ae625578903f8cf78410a981ab3103cb6de156a853034c57363bf39e0a",
+          "bytes": 18
+        },
+        {
+          "path": "busybox/syslog.initd",
+          "sha256": "f5e471c5bf96a706655b043516403f7aabe2c893f9597e345aa625b6a6375a7f",
+          "bytes": 292
+        },
+        {
+          "path": "busybox/udhcpc.conf",
+          "sha256": "5b372209e01cda07c87b8afa6d1ab3d7e8daf18a1f2332d744203a6dc289eb1a",
+          "bytes": 287
+        },
+        {
+          "path": "busybox/udhcpd.initd",
+          "sha256": "5c2d05f2cb2a47847c345881ea41de15afe7d1c10f76f8e3cbbadeb0cba4dc50",
+          "bytes": 202
+        },
+        {
+          "path": "busybox/watchdog.confd",
+          "sha256": "77f6f9069afdbb477a7e822aa2c7265d64fd22fdd9338bb3beb0cee901d202ce",
+          "bytes": 40
+        },
+        {
+          "path": "busybox/watchdog.initd",
+          "sha256": "8bf9f4caa14f2e0a1ded5f76130bfec07c325e89045e5ba6fc10f890270b5752",
+          "bytes": 315
+        }
+      ]
     }
   ],
   "compiledGoPaths": [
@@ -24150,6 +24602,52 @@
           "package": "zstd-libs"
         }
       }
+    },
+    "caddyAlpine20261202": {
+      "osDatabaseSHA256": "4abfa8572426338a7f0ffd3e0186064f670a4fc163c671fd1270e6f09f0e23c5",
+      "packages": {
+        "apk-tools": {
+          "name": "apk-tools",
+          "version": "3.0.11-r0",
+          "origin": "apk-tools",
+          "commit": "f55bf0e39c7bf26a1e1d88e64426972dcdccbb0c",
+          "apkSHA256": "c148e9a833e69513b1afd4c4274c7067c1955d53311ca9bc84e7844ecb0e519c",
+          "files": {
+            "sbin/apk": "83f3f719c14a1b2729264c14d5f3563bfb9599e09cb77e53c0418c025c60bf51"
+          }
+        },
+        "busybox": {
+          "name": "busybox",
+          "version": "1.37.0-r31",
+          "origin": "busybox",
+          "commit": "8c52e01869b07e2731a88b5744d52829974d0fe9",
+          "apkSHA256": "7e668f45921f4924b1501ecd4a80bdac49e82b091bb88f012c3066dcc9325429",
+          "files": {
+            "bin/busybox": "9434432b3b184080cacbe77d8976408198a0cafdcb193ed7043be6b1113afac5"
+          }
+        },
+        "libapk": {
+          "name": "libapk",
+          "version": "3.0.11-r0",
+          "origin": "apk-tools",
+          "commit": "f55bf0e39c7bf26a1e1d88e64426972dcdccbb0c",
+          "apkSHA256": "7c93cdadce3682ce334a084532f5714d3999f616d4a5a38b8d7214962b0def02",
+          "files": {
+            "usr/lib/libapk.so.3.0.0": "0a55dc8f6505597af0b48e9d45798d55ce84d2f9d41c986cca8e2cd806b4443f"
+          }
+        },
+        "ssl_client": {
+          "name": "ssl_client",
+          "version": "1.37.0-r31",
+          "origin": "busybox",
+          "commit": "8c52e01869b07e2731a88b5744d52829974d0fe9",
+          "apkSHA256": "513ea9666801e180dbdd0027c35c8815256e15209032088ad0c85643a2ad5f85",
+          "files": {
+            "usr/bin/ssl_client": "68a565c71dcfd70e59b2659cec765e704949b088e288648483680470c7827792"
+          }
+        }
+      },
+      "bundle": "caddy-alpine-20261202"
     }
   },
   "schemaVersion": 1,
