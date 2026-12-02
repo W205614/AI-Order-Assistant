@@ -81,7 +81,7 @@ Get-Content .local/development/.env | ForEach-Object {
 $env:DB_URL = 'jdbc:mysql://127.0.0.1:13306/ai_order_assistant?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true'
 mvn -B -ntp -DskipTests package -f java-gateway/pom.xml
 if ($LASTEXITCODE -ne 0) { throw 'Java build failed' }
-java "-Dloader.main=com.ai.assistant.config.DatabaseMigration" -cp java-gateway/target/assistant-gateway-0.2.2.jar org.springframework.boot.loader.launch.PropertiesLauncher
+java "-Dloader.main=com.ai.assistant.config.DatabaseMigration" -cp java-gateway/target/assistant-gateway-0.2.4.jar org.springframework.boot.loader.launch.PropertiesLauncher
 if ($LASTEXITCODE -ne 0) { throw 'Database migration failed' }
 $env:DB_USERNAME = 'ai_order_app'
 $env:DB_PASSWORD = $env:DB_APP_PASSWORD
@@ -94,7 +94,7 @@ $env:AI_ADMISSION_REDIS_ENABLED = 'false'
 mvn -f java-gateway/pom.xml spring-boot:run
 ```
 
-上面的 `-DskipTests` 只服务开发构建，不是测试通过声明；相关测试见[CONTRIBUTING](../CONTRIBUTING.md)。Java不会自动读取根`.env`。迁移凭据只给一次性进程，HTTP应用使用DML账号，不能为了启动方便让应用持有root或迁移权限。以上 JAR 名称对应 v0.2.2 源码；修改应用版本时同步核对构建名称。
+上面的 `-DskipTests` 只服务宿主开发构建，相关测试见 [CONTRIBUTING](../CONTRIBUTING.md)。Java 进程使用上述显式导入的配置。迁移凭据只给一次性进程，HTTP 应用使用 DML 账号。JAR 文件名对应 v0.2.4 源码，修改应用版本时同步核对构建名称。
 
 在另一个PowerShell窗口、同一开发副本根目录为Agent准备专属Python3.13环境。仅从同一私有开发配置设置内部认证及监控密钥，不复制日常`.env`：
 
@@ -213,7 +213,7 @@ python scripts/test-agent-faults.py --project ai-order-clean --base-url http://1
 
 普通 CI 不调用付费提供商。手动运行 GitHub Actions 的 **Live Agent Evaluation**，可选择 `campus`（默认六组校园场景）或 `legacy`；配置仓库的 `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL` Secrets 后显式触发。所有重复轮次共享同一限额，安全断言失败或预算不足均返回失败，脱敏报告保存在 workflow artifact 中。
 
-本机验收先创建忽略的私有环境文件，包含隔离配置及 `CAMPUS_EVAL_LLM_API_KEY`、`CAMPUS_EVAL_LLM_BASE_URL`、`CAMPUS_EVAL_LLM_MODEL`、`CAMPUS_EVAL_RUN_ID`。模型密钥只进入 Agent，不能写入报告或提交。使用根配置、隔离覆盖、模型覆盖依次启动独立项目：
+本机验收先创建忽略的私有环境文件，包含隔离配置及 `CAMPUS_EVAL_LLM_API_KEY`、`CAMPUS_EVAL_LLM_BASE_URL`、`CAMPUS_EVAL_LLM_MODEL`、`CAMPUS_EVAL_RUN_ID`。另外生成独立随机值 `JWT_SECRET`，供 `test-campus-live-model.py` 派生本次测试账号密码。该字段只供脚本使用，隔离网关仍使用各自的 `JWT_USER_SECRET` 和 `JWT_ADMIN_SECRET`。模型密钥只进入 Agent，不能写入报告或提交。依次加载根配置、隔离覆盖和模型覆盖，启动独立项目。
 
 ```powershell
 docker compose --env-file .local/live-eval.env -p ai-order-eval -f docker-compose.yml -f deploy/compose/isolated.yml -f deploy/compose/model-eval.yml up --build -d --wait

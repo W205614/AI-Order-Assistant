@@ -31,42 +31,50 @@ Gateway 与 Agent 以 **Docker/OCI 镜像**分发，平台为 Linux amd64，镜�
 
 ## 快速开始
 
-### 1. 准备环境
+### 1. 前置条件
 
-- 安装 Git、Docker 和 Docker Compose。Windows 推荐使用 Docker Desktop，并切换到 Linux 容器。
+- 安装 Git、Docker 和 Docker Compose。Windows 使用 PowerShell 和 Docker Desktop 的 Linux 容器模式。发布镜像为 `linux/amd64`。Linux x86-64 的首次启动命令见下文，macOS、arm64 和模拟运行未纳入本版验收范围。
 - 启动 Docker，确保本机 `9090`（应用）和 `19091`（监控）端口未被占用。
 - 首次构建需要联网下载镜像与依赖；使用 Docker 部署无需在本机安装 Java、Python 或 MySQL。
 
-### 2. 选择镜像或源码启动
+### 2. 获取源码并配置
 
 以下命令用于全新部署。已有数据库请先阅读[升级步骤](docs/operations.md#启动与配置)和[备份策略](docs/operations.md#备份恢复与清理)。
 
-两条路线都需要仓库中的 Compose、部署文件及私密配置。默认启动 Gateway、Agent、MySQL、Redis、Prometheus 五个常驻服务，另运行一次性数据库迁移；只拉取两个应用镜像不会启动全栈。
-
-**使用发布的应用镜像（Windows PowerShell）**：
+按此页获取 `v0.2.4`。Git 标签自带的是发布时的源码快照，安装说明以 [v0.2.4 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.4) 链接的版本为准。
 
 ```powershell
 git clone --branch v0.2.4 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 $env:APP_REVISION = git rev-parse HEAD
 .\scripts\initialize-env.ps1
-$source = git rev-parse 'v0.2.4^{commit}'
-$gateway = "ghcr.io/w205614/ai-order-assistant-gateway:$source"
-$agent = "ghcr.io/w205614/ai-order-assistant-agent:$source"
+```
+
+初始化脚本生成私有 `.env` 和随机演示密码。保留 `DEMO_SEED_ENABLED=true` 可加载演示菜单。模型密钥可留空，普通点餐和模拟支付仍可用。配置字段见 [.env.example](.env.example)，请保管生成的 `.env`。
+
+### 3. 启动
+
+两条路线均使用仓库中的 Compose 和部署文件，启动 Gateway、Agent、MySQL、Redis、Prometheus 五个常驻服务，并执行一次性数据库迁移。
+
+**使用发布的应用镜像（Windows PowerShell）**
+
+```powershell
+$gateway = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:b8242bf110792c827fcd8f4dfe3ed481a9585c6081e8a857696544223cc67b3d'
+$agent = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:628390fa72cea65538caa2310e28c8763a9965de5b1b44b19ccda28f70b4780d'
 docker pull --platform linux/amd64 $gateway
 if ($LASTEXITCODE -ne 0) { throw 'Gateway pull failed' }
 docker pull --platform linux/amd64 $agent
 if ($LASTEXITCODE -ne 0) { throw 'Agent pull failed' }
 docker tag $gateway ai-order-assistant-gateway:latest
+if ($LASTEXITCODE -ne 0) { throw 'Gateway tag failed' }
 docker tag $agent ai-order-assistant-agent:latest
+if ($LASTEXITCODE -ne 0) { throw 'Agent tag failed' }
 docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml build mysql redis prometheus
 if ($LASTEXITCODE -ne 0) { throw 'Infrastructure build failed' }
 .\start.ps1
 ```
 
-看到 `Ready: http://localhost:9090/` 后，打开[校园点餐页面](http://localhost:9090/campus/)。全新演示库使用顾客账号 `demo`，密码在项目根目录 `.env` 的 `DEMO_CUSTOMER_PASSWORD`。无需模型密钥即可选菜、报价、下单和模拟支付。
-
-MySQL、Redis、Prometheus 使用本项目修补后的 Dockerfile，需在本地构建；它们没有在本项目 GHCR 发布。上面的本地 `latest` 是拉取镜像的启动别名，版本身份以[仓库摘要](docs/distribution.md#版本与镜像身份)核对。已有数据库的升级不使用这套首次启动步骤。
+MySQL、Redis、Prometheus 由本项目的 Dockerfile 在本地构建。应用镜像的本地 `latest` 别名供 Compose 启动，公开版本身份使用上面的完整摘要。
 
 **从源码构建全部服务**：完成克隆后，在仓库根目录运行：
 
@@ -98,7 +106,9 @@ Linux 使用预构建应用镜像的对应步骤见[应用分发](docs/distribut
 
 需要断点调试时，使用 JDK21/Maven 和 Python3.13，按[宿主源码开发](docs/operations.md#宿主源码开发)配置独立数据库、迁移与两个进程。已有数据的镜像升级继续通过 `scripts/release.py` 的备份、独立恢复及迁移门禁，不通过覆盖日常 `latest` 标签代替升级。
 
-### 3. 选择入口并登录
+### 4. 访问并登录
+
+看到 `Ready: http://localhost:9090/` 后打开校园点餐页面。Prometheus 默认在 `http://localhost:19091/`。
 
 | 角色 | 访问地址 | 本地演示账号 |
 |---|---|---|
@@ -173,7 +183,7 @@ LLM_MODEL=gpt-6-luna
 
 默认使用 OpenAI GPT-6 Luna。Agent 使用 Chat Completions，并为该模型设置 `reasoning_effort=none` 和 `max_completion_tokens`，供普通对话和业务工具调用共用；FAQ 保持本地检索。模型的接口要求见 [OpenAI 官方文档](https://developers.openai.com/api/docs/models/gpt-6-luna)。其他兼容提供商仍可通过这三个配置项选择。
 
-保存后，在 Windows 重新运行 `.\start.ps1`；Linux / macOS 重新运行上面的 Compose 启动命令即可应用配置。更新 Agent 代码后首次启动加上 `-Build`（Compose 使用 `--build`）。调用模型可能产生提供商费用。
+保存后，在 Windows 重新运行 `.\start.ps1`，在 Linux 重新运行对应的 Compose 启动命令。更新 Agent 代码后首次启动加上 `-Build`（Compose 使用 `--build`）。调用模型可能产生提供商费用。
 
 ### 一次准备完整多角色演示（可选）
 
@@ -224,10 +234,11 @@ LLM_MODEL=gpt-6-luna
   docker compose -p ai-order-assistant -f docker-compose.yml logs --tail 100 gateway agent
   ```
 
+- **下载中断或无法创建网络？** 构建配套镜像需要访问依赖仓库。下载遇到 `unexpected EOF` 时，确认网络可用后重试刚才的构建。Docker 报 `all predefined address pools have been fully subnetted` 时，请检查 Docker Desktop 的地址池与已有网络，再为新项目配置不冲突的地址段。
 - **没有店铺、商品或无法报价？** 全新部署先选“默认校区”。自建店铺需启用接单、处于营业时间、有可售库存，并开放目的校区服务；配送还需选择地址。报价提示店铺不可提交时，按页面原因调整后重新报价。
 - **AI 没有响应或提示不可用？** 检查模型配置是否已应用，并查看 Agent 日志；可继续使用普通菜单、购物车和结算流程。
 - **修改后如何重新启动？** 仅修改 `.env` 时运行 `.\start.ps1`；修改应用或部署源码并选择重新构建时，先运行 `$env:APP_REVISION = git rev-parse HEAD`，再运行 `.\start.ps1 -Build`，以实际构建提交标记镜像。纯文档更新无需重建或替换已发布镜像；已有数据升级继续遵循[运维指南](docs/operations.md)的备份、恢复与发布门禁。
-- **如何停止并保留数据？** 在根目录运行 `docker compose -p ai-order-assistant -f docker-compose.yml stop`。数据库保存在 Docker 数据卷中；不要用 `down -v` 清理业务数据。Windows 下次可运行 `.\start.ps1` 启动，Linux / macOS 使用上面的 Compose 启动命令。
+- **如何停止并保留数据？** 在根目录运行 `docker compose -p ai-order-assistant -f docker-compose.yml stop`。数据库保存在 Docker 数据卷中。Windows 下次可运行 `.\start.ps1`，Linux 使用对应的 Compose 启动命令。
 
 ## 更多文档
 
