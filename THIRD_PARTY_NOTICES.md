@@ -88,4 +88,8 @@ Gateway/Agent 候选还核对 Java 依赖、Python 包及原生扩展、OS、JRE
 
 Gateway 和 Agent 镜像的对应源码、实际版本与原始许可记录在各自的 `/licenses`。新增 Tomcat、FastAPI、Temurin 和 Alpine 源码由正式发布附件提供。[v0.2.4 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.4)
 
+## v0.2.5 MySQL 配套镜像
+
+本地构建的 MySQL 8.4.13 配套镜像从 Oracle Linux BaseOS 获取 `libgcc`、`libstdc++` 和 `libmodulemd` 的签名 RPM。公告列出对应的 `gcc` 与 `libmodulemd` 源码 RPM 和 SHA-256。[Oracle Linux GCC 公告](https://linux.oracle.com/errata/ELSA-2026-98475.html) · [Oracle Linux libmodulemd 公告](https://linux.oracle.com/errata/ELSA-2026-106120.html)
+
 Caddy 对应材料覆盖 Alpine 3.23 层里的 BusyBox、apk-tools 与 OpenSSL 3.5.10。OpenSSL 上游源码归档由分发锁固定 URL 和 SHA-256，配方与原始许可随项目的 Caddy 材料提供。[容器分发锁](licenses/container-distribution.lock.json)
