@@ -21,11 +21,11 @@
 
 ## 当前版本与维护
 
-当前版本为 **[v0.2.4](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.4)**，面向个人学习与本地多角色使用。本版更新 Gateway、Agent 与 MySQL 配套镜像的安全依赖。数据库使用 Flyway V11。
+当前版本为 **[v0.2.5](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.5)**，面向个人学习与本地多角色使用。本版修复取餐码刷新和跨店推荐续聊，并更新 MySQL 配套镜像的系统库。数据库使用 Flyway V11。
 
-Gateway 与 Agent 以 **Docker/OCI 镜像**分发，平台为 Linux amd64，镜像标签使用源码 Tag 的完整提交 SHA。镜像摘要、许可材料与当前验收见 [v0.2.4 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.4)。[镜像获取与数据库升级](docs/distribution.md#版本与镜像身份)。
+Gateway 与 Agent 以 **Docker/OCI 镜像**分发，平台为 Linux amd64，镜像标签使用源码 Tag 的完整提交 SHA。镜像摘要、许可材料与当前验收见 [v0.2.5 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.5)。[镜像获取与数据库升级](docs/distribution.md#版本与镜像身份)。
 
-默认运行模拟支付。[v0.2.4 验证](docs/verification/2026-12-02-v0.2.4.md)记录公开镜像验收、推荐与下单回归以及 V11 独立恢复。
+默认运行模拟支付。[v0.2.5 验证](docs/verification/2026-12-06-v0.2.5.md)记录公开镜像验收、推荐与下单回归以及 V11 独立恢复。
 
 不使用时停止容器，保留源码、`.env` 和业务数据卷。后续按具体故障、安全问题或明确需求维护；再次运行、修改代码或启用外部服务时，按[运维指南](docs/operations.md)检查配置并执行相关验证。正式服务接入步骤见[上线准入](docs/production-readiness.md)。
 
@@ -41,10 +41,10 @@ Gateway 与 Agent 以 **Docker/OCI 镜像**分发，平台为 Linux amd64，镜�
 
 以下命令用于全新部署。已有数据库请先阅读[升级步骤](docs/operations.md#启动与配置)和[备份策略](docs/operations.md#备份恢复与清理)。
 
-按此页获取 `v0.2.4`。Git 标签自带的是发布时的源码快照，安装说明以 [v0.2.4 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.4) 链接的版本为准。
+按此页获取 `v0.2.5`。Git 标签自带的是发布时的源码快照，安装说明以 [v0.2.5 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.5) 链接的版本为准。
 
 ```powershell
-git clone --branch v0.2.4 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
+git clone --branch v0.2.5 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 $env:APP_REVISION = git rev-parse HEAD
 .\scripts\initialize-env.ps1
@@ -59,8 +59,8 @@ $env:APP_REVISION = git rev-parse HEAD
 **使用发布的应用镜像（Windows PowerShell）**
 
 ```powershell
-$gateway = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:b8242bf110792c827fcd8f4dfe3ed481a9585c6081e8a857696544223cc67b3d'
-$agent = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:628390fa72cea65538caa2310e28c8763a9965de5b1b44b19ccda28f70b4780d'
+$gateway = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:0089c298a5c71bd2f7f5e3e01683058d29df72a25b03892c9f5ad07668da56ba'
+$agent = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:37567ab84414f85c6bdc902369864135ca5a494f7a2c609b0b71a3370c4f910b'
 docker pull --platform linux/amd64 $gateway
 if ($LASTEXITCODE -ne 0) { throw 'Gateway pull failed' }
 docker pull --platform linux/amd64 $agent
@@ -89,7 +89,7 @@ $env:APP_REVISION = git rev-parse HEAD
 <summary>Linux：从源码首次部署</summary>
 
 ```bash
-git clone --branch v0.2.4 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
+git clone --branch v0.2.5 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 cp .env.example .env
 # 先按下方说明编辑 .env，再启动
@@ -102,7 +102,7 @@ Linux 使用预构建应用镜像的对应步骤见[应用分发](docs/distribut
 
 </details>
 
-以上命令固定取得稳定版本源码。参与开发时省略 `--branch v0.2.4 --depth 1`，取得默认分支；默认分支可能包含尚未标记发布的修改。
+以上命令固定取得稳定版本源码。参与开发时省略 `--branch v0.2.5 --depth 1`，取得默认分支；默认分支可能包含尚未标记发布的修改。
 
 需要断点调试时，使用 JDK21/Maven 和 Python3.13，按[宿主源码开发](docs/operations.md#宿主源码开发)配置独立数据库、迁移与两个进程。已有数据的镜像升级继续通过 `scripts/release.py` 的备份、独立恢复及迁移门禁，不通过覆盖日常 `latest` 标签代替升级。
 
@@ -121,7 +121,7 @@ Linux 使用预构建应用镜像的对应步骤见[应用分发](docs/distribut
 
 全新部署默认提供“默认校区”、一家演示店及菜单，可先完成单店点餐。**默认启动不会生成完整多角色场景**；想直接展示跨店、优惠和配送，使用下方独立演示命令。自行配置时，先在平台后台开通更多商户，再由商家配置商品和服务校区；跨校区服务需要明确开启。
 
-开启演示种子的全新数据库可使用 `demo`。v0.2.4 的平台初始化可能先创建管理账号，此时默认演示店没有 `admin` 店主。`DEMO_OWNER_PASSWORD` 适用于已生成的演示店主，或升级时仍在使用旧公开弱密码的演示账号。Windows 启动脚本生成独立随机密码。`.env` 包含私密配置，请勿提交或分享。公网部署前请按 [安全部署说明](docs/operations.md#公网与认证) 关闭演示种子并启用 HTTPS。
+开启演示种子的全新数据库可使用 `demo`。v0.2.5 的平台初始化可能先创建管理账号，此时默认演示店没有 `admin` 店主。`DEMO_OWNER_PASSWORD` 适用于已生成的演示店主，或升级时仍在使用旧公开弱密码的演示账号。Windows 启动脚本生成独立随机密码。`.env` 包含私密配置，请勿提交或分享。公网部署前请按 [安全部署说明](docs/operations.md#公网与认证) 关闭演示种子并启用 HTTPS。
 
 ## 体验第一笔订单
 
@@ -250,8 +250,8 @@ LLM_MODEL=gpt-6-luna
 - [开发与协作](CONTRIBUTING.md)：本地环境、修改边界、必要检查与提交材料。
 - [应用分发](docs/distribution.md)：两张 GHCR 应用镜像、源码版本、首次启动、许可材料与按摘要升级。
 - [安全说明](SECURITY.md)：安全问题报告、版本检查与部署配置。
-- [v0.2.4 发布与镜像](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.4)
-- [v0.2.4 验证记录](docs/verification/2026-12-02-v0.2.4.md)
+- [v0.2.5 发布与镜像](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.5)
+- [v0.2.5 验证记录](docs/verification/2026-12-06-v0.2.5.md)
 
 默认启动仍面向本地演示。真实服务以接入配置和本轮验收记录为准；自动派单、平台抽佣及骑手资金结算不在当前范围。商家确认实际食材与后厨交叉接触信息后录入过敏原资料。
 
