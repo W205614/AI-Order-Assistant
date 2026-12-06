@@ -74,7 +74,7 @@ def evaluation_status(project: str, env_file: str) -> dict:
         capture_output=True,
         text=True,
         encoding="utf-8",
-        timeout=20,
+        timeout=60,
     )
     if result.returncode:
         raise RuntimeError("Cannot verify isolated Agent evaluation ledger")

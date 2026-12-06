@@ -117,10 +117,20 @@ export function createOrdersController({
         }),
       );
     if (revision !== ordersRevision) return false;
-    if (preserveEditing && $("#checkoutList").contains(document.activeElement))
+    const list = $("#checkoutList");
+    if (preserveEditing && list.contains(document.activeElement))
       return false;
+    // Keep the control that owns the pending request and its live result across list refreshes.
+    const handoffControls = new Map(
+      [...list.querySelectorAll("[data-handoff-order-id]")]
+        .map((control) => [control.dataset.handoffOrderId, control]),
+    );
+    for (const control of el.querySelectorAll("[data-handoff-order-id]")) {
+      const previous = handoffControls.get(control.dataset.handoffOrderId);
+      if (previous) control.replaceWith(previous);
+    }
     $("#historyFilter").hidden = scope !== "history";
-    $("#checkoutList").replaceChildren(...el.childNodes);
+    list.replaceChildren(...el.childNodes);
     if (scope === "active") {
       const overview = $("#activeOrderSummary");
       overview.replaceChildren();
@@ -213,14 +223,16 @@ export function createOrdersController({
           }),
         );
       if (o.status >= 1 && o.status <= 3) {
+        const handoff = node("div", undefined, { "data-handoff-order-id": o.id });
         const codeDisplay = node("p", "", { "aria-live": "polite" });
-        order.append(
+        handoff.append(
           button(pickup ? "查看本人取餐码" : "查看本人送达码", async () => {
             const code = await api("/checkouts/orders/" + o.id + "/code");
             codeDisplay.textContent = (pickup ? "取餐码：" : "送达码：") + code + "，请仅在交接时提供。";
           }),
           codeDisplay,
         );
+        order.append(handoff);
       }
       const repeatPanel = node("div", undefined, { "aria-live": "polite" });
       order.append(

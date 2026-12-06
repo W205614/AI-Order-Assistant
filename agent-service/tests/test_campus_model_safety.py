@@ -17,7 +17,7 @@ class CampusModelSafetyTest(unittest.TestCase):
             campusId=2,
             addressId=3,
             fulfillmentMode="DELIVERY",
-            message="查询当前商品和报价",
+            message="查询当前商品和报价，或查看相关结算记录",
             jwtToken="unit-test-token",
             requestId="unit-test-request",
             deadlineEpochMs=int((time.time() + 30) * 1000),
@@ -31,8 +31,8 @@ class CampusModelSafetyTest(unittest.TestCase):
         results = [{"ok": True, "data": data}]
         if name == "recommend_campus_meal":
             requested.insert(0, SimpleNamespace(
-                id="coupon-tool",
-                function=SimpleNamespace(name="get_campus_coupons", arguments="{}"),
+                id="orders-tool",
+                function=SimpleNamespace(name="query_campus_orders", arguments="{}"),
             ))
             results.insert(0, {"ok": True, "data": []})
 

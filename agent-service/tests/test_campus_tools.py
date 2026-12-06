@@ -165,6 +165,39 @@ class CampusToolsTest(unittest.TestCase):
         self.assertIn("二食堂", result["reply"])
         client.return_value.post.assert_not_called()
 
+    def test_follow_up_uses_java_recommendation_identity_for_same_name_products(self):
+        first = self.request().model_copy(update={"message": "预算30元，推荐一份奶茶。"})
+        follow = first.model_copy(update={"message": "就按你刚才推荐的组合，每样一份，帮我加入购物车。"})
+        candidate = {
+            "total": "8.00",
+            "shops": [{"merchantName": "一食堂", "lines": [{
+                "product": {"type": "SKU", "id": 11, "merchantId": 1, "name": "奶茶 / 大杯"},
+                "quantity": 1,
+            }]}],
+        }
+
+        def response(name, args):
+            function = SimpleNamespace(name=name, arguments=json.dumps(args))
+            return SimpleNamespace(content="", tool_calls=[SimpleNamespace(id=name, function=function)])
+
+        for chosen in (12, 11):
+            with self.subTest(chosen=chosen), patch("app.agent.campus.chat_with_tools", side_effect=[
+                response("recommend_campus_meal", {"budget": 30, "keywords": ["奶茶"]}),
+                response("prepare_campus_cart", {"productType": "SKU", "productId": chosen, "quantity": 1}),
+                SimpleNamespace(content="购物车已更新。", tool_calls=[]),
+            ]), patch("app.agent.campus.JavaClient") as client:
+                client.return_value.post.side_effect = [
+                    {"candidates": [candidate], "message": "组合已核价。"}, {"cartVersion": 1},
+                ]
+                self.assertEqual("completed", run(first)["outcome"])
+                result = run(follow)
+                if chosen == 11:
+                    self.assertEqual("completed", result["outcome"])
+                    self.assertEqual(11, client.return_value.post.call_args.args[2]["item"]["productId"])
+                else:
+                    self.assertEqual("needs_input", result["outcome"])
+                    client.return_value.post.assert_called_once()
+
     def test_explicit_default_spec_resolves_same_shop_ambiguity(self):
         from app.agent.campus import _clarify_menu_choice
 

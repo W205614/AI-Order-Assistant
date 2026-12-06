@@ -777,11 +777,37 @@ async function verifyRecommendationRequotes(
       );
     await page.locator("#refresh").click();
     await pendingPickup.getByText("请到店出示取餐码", { exact: true }).waitFor();
-    const pickupCode = await clickMutation(
-      page, pendingPickup.getByRole("button", { name: "查看本人取餐码" }),
-      "/checkouts/orders/" + po.id + "/code", "GET");
-    await pendingPickup.getByText("取餐码：" + pickupCode, { exact: false }).waitFor();
-    check("customer_sees_code_next_to_pickup_order", true);
+    const pickupCodeUrl = base + "/checkouts/orders/" + po.id + "/code";
+    let releasePickupResponse;
+    const heldPickupResponse = new Promise((resolve) => { releasePickupResponse = resolve; });
+    await page.route(pickupCodeUrl, async (route) => {
+      const response = await route.fetch();
+      await heldPickupResponse;
+      await route.fulfill({ response });
+    }, { times: 1 });
+    const pickupCardBeforeRequest = await pendingPickup.elementHandle();
+    const codeRequest = page.waitForRequest((request) => request.url() === pickupCodeUrl);
+    const codeResponse = page.waitForResponse((response) => response.url() === pickupCodeUrl);
+    try {
+      await pendingPickup.getByRole("button", { name: "查看本人取餐码" }).click();
+      await codeRequest;
+      await page.locator("#refresh").click();
+      await page.waitForFunction((card) => !card.isConnected, pickupCardBeforeRequest);
+    } finally {
+      releasePickupResponse();
+    }
+    const pickupResponse = await codeResponse;
+    assert.equal(pickupResponse.status(), 200);
+    const { code: pickupResult, data: pickupCode } = await pickupResponse.json();
+    assert.equal(pickupResult, 1);
+    assert.match(pickupCode, /^\d{6}$/);
+    const visibleCode = pendingPickup.getByText("取餐码：" + pickupCode, { exact: false });
+    await visibleCode.waitFor();
+    check("customer_sees_code_next_to_pickup_order_after_concurrent_refresh", true);
+    const pickupCardWithCode = await pendingPickup.elementHandle();
+    await page.locator("#refresh").click();
+    await page.waitForFunction((card) => !card.isConnected, pickupCardWithCode);
+    check("displayed_pickup_code_survives_another_order_refresh", await visibleCode.isVisible());
     await request(
       owners[0],
       "/admin/commerce-orders/" + po.id + "/transition",
