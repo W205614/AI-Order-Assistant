@@ -93,3 +93,9 @@ Gateway 和 Agent 镜像的对应源码、实际版本与原始许可记录在�
 本地构建的 MySQL 8.4.13 配套镜像从 Oracle Linux BaseOS 获取 `libgcc`、`libstdc++` 和 `libmodulemd` 的签名 RPM。公告列出对应的 `gcc` 与 `libmodulemd` 源码 RPM 和 SHA-256。[Oracle Linux GCC 公告](https://linux.oracle.com/errata/ELSA-2026-98475.html) · [Oracle Linux libmodulemd 公告](https://linux.oracle.com/errata/ELSA-2026-106120.html)
 
 Caddy 对应材料覆盖 Alpine 3.23 层里的 BusyBox、apk-tools 与 OpenSSL 3.5.10。OpenSSL 上游源码归档由分发锁固定 URL 和 SHA-256，配方与原始许可随项目的 Caddy 材料提供。[容器分发锁](licenses/container-distribution.lock.json)
+
+## v0.2.6 运行时材料
+
+Agent 镜像使用 Alpine `libffi 3.8.3-r0`、`sqlite-libs 3.54.1-r0`、`xz-libs 5.8.5-r0`。源包、配方、补丁及原始许可随 [v0.2.6 Alpine 源码附件](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6) 提供。镜像内 `/licenses/alpine-v0.2.6/source-inputs.json` 记录对应的固定源和摘要。应用依赖的既有源码附件由镜像内 `/licenses/source-materials.json` 索引。
+
+MySQL 配套镜像使用 Oracle Linux 签名包。官方公告提供 `glib2`、`zstd` 和 `rpm` 对应源码。Prometheus、Alertmanager 和 Caddy 的 Go 对应材料见[运行时锁](licenses/runtime-source-20261210.json)。 [glib2 公告](https://linux.oracle.com/errata/ELSA-2026-109517.html) · [zstd 公告](https://linux.oracle.com/errata/ELSA-2026-109348.html) · [rpm 公告](https://linux.oracle.com/errata/ELSA-2026-111400.html)

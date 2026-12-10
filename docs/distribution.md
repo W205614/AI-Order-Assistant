@@ -1,22 +1,22 @@
 # 应用分发
 
-应用通过 Gateway、Agent 两张 Docker/OCI 镜像交付。源码、镜像身份、验证和对应许可材料见 [v0.2.5 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.5)。Maven 用于 Java 源码构建和测试。
+应用通过 Gateway、Agent 两张 Docker/OCI 镜像交付。源码、镜像身份、验证和对应许可材料见 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)。Maven 用于 Java 源码构建和测试。
 
-## 当前版本 v0.2.5
+## 当前版本 v0.2.6
 
-本版修复取餐码显示和校园助手续聊，并应用 MySQL 配套镜像的 Oracle Linux 安全更新。数据库使用 Flyway V11。已有数据库先准备备份并独立恢复，再按[升级步骤](#已有数据的升级)切换。
+本版优化校园助手续聊加购，加入固定响应与真实模型评测，并修补 MySQL、Prometheus、Alertmanager 和 Caddy 的运行时依赖。数据库使用 Flyway V11。已有数据库先准备备份并独立恢复，再按[升级步骤](#已有数据的升级)切换。
 
 ## 版本与镜像身份
 
-平台为 **Linux amd64**。源码 Tag 为 `v0.2.5`。两个镜像都以完整源码 SHA 作为标签，Registry 摘要见 [v0.2.5 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.5)。
+平台为 **Linux amd64**。源码 Tag 为 `v0.2.6`。两个镜像都以完整源码 SHA 作为标签，Registry 摘要见 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)。
 
 ### GHCR 应用镜像
 
 首次安装和部署使用仓库 manifest 摘要。完整源码 SHA 同时用作镜像标签，可用于核对发布来源。
 
 ```powershell
-$gateway = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:0089c298a5c71bd2f7f5e3e01683058d29df72a25b03892c9f5ad07668da56ba'
-$agent = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:37567ab84414f85c6bdc902369864135ca5a494f7a2c609b0b71a3370c4f910b'
+$gateway = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:727cf48064cc2fde4da1cd6c5a7fcee8a9ddbc056e3dea658918b260692dd8f0'
+$agent = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:e90bfebe9e63d2d2c051fe89d7d04c1242ad4e5857259117be736209bea56f23'
 docker pull --platform linux/amd64 $gateway
 docker pull --platform linux/amd64 $agent
 
@@ -30,7 +30,7 @@ docker image inspect --format '{{json .RepoDigests}}' $agent
 
 ### 镜像身份与使用验收
 
-候选采用经核验的最终文件系统及运行 `Config` 制作单层镜像，并加入 `/licenses` 原始通知及固定对应源码入口。[v0.2.5 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.5)列出镜像和分发材料。[本版验证](verification/2026-12-06-v0.2.5.md)记录隔离验收和日常升级。
+候选采用经核验的最终文件系统及运行 `Config` 制作单层镜像，并加入 `/licenses` 原始通知及固定对应源码入口。[v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)列出镜像和分发材料。[本版验证](verification/2026-12-10-v0.2.6.md)记录应用候选、SSE 与购物车评测以及安全扫描。
 
 Docker save可能重新序列化配置JSON，因此运行配置字段相同，不保证配置字节或整个归档SHA相同。image ID在不同存储实现中可能表示manifest或config digest；工具沿实际描述链、按身份类型分别核对，不假设二者相等。拉取和升级使用Release记录的完整仓库manifest摘要，源码SHA、config digest、diffID和归档SHA不能互相替代。
 
@@ -38,15 +38,15 @@ Docker save可能重新序列化配置JSON，因此运行配置字段相同，�
 
 ## 首次镜像启动
 
-此流程用于全新仓库目录与空业务卷。使用 [v0.2.5 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.5) 链接的安装说明克隆固定 Tag，在仓库根目录运行以下 PowerShell 命令。首次下载与配套服务构建需要联网，并需空出 9090 和 19091 端口。
+此流程用于全新仓库目录与空业务卷。使用 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6) 链接的安装说明克隆固定 Tag，在仓库根目录运行以下 PowerShell 命令。首次下载与配套服务构建需要联网，并需空出 9090 和 19091 端口。
 
 ```powershell
 $project = 'ai-order-assistant'
 $envPath = Join-Path $PWD '.env'
 $env:APP_REVISION = git rev-parse HEAD
 .\scripts\initialize-env.ps1 -EnvPath $envPath
-$gatewayImage = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:0089c298a5c71bd2f7f5e3e01683058d29df72a25b03892c9f5ad07668da56ba'
-$agentImage = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:37567ab84414f85c6bdc902369864135ca5a494f7a2c609b0b71a3370c4f910b'
+$gatewayImage = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:727cf48064cc2fde4da1cd6c5a7fcee8a9ddbc056e3dea658918b260692dd8f0'
+$agentImage = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:e90bfebe9e63d2d2c051fe89d7d04c1242ad4e5857259117be736209bea56f23'
 docker pull --platform linux/amd64 $gatewayImage
 if ($LASTEXITCODE -ne 0) { throw 'Gateway pull failed' }
 docker pull --platform linux/amd64 $agentImage
@@ -78,8 +78,8 @@ foreach ($image in ($images | Sort-Object -Unique)) {
 
 ```bash
 export APP_REVISION="$(git rev-parse HEAD)"
-gateway='ghcr.io/w205614/ai-order-assistant-gateway@sha256:0089c298a5c71bd2f7f5e3e01683058d29df72a25b03892c9f5ad07668da56ba'
-agent='ghcr.io/w205614/ai-order-assistant-agent@sha256:37567ab84414f85c6bdc902369864135ca5a494f7a2c609b0b71a3370c4f910b'
+gateway='ghcr.io/w205614/ai-order-assistant-gateway@sha256:727cf48064cc2fde4da1cd6c5a7fcee8a9ddbc056e3dea658918b260692dd8f0'
+agent='ghcr.io/w205614/ai-order-assistant-agent@sha256:e90bfebe9e63d2d2c051fe89d7d04c1242ad4e5857259117be736209bea56f23'
 docker pull --platform linux/amd64 "$gateway" &&
 docker pull --platform linux/amd64 "$agent" &&
 docker tag "$gateway" ai-order-assistant-gateway:latest &&
@@ -101,8 +101,8 @@ docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml up --
 使用上面列出的完整仓库摘要。先准备配置覆盖，再使用真实备份与独立恢复报告部署。
 
 ```powershell
-$gatewayImage = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:0089c298a5c71bd2f7f5e3e01683058d29df72a25b03892c9f5ad07668da56ba'
-$agentImage = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:37567ab84414f85c6bdc902369864135ca5a494f7a2c609b0b71a3370c4f910b'
+$gatewayImage = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:727cf48064cc2fde4da1cd6c5a7fcee8a9ddbc056e3dea658918b260692dd8f0'
+$agentImage = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:e90bfebe9e63d2d2c051fe89d7d04c1242ad4e5857259117be736209bea56f23'
 python scripts/release.py prepare --project ai-order-assistant --env-file .env --gateway-image $gatewayImage --agent-image $agentImage
 python scripts/release.py deploy --project ai-order-assistant --env-file .env --gateway-image $gatewayImage --agent-image $agentImage --backup-file 实际备份.sql --restore-report 实际独立恢复报告.json
 ```
