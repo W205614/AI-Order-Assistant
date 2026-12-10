@@ -147,6 +147,48 @@
       "bytes": 1303,
       "archivePath": "module-sources/text-v0.44.0.zip",
       "archiveMember": "golang.org/x/text@v0.44.0/PATENTS"
+    },
+    {
+      "localPath": "module-sources/mod-v0.42.0.zip",
+      "sha256": "2770e372e42c30dd498d63bb094fe257edfad6882c611f8e0d82925feac159f3",
+      "bytes": 185160,
+      "sourceURL": "https://proxy.golang.org/golang.org/x/mod/@v/v0.42.0.zip",
+      "goH1": "h1:ICeL3t2L30ljSPHHxDnR4fqVcBt/zR2zJAb9juavmQg="
+    },
+    {
+      "localPath": "module-notices/mod-v0.42.0/LICENSE",
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "bytes": 1453,
+      "archivePath": "module-sources/mod-v0.42.0.zip",
+      "archiveMember": "golang.org/x/mod@v0.42.0/LICENSE"
+    },
+    {
+      "localPath": "module-notices/mod-v0.42.0/PATENTS",
+      "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+      "bytes": 1303,
+      "archivePath": "module-sources/mod-v0.42.0.zip",
+      "archiveMember": "golang.org/x/mod@v0.42.0/PATENTS"
+    },
+    {
+      "localPath": "module-sources/tools-v0.52.0.zip",
+      "sha256": "90b2a941aa5f2fe87564b8e38c3f03796de2e3597b7f4c52a9a6a53201b32c48",
+      "bytes": 2874579,
+      "sourceURL": "https://proxy.golang.org/golang.org/x/tools/@v/v0.52.0.zip",
+      "goH1": "h1:ryxg4U63oaUYk7uOLTF37n43f4qgtGvqV4Ioit1BaEs="
+    },
+    {
+      "localPath": "module-notices/tools-v0.52.0/LICENSE",
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "bytes": 1453,
+      "archivePath": "module-sources/tools-v0.52.0.zip",
+      "archiveMember": "golang.org/x/tools@v0.52.0/LICENSE"
+    },
+    {
+      "localPath": "module-notices/tools-v0.52.0/PATENTS",
+      "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+      "bytes": 1303,
+      "archivePath": "module-sources/tools-v0.52.0.zip",
+      "archiveMember": "golang.org/x/tools@v0.52.0/PATENTS"
     }
   ]
 }
