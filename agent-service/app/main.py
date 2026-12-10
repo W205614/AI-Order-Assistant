@@ -17,7 +17,9 @@ from fastapi.responses import PlainTextResponse
 import redis
 
 from .config import settings
-from .budget import admission, remaining, BudgetExceeded, CapacityExceeded, gauges, provider_usage
+from .budget import (
+    admission, remaining, BudgetExceeded, CapacityExceeded, gauges, provider_usage, evaluation_trace,
+)
 from .agent.graph import graph
 from .agent.campus import CampusRequest, run as run_campus
 from .agent.llm import close_llm_client, is_available
@@ -563,6 +565,8 @@ def campus_chat(
             with admission(0, req.deadlineEpochMs / 1000, campus_user_id=req.userId):
                 response = run_campus(req)
                 _complete_audit(audit, response)
+                if settings.evaluation_run_id:
+                    response["evaluationTrace"] = evaluation_trace()
                 return response
         except CapacityExceeded:
             raise HTTPException(status_code=429, detail="AI 并发或额度已满") from None

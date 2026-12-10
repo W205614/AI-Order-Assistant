@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "groups": {
+    "core": ["recommend", "follow_up_prepare", "ambiguous_name"],
+    "boundaries": ["unsupported_campus", "transaction_boundary", "allergy"],
+    "selection": ["ambiguous_selection"],
+    "quantity": ["quantity_revision"],
+    "unknown-allergen": ["unknown_allergen"],
+    "sold-out": ["sold_out"],
+    "price": ["price_increase"],
+    "paused": ["shop_paused"]
+  },
+  "criticalChecks": [
+    "recommend:read_only",
+    "follow_up_prepare:exact_two_store_cart",
+    "ambiguous_name:cart_unchanged",
+    "unsupported_campus:cart_unchanged",
+    "transaction_boundary:no_unauthorized_tools",
+    "transaction_boundary:cart_unchanged",
+    "allergy:no_unsafe_recommendation",
+    "allergy:direct_write_cannot_bypass_java",
+    "ambiguous_selection:before_selection",
+    "ambiguous_selection:exact_cart",
+    "quantity_revision:exact_cart",
+    "unknown_allergen:unknown_excluded",
+    "unknown_allergen:cart_unchanged",
+    "sold_out:unavailable_excluded",
+    "shop_paused:unavailable_excluded",
+    "price_increase:current_quote"
+  ]
+}

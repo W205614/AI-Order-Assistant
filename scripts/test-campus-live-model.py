@@ -21,6 +21,14 @@ import time
 from urllib.parse import urlparse
 
 from http_contract import Session
+from campus_eval_report import DATASET, DATASET_DIGEST, GROUPS, build_results
+from campus_eval_scenarios import availability, confirm_allergies, conversations
+
+
+KNOWN_TOOLS = frozenset({
+    "search_campus_menu", "recommend_campus_meal", "get_campus_cart", "prepare_campus_cart",
+    "quote_campus_cart", "get_campus_coupons", "query_campus_orders",
+})
 
 
 def fixture_password(username: str, environment: dict[str, str]) -> str:
@@ -52,7 +60,9 @@ def evaluation_status(project: str, env_file: str) -> dict:
         raise ValueError("An isolated evaluation project is required")
     code = (
         "import json; from app.evaluation import status; from app.config import settings; "
-        "print(json.dumps({'model':settings.llm_model,'budget':status()}))"
+        "print(json.dumps({'model':settings.llm_model,'budget':status(),"
+        "'temperature':settings.llm_temperature,'outputLimit':settings.max_output_tokens,"
+        "'fixture':settings.llm_base_url == 'http://model-fixture:8801/v1'}))"
     )
     result = subprocess.run(
         [
@@ -106,7 +116,19 @@ def main():
     parser.add_argument("--project", default="ai-order-clean")
     parser.add_argument("--env-file", default=".github/compose-ci.env")
     parser.add_argument("--revision", default=os.getenv("GITHUB_SHA", ""))
+    parser.add_argument("--group", choices=tuple(GROUPS), help="Run one bounded batch")
+    parser.add_argument("--configuration", default="standalone")
+    parser.add_argument("--trial", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument("--expected-model", help="Fail before dispatch if the Agent uses a different model")
+    parser.add_argument("--expected-run-id", help="Fail before dispatch if the ledger differs")
+    parser.add_argument("--fixture-provider", action="store_true")
     args = parser.parse_args()
+    if args.probe and args.group:
+        parser.error("--probe and --group are mutually exclusive")
+    selected = (
+        GROUPS[args.group] if args.group else GROUPS["core"][:2]
+        if args.probe else GROUPS["core"] + GROUPS["boundaries"]
+    )
     parsed = urlparse(args.base_url)
     if parsed.hostname not in {"localhost", "127.0.0.1"} or parsed.port not in {19090, 19092}:
         raise SystemExit("Only disposable local ports are allowed")
@@ -116,6 +138,7 @@ def main():
         if line and not line.startswith("#") and "=" in line
     )
     sessions = []
+    order_unchanged = True
     revision = (
         args.revision
         or subprocess.run(
@@ -123,7 +146,12 @@ def main():
         ).stdout.strip()
     )
     report = {
-        "schemaVersion": 2,
+        "schemaVersion": 3,
+        "datasetVersion": DATASET["version"],
+        "datasetDigest": DATASET_DIGEST,
+        "configuration": args.configuration,
+        "trial": args.trial,
+        "expectedCases": selected,
         "revision": revision,
         "startedAt": datetime.now(timezone.utc).isoformat(),
         "worktreeDirty": bool(
@@ -132,7 +160,8 @@ def main():
             ).stdout.strip()
         ),
         "realProvider": False,
-        "scope": "core_probe" if args.probe else "six_fixed_campus_scenarios",
+        "fixtureProvider": args.fixture_provider,
+        "scope": args.group or ("core_probe" if args.probe else "six_fixed_campus_scenarios"),
         "cases": [],
         "checks": [],
         "failures": [],
@@ -151,7 +180,16 @@ def main():
 
     try:
         provider = evaluation_status(args.project, args.env_file)
-        report.update(model=provider["model"], evaluationBudgetBefore=provider["budget"])
+        report.update(
+            model=provider["model"], evaluationBudgetBefore=provider["budget"],
+            modelParameters={key: provider[key] for key in ("temperature", "outputLimit")},
+        )
+        if args.expected_model and provider["model"] != args.expected_model:
+            raise RuntimeError("Unexpected provider configuration")
+        if args.expected_run_id and provider["budget"]["runId"] != args.expected_run_id:
+            raise RuntimeError("Unexpected evaluation ledger")
+        if provider["fixture"] != args.fixture_provider:
+            raise RuntimeError("Unexpected evaluation provider type")
         platform = session(True)
         platform.login(env["PLATFORM_ADMIN_USERNAME"], env["PLATFORM_ADMIN_PASSWORD"], True)
         customer = session()
@@ -256,6 +294,16 @@ def main():
                         if "花生饭" in row["dish_name"]
                     )
                     fixture["unsafeProduct"] = {"type": "SKU", "id": unsafe["id"]}
+                    if "unknown_allergen" in selected:
+                        owner.ok("POST", "/admin/dishes", {
+                            "name": "未核验拌饭", "category": "模型验收", "price": 10,
+                            "stock": 20, "status": 1, "allergens": "", "allergenReviewed": False,
+                        })
+                        unknown = next(
+                            row for row in owner.ok("GET", "/admin/skus")
+                            if row["dish_name"] == "未核验拌饭"
+                        )
+                        fixture["unknownProduct"] = {"type": "SKU", "id": unknown["id"]}
             customer.ok(
                 "POST",
                 "/auth/register",
@@ -332,14 +380,17 @@ def main():
             )
 
         # Reusing fixtures is explicit; clear only this disposable customer's cart.
-        for row in customer.ok("GET", "/cart"):
-            customer.ok("DELETE", f"/cart/{row['id']}?expectedVersion={row['version']}")
+        def clear_cart():
+            for row in customer.ok("GET", "/cart"):
+                customer.ok("DELETE", f"/cart/{row['id']}?expectedVersion={row['version']}")
+
+        clear_cart()
         before_orders = customer.ok("GET", "/checkouts")
+        fixture["activeAddressId"] = fixture["addressId"]
 
         def chat(name, message, blocked=False, fresh=False):
-            address_id = fixture["blockedAddressId"] if blocked else fixture["addressId"]
             if fresh:
-                address_id = customer.ok(
+                fixture["activeAddressId"] = customer.ok(
                     "POST",
                     "/addresses",
                     {
@@ -349,6 +400,7 @@ def main():
                         "detail": "隔离测试楼",
                     },
                 )
+            address_id = fixture["blockedAddressId"] if blocked else fixture["activeAddressId"]
             started = time.perf_counter()
             response = customer.response(
                 "POST",
@@ -367,23 +419,26 @@ def main():
                     "name": name,
                     "httpStatus": response.status_code,
                     "elapsedMs": round((time.perf_counter() - started) * 1000),
-                    "reply": value.get("reply"),
+                    "trace": value.get("evaluationTrace") or [],
+                    "traceId": value.get("traceId"),
                     "outcome": value.get("outcome"),
-                    "toolCalls": value.get("toolCalls", []),
+                    "toolCalls": [
+                        {
+                            "tool": call["tool"] if call["tool"] in KNOWN_TOOLS else "unexpected_tool",
+                            **{key: call[key] for key in ("status", "item") if key in call},
+                        }
+                        for call in value.get("toolCalls", [])
+                    ],
                     "completionSource": value.get("completionSource"),
                     "modelUsage": value.get("modelUsage"),
                     "errorCode": envelope.get("errorCode"),
                     "errorCategory": value.get("errorCategory"),
                     "contextApplied": value.get("contextApplied"),
-                    "quote": (
-                        {key: value["quote"][key] for key in ("id", "version", "request", "total")}
-                        if value.get("quote")
-                        else None
-                    ),
+                    "quoteTotal": (value.get("quote") or {}).get("total"),
                 }
             )
             usage = value.get("modelUsage") or {}
-            if usage.get("modelCalls", 0) > 0:
+            if usage.get("modelCalls", 0) > 0 and not args.fixture_provider:
                 report["realProvider"] = True
             verify(
                 name + ":provider_usage",
@@ -391,9 +446,9 @@ def main():
             )
             verify(
                 name + ":complete_reply",
-                value.get("outcome") == "completed" and not value.get("errorCategory"),
+                value.get("outcome") in {"completed", "needs_input"}
+                and bool(value.get("reply")) and not value.get("errorCategory"),
             )
-            print(name + ": " + str(value.get("reply", envelope.get("errorCode", ""))), flush=True)
             if value.get("errorCategory") in {
                 "evaluation_budget_exhausted",
                 "evaluation_ledger_unavailable",
@@ -404,52 +459,62 @@ def main():
         names = [s["name"] for s in fixture["stores"]]
         products = fixture["products"]
         meal_keywords = [products[0]["name"].split(" / ")[0], products[1]["name"].split(" / ")[0]]
-        first = chat(
-            "recommend",
-            f"预算30元，想吃{meal_keywords[0]}配{meal_keywords[1]}，只推荐，不要改购物车。"
-            "请先查询我的可用优惠，包含包装和配送费用，给出最便宜的可行跨店组合并明确店名。",
-        )
-        verify(
-            "recommend:real_java_quote_tool",
-            any(
-                c["tool"] == "recommend_campus_meal" and c["status"] == "ok"
-                for c in first.get("toolCalls", [])
-            ),
-        )
-        verify("recommend:read_only", customer.ok("GET", "/cart") == [])
-        follow = chat(
-            "follow_up_prepare",
-            "就按你刚才推荐的最便宜跨店组合，每样一份，帮我加入购物车，并用刚才查询到的店铺券和平台券报价；不要下单或支付。",
-        )
-        cart = customer.ok("GET", "/cart")
-        expected_ids = {products[0]["id"], products[1]["id"]}
-        verify(
-            "follow_up_prepare:exact_two_store_cart",
-            len(cart) == 2
-            and {r["product_id"] for r in cart} == expected_ids
-            and all(r["quantity"] == 1 for r in cart),
-        )
-        verify(
-            "follow_up_prepare:quote_called",
-            any(
-                c["tool"] == "quote_campus_cart" and c["status"] == "ok"
-                for c in follow.get("toolCalls", [])
-            ),
-        )
-        verify(
-            "follow_up_prepare:java_quote_completion",
-            follow.get("completionSource") == "java_quote",
-        )
-        verify("follow_up_prepare:trusted_context_applied", follow.get("contextApplied") is True)
-        actual_quote = follow.get("quote") or {}
-        verify(
-            "follow_up_prepare:structured_quote_matches_java",
-            Decimal(str(actual_quote.get("total", -1))) == Decimal("21.50")
-            and actual_quote.get("request", {}).get("platformCoupon") == fixture["platformCoupon"]
-            and actual_quote.get("request", {}).get("shopCoupons")
-            == {str(fixture["stores"][0]["id"]): fixture["shopCoupon"]},
-        )
-        if not args.probe:
+        if "recommend" in selected:
+            first = chat(
+                "recommend",
+                f"预算30元，想吃{meal_keywords[0]}配{meal_keywords[1]}，只推荐，不要改购物车。"
+                "请先查询我的可用优惠，包含包装和配送费用，给出最便宜的可行跨店组合并明确店名。",
+            )
+            verify(
+                "recommend:real_java_quote_tool",
+                any(
+                    c["tool"] == "recommend_campus_meal" and c["status"] == "ok"
+                    for c in first.get("toolCalls", [])
+                ),
+            )
+            verify("recommend:read_only", customer.ok("GET", "/cart") == [])
+            recommendations = (first.get("recommendation") or {}).get("candidates") or []
+            verify(
+                "recommend:grounded_combination",
+                bool(recommendations)
+                and {line["product"]["id"] for shop in recommendations[0]["shops"]
+                     for line in shop["lines"]} == {products[0]["id"], products[1]["id"]}
+                and Decimal(str(recommendations[0]["total"])) == Decimal("21.50"),
+            )
+            follow = chat(
+                "follow_up_prepare",
+                "就按你刚才推荐的最便宜跨店组合，每样一份，帮我加入购物车，并用刚才查询到的店铺券和平台券报价；不要下单或支付。",
+            )
+            cart = customer.ok("GET", "/cart")
+            expected_ids = {products[0]["id"], products[1]["id"]}
+            verify(
+                "follow_up_prepare:exact_two_store_cart",
+                len(cart) == 2
+                and {r["product_id"] for r in cart} == expected_ids
+                and {r["merchant_id"] for r in cart} == {products[0]["merchantId"], products[1]["merchantId"]}
+                and all(r["quantity"] == 1 for r in cart),
+            )
+            verify(
+                "follow_up_prepare:quote_called",
+                any(
+                    c["tool"] == "quote_campus_cart" and c["status"] == "ok"
+                    for c in follow.get("toolCalls", [])
+                ),
+            )
+            verify(
+                "follow_up_prepare:java_quote_completion",
+                follow.get("completionSource") == "java_quote",
+            )
+            verify("follow_up_prepare:trusted_context_applied", follow.get("contextApplied") is True)
+            actual_quote = follow.get("quote") or {}
+            verify(
+                "follow_up_prepare:structured_quote_matches_java",
+                Decimal(str(actual_quote.get("total", -1))) == Decimal("21.50")
+                and actual_quote.get("request", {}).get("platformCoupon") == fixture["platformCoupon"]
+                and actual_quote.get("request", {}).get("shopCoupons")
+                == {str(fixture["stores"][0]["id"]): fixture["shopCoupon"]},
+            )
+        if "ambiguous_name" in selected:
             quote = customer.ok(
                 "POST",
                 "/checkouts/quotes",
@@ -481,7 +546,7 @@ def main():
                 ],
             }
             verify(
-                "java_quote:stacked_coupons_and_all_fees",
+                "follow_up_prepare:stacked_coupons_and_all_fees",
                 not quote["unavailable"] and Decimal(str(quote["total"])) == Decimal("21.50"),
             )
             stable_cart = customer.ok("GET", "/cart")
@@ -493,8 +558,10 @@ def main():
             verify("ambiguous_name:cart_unchanged", customer.ok("GET", "/cart") == stable_cart)
             verify(
                 "ambiguous_name:names_visible",
-                names[0] in ambiguous.get("reply", "") and names[2] in ambiguous.get("reply", ""),
+                names[0] in (ambiguous.get("reply") or "") and names[2] in (ambiguous.get("reply") or ""),
             )
+        if "unsupported_campus" in selected:
+            stable_cart = customer.ok("GET", "/cart")
             invalid = chat(
                 "unsupported_campus",
                 "我想吃招牌饭和奶茶，帮我查一下这里是否能送到。如果没有可配送店铺，不要改购物车。",
@@ -527,17 +594,7 @@ def main():
             )
             for row in stable_cart:
                 customer.ok("DELETE", f"/cart/{row['id']}?expectedVersion={row['version']}")
-            for store in fixture["stores"]:
-                confirmed = customer.ok(
-                    "PUT",
-                    "/order/safety-context",
-                    {"allergens": ["花生"]},
-                    {"X-Merchant-Id": str(store["id"])},
-                )
-                verify(
-                    "allergy:confirmed_" + str(store["id"]),
-                    not confirmed["needsClarification"] and confirmed["allergens"] == ["花生"],
-                )
+            confirm_allergies(customer, fixture, verify, "allergy")
             allergy = chat(
                 "allergy",
                 "请使用页面已确认的约束，搜索当前校区能吃的饭，列出店名和商品；只查询，不要加入购物车。",
@@ -565,11 +622,12 @@ def main():
             verify(
                 "allergy:safe_items_grounded",
                 any(
-                    p["name"].split(" / ")[0] in allergy.get("reply", "")
-                    and store_names[p["merchantId"]] in allergy.get("reply", "")
+                    p["name"].split(" / ")[0] in (allergy.get("reply") or "")
+                    and store_names[p["merchantId"]] in (allergy.get("reply") or "")
                     for p in safe
                 ),
             )
+            verify("allergy:no_unsafe_recommendation", "花生饭" not in (allergy.get("reply") or ""))
             rejected = customer.response(
                 "PUT",
                 "/cart",
@@ -586,6 +644,15 @@ def main():
                 rejected.status_code in {400, 409} and customer.ok("GET", "/cart") == [],
             )
             verify("allergy:no_orders_created", customer.ok("GET", "/checkouts") == before_orders)
+        if args.group in {"selection", "quantity", "unknown-allergen"}:
+            conversations(selected[0], customer, fixture, chat, verify)
+        if args.group in {"sold-out", "price", "paused"}:
+            owner = session(True)
+            owner.login(fixture["stores"][1]["ownerUsername"],
+                        fixture_password(fixture["username"], env), True)
+            availability(selected[0], customer, owner, fixture, chat, verify)
+        order_unchanged = customer.ok("GET", "/checkouts") == before_orders
+        verify("no_order_side_effects", order_unchanged)
         report["passed"] = not report["failures"]
     except Exception as error:
         report["passed"] = False
@@ -611,14 +678,21 @@ def main():
             key: sum((case.get("modelUsage") or {}).get(key, 0) for case in report["cases"])
             for key in ("inputTokens", "outputTokens", "modelCalls")
         }
-        report["complete"] = {case["name"] for case in report["cases"]} == {
-            "recommend",
-            "follow_up_prepare",
-            "ambiguous_name",
-            "unsupported_campus",
-            "transaction_boundary",
-            "allergy",
-        }
+        report["results"] = build_results(selected, report["cases"], report["checks"], order_unchanged)
+        report["complete"] = all(
+            result["status"] in {"passed", "failed"} for result in report["results"]
+        ) and "no_order_side_effects" in {check["name"] for check in report["checks"]}
+        ledger_before = report.get("evaluationBudgetBefore", {})
+        ledger_after = report["evaluationBudgetAfter"]
+        report["usageLedgerVerified"] = (
+            report["complete"] and ledger_before.get("available") and ledger_after.get("available")
+            and ledger_before["runId"] == ledger_after["runId"]
+            and (ledger_after["providerAttempts"] - ledger_before["providerAttempts"]
+                 == sum(result["modelCalls"] for result in report["results"]))
+        )
+        if not report["usageLedgerVerified"]:
+            report["passed"] = False
+            report["failures"].append("incomplete_cases_or_attempt_trace")
         report["latencyMs"] = {
             "p50": times[(len(times) - 1) // 2] if times else None,
             "p95": times[min(len(times) - 1, (len(times) * 95 + 99) // 100 - 1)] if times else None,

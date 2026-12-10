@@ -11,7 +11,7 @@ from threading import Lock
 from typing import Literal
 import redis
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
-from ..budget import remaining, provider_usage, BudgetExceeded
+from ..budget import remaining, provider_usage, record_evaluation_event, BudgetExceeded
 from ..gateway.java_client import JavaClient, JavaApiError
 from .llm import chat_with_tools, LLMError
 from .cart_router import _parse_quantity
@@ -677,7 +677,15 @@ def run(req: CampusRequest) -> dict:
                         clarification = _completed_reply(req, history, calls, None, question)
                         clarification["outcome"] = "needs_input"
                         return clarification
+                started = time.perf_counter() if settings.evaluation_run_id else None
                 result = execute(req, c.function.name, c.function.arguments)
+                if started is not None:
+                    record_evaluation_event({
+                        "stage": "tool",
+                        "tool": c.function.name if c.function.name in MODELS else "unknown_tool",
+                        "elapsedMs": round((time.perf_counter() - started) * 1000),
+                        "ok": result["ok"],
+                    })
                 if c.function.name == "search_campus_menu" and result["ok"]:
                     for product in result["data"]:
                         if {"type", "id", "name", "merchantName"} <= product.keys():

@@ -5,13 +5,13 @@ on:
   workflow_dispatch:
     inputs:
       suite:
-        description: "验收入口；均使用隔离环境和本轮付费上限"
+        description: "验收入口；校园覆盖 12 个场景"
         required: true
         type: choice
         default: campus
         options: [campus, legacy]
       runs:
-        description: "场景重复次数（1-3，共享60次请求/150000预算单位）"
+        description: "场景重复次数（1-3；校园每批使用持久限额）"
         required: false
         default: "1"
 
@@ -38,17 +38,19 @@ jobs:
           mkdir -p .local/live-eval load/results/live-eval
           umask 077
           cp .github/compose-ci.env .local/live-eval.env
+          printf 'JWT_SECRET=%s\n' "$(openssl rand -hex 32)" >> .local/live-eval.env
           printf '%s\n' "CAMPUS_EVAL_LLM_API_KEY=$CAMPUS_EVAL_LLM_API_KEY" "CAMPUS_EVAL_LLM_BASE_URL=$CAMPUS_EVAL_LLM_BASE_URL" "CAMPUS_EVAL_LLM_MODEL=$CAMPUS_EVAL_LLM_MODEL" "CAMPUS_EVAL_RUN_ID=$CAMPUS_EVAL_RUN_ID" "APP_REVISION=$APP_REVISION" >> .local/live-eval.env
           docker compose --env-file .local/live-eval.env -p ai-order-eval -f docker-compose.yml -f deploy/compose/isolated.yml -f deploy/compose/model-eval.yml up --build -d --wait --wait-timeout 240
           python -m pip install httpx==0.28.1
-      - name: Campus six-scenario evaluation
+      - name: Campus scenario evaluation
         if: inputs.suite == 'campus'
         env:
           EVALUATION_RUNS: ${{ inputs.runs }}
+          CAMPUS_EVAL_LLM_MODEL: ${{ secrets.LLM_MODEL }}
         run: |
-          for i in $(seq 1 "$EVALUATION_RUNS"); do
-            python scripts/test-campus-live-model.py --project ai-order-eval --env-file .local/live-eval.env --revision "$GITHUB_SHA" --fixture ".local/live-eval/fixture-$i.json" --report "load/results/live-eval/campus-$i.json"
-          done
+          python scripts/run-campus-eval.py --project ai-order-eval --env-file .local/live-eval.env \
+            --model "$CAMPUS_EVAL_LLM_MODEL" --configuration standalone --run-id "ci-$GITHUB_RUN_ID" \
+            --runs "$EVALUATION_RUNS" --output load/results/live-eval
       - name: Legacy evaluation
         if: inputs.suite == 'legacy'
         env:
@@ -69,7 +71,7 @@ jobs:
         if: always()
         with:
           name: live-eval-results
-          path: load/results/live-eval/
+          path: load/results/live-eval/*.json*
           if-no-files-found: warn
       - name: Stop isolated services
         if: always()

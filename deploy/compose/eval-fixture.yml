@@ -1,0 +1,19 @@
+# Load after isolated.yml and model-eval.yml. The runner checks this exact endpoint.
+services:
+  agent:
+    environment:
+      LLM_API_KEY: eval-fixture-key
+      LLM_BASE_URL: http://model-fixture:8801/v1
+  model-fixture:
+    image: ${CAMPUS_EVAL_FIXTURE_IMAGE:-${COMPOSE_PROJECT_NAME:-ai-order-eval}-agent}
+    command: [python, /fixture/campus_eval_fixture.py]
+    networks: [agent]
+    volumes:
+      - ./scripts/campus_eval_fixture.py:/fixture/campus_eval_fixture.py:ro
+    read_only: true
+    cap_drop: [ALL]
+    healthcheck:
+      test: [CMD, python, -c, "import socket; socket.create_connection(('127.0.0.1', 8801), 2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
