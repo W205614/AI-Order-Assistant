@@ -245,6 +245,32 @@ def public_verification(result):
     return {key: value for key, value in result.items() if not key.startswith("_")}
 
 
+def loaded_config_matches_archive(loaded, archived):
+    # Docker 29 omits these empty defaults from inspect while retaining the verified OCI config.
+    omitted_defaults = {
+        "AttachStderr": False,
+        "AttachStdin": False,
+        "AttachStdout": False,
+        "Cmd": None,
+        "Domainname": "",
+        "Entrypoint": None,
+        "Hostname": "",
+        "Image": "",
+        "OnBuild": None,
+        "OpenStdin": False,
+        "StdinOnce": False,
+        "Tty": False,
+        "Volumes": None,
+    }
+    observed = dict(loaded)
+    for field, default in omitted_defaults.items():
+        if field not in observed and field in archived:
+            value = archived[field]
+            if type(value) is type(default) and value == default:
+                observed[field] = default
+    return observed == archived
+
+
 def github_api(path, token):
     request = urllib.request.Request("https://api.github.com/repos/" + REPOSITORY + "/" + path,
                                      headers={"Accept": "application/vnd.github+json", "User-Agent": "ai-order-container-publication"})
@@ -413,7 +439,8 @@ def publish(candidate_path, output):
             image = json.loads(run_docker(auth, ["image", "inspect", expected["loadReferences"][0]], token))[0]
             if image["Id"] not in {expected["imageId"], expected["configDigest"]}:
                 raise ValueError("Docker loaded an identity outside the reviewed OCI manifest/config pair")
-            if image["RootFS"]["Layers"] != expected["diffIds"] or image["Config"] != verification["_runtimeConfigs"][item["imageId"]]:
+            if (image["RootFS"]["Layers"] != expected["diffIds"] or
+                    not loaded_config_matches_archive(image["Config"], verification["_runtimeConfigs"][item["imageId"]])):
                 raise ValueError("Docker load changed the exact candidate rootfs or runtime Config")
             baseline[item["imageId"]] = image
         for item in candidate["images"]:

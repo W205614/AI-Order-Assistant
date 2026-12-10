@@ -285,6 +285,17 @@ class PublicationPolicyTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Refuse to overwrite"):
             publication.existing_tag_action({"configDigest": "sha256:" + "2" * 64}, record)
 
+    def test_docker_inspect_may_omit_only_reviewed_empty_defaults(self):
+        loaded = {"Cmd": ["serve"], "Env": ["MODE=fixture"], "Labels": {"release": "0.2.6"}}
+        archived = {**loaded, "AttachStderr": False, "Entrypoint": None, "Hostname": "", "Volumes": None}
+        self.assertTrue(publication.loaded_config_matches_archive(loaded, archived))
+        for change in (
+            {"AttachStderr": True}, {"AttachStderr": 0}, {"Entrypoint": ["/bin/sh"]},
+            {"Volumes": {"/data": {}}}, {"Unknown": None}, {"Env": ["MODE=changed"]},
+        ):
+            with self.subTest(change=change):
+                self.assertFalse(publication.loaded_config_matches_archive(loaded, {**archived, **change}))
+
     def test_oci_manifest_reencapsulation_is_an_explicit_failure_even_with_same_config(self):
         expected = {"imageId": "sha256:" + "1" * 64, "configDigest": "sha256:" + "2" * 64, "identityKind": "oci-manifest"}
         remote = {"registryDigest": expected["imageId"], "imageManifestDigest": expected["imageId"], "configDigest": expected["configDigest"]}
