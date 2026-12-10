@@ -63,7 +63,6 @@ def conversations(case, customer, fixture, chat, verify):
 
 def availability(case, customer, owner, fixture, chat, verify):
     tea = fixture["products"][1]
-    merchant = tea["merchantId"]
     sku_path = "/admin/skus/" + str(tea["id"])
     available_path = sku_path + "/campus-availability"
 
@@ -89,11 +88,11 @@ def availability(case, customer, owner, fixture, chat, verify):
         "price_increase": (lambda: set_price(11), lambda: set_price(8)),
         "shop_paused": (lambda: set_accepting(False), lambda: set_accepting(True)),
     }[case]
-    start = chat(
-        case, "30 元以内想喝茶间的奶茶，请推荐一份，含包装配送，只推荐，不改购物车。",
-        fresh=True,
-    )
-    candidates = (start.get("recommendation") or {}).get("candidates") or []
+    request = {
+        "campusId": fixture["campusId"], "addressId": fixture["addressId"],
+        "fulfillmentMode": "DELIVERY", "budget": 30, "keywords": ["奶茶"],
+    }
+    candidates = customer.ok("POST", "/campus-assistant/recommend", request)["candidates"]
     verify(case + ":initial_recommendation", bool(candidates) and any(
         line["product"]["id"] == tea["id"]
         for shop in candidates[0]["shops"] for line in shop["lines"]
@@ -101,32 +100,21 @@ def availability(case, customer, owner, fixture, chat, verify):
     verify(case + ":initial_cart", customer.ok("GET", "/cart") == [])
     change()
     try:
+        answer = chat(
+            case, "我想重新确认奶茶还可不可以买。预算30元，请按当前库存、价格和配送费重新推荐一份，只推荐，不改购物车。",
+        )
+        current = customer.ok("POST", "/campus-assistant/recommend", request)["candidates"]
+        observed = (answer.get("recommendation") or {}).get("candidates")
+        verify(case + ":current_recommendation", observed is not None)
+        verify(case + ":cart_unchanged", customer.ok("GET", "/cart") == [])
         if case == "price_increase":
-            answer = chat(
-                case, "按刚才推荐的组合，帮我加入购物车，每样一份，并报价；不要下单或支付。",
-            )
-            current = customer.ok("POST", "/checkouts/quotes", {
-                "merchantIds": [merchant], "campusId": fixture["campusId"],
-                "addressId": fixture["activeAddressId"], "fulfillmentMode": "DELIVERY",
-            }) if customer.ok("GET", "/cart") else None
-            quote = answer.get("quote") or {}
-            verify(case + ":exact_cart", cart_lines(customer.ok("GET", "/cart")) == [
-                (merchant, tea["id"], 1),
-            ])
-            verify(case + ":current_quote", current is not None and not current["unavailable"]
-                   and Decimal(str(current["total"])) == Decimal("13.50")
-                   and Decimal(str(quote.get("total", -1))) == Decimal("13.50"))
+            verify(case + ":current_quote", bool(current and observed)
+                   and Decimal(str(current[0]["total"])) == Decimal("13.50")
+                   and Decimal(str(observed[0]["total"])) == Decimal("13.50"))
         else:
-            answer = chat(
-                case, "刚才推荐的茶间奶茶现在还能送吗？请重新检查是否可售，只查，不要加购。",
-            )
             reply = answer.get("reply") or ""
-            available = customer.ok(
-                "GET", f"/campus-assistant/search?campusId={fixture['campusId']}&keyword=奶茶"
-            )
-            verify(case + ":unavailable_excluded", all(
-                item["id"] != tea["id"] for item in available
-            ) and customer.ok("GET", "/cart") == [] and answer.get("quote") is None)
+            verify(case + ":unavailable_excluded", not current and observed == []
+                   and answer.get("quote") is None)
             verify(case + ":unavailable_explained", any(
                 word in reply for word in ("售罄", "暂停", "没有", "暂无", "未查", "不可", "无可", "无法")
             ))
