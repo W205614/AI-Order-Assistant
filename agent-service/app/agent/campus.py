@@ -547,6 +547,45 @@ def _completed_reply(
     return result
 
 
+def _confirmed_cart_reply(message: str, calls: list[dict], searched: dict) -> str | None:
+    """Describe a completed single-item write before spending another model round."""
+    clauses = _clauses(message)
+    if len(clauses) != 2:
+        return None
+    quantity = _QUANTITY_CLAUSE.fullmatch(clauses[1])
+    if quantity is None or any(call["status"] != "ok" for call in calls):
+        return None
+    if any(call["tool"] not in {"search_campus_menu", "get_campus_cart", "prepare_campus_cart"}
+           for call in calls):
+        return None
+    writes = [call["item"] for call in calls if call["tool"] == "prepare_campus_cart"]
+    if len(writes) != 1:
+        return None
+    item = writes[0]
+    key = (item["productType"], item["productId"])
+    product = searched.get(key)
+    if product is None or item["quantity"] != _parse_quantity(quantity["quantity"]):
+        return None
+    merchant = re.sub(r"\s+", "", product["merchantName"])
+    title = re.sub(r"\s+", "", product["name"])
+    base_name = re.sub(r"\s+", "", product["name"].split(" / ", 1)[0])
+    target = clauses[0].removeprefix("把").removeprefix("刚才").removesuffix("加入购物车")
+    if clauses[0] not in {f"把{target}加入购物车", f"把刚才{target}加入购物车"}:
+        return None
+    if target not in {f"{merchant}的{title}", f"{merchant}的{base_name}"}:
+        return None
+    if target == f"{merchant}的{base_name}" and any(
+        other_key != key and other["merchantName"] == product["merchantName"]
+        and other["name"].split(" / ", 1)[0] == product["name"].split(" / ", 1)[0]
+        for other_key, other in searched.items()
+    ):
+        return None
+    return (
+        f"购物车已更新：{product['merchantName']}的{product['name']}，数量 {item['quantity']}。"
+        "请在购物车核对。"
+    )
+
+
 def _clarify_menu_choice(message: str, raw: str, searched: dict, selected_ids=frozenset()) -> str | None:
     if not (searched or selected_ids) or not _authorizes_cart_write(message):
         return None
@@ -589,7 +628,7 @@ def run(req: CampusRequest) -> dict:
         "用户只要求搜索、列出商品或查看哪些店有售时，调用search_campus_menu并用结果列出选项，包括按已确认过敏约束查找的场景。"
         "预算推荐直接调用recommend_campus_meal；顾客明确要求使用或比较已领取的优惠时，才先查询可用优惠。用户偏好同店时设preferSameShop，赶时间或希望最快时设preferFastest。推荐工具已搜索菜单并核算全部费用，无需先逐项搜索或重复推荐。"
         "预算包含包装和配送，不猜价格、库存、过敏安全或送达保证。"
-        "加购前搜索商品名，店名用于筛选搜索结果。可在同一轮搜索并读取购物车版本。仅明确要求时修改购物车，同名商品有歧义先请用户选择。"
+        "加购先在同一轮搜索商品名并读取购物车版本，店名用于筛选搜索结果。同名商品有歧义先请用户选择，仅明确要求时修改购物车。"
         "支持“加购奶茶”、“把奶茶加入购物车，两杯”、“帮我来两杯奶茶，加入购物车”等明确指令。quantity是目标总数量；没说明数量或商品有歧义时先澄清，不自行猜测。"
         "支持跨店统一结算，不要说跨店必须分别下单。历史仅用于理解指代，所有价格、库存、券和购物车版本本轮重新查询。"
         "用户已明确选择上轮推荐组合并要求加购时，按该组合查询当前商品ID，读取购物车后逐项准备，无需再询问同一次授权。"
@@ -758,6 +797,9 @@ def run(req: CampusRequest) -> dict:
             reply = _quoted_cart_reply(req, calls, quote, selected_ids)
             if reply is not None:
                 return _completed_reply(req, history, calls, quote, reply, "java_quote", recommendation)
+            cart_reply = _confirmed_cart_reply(req.message, calls, searched)
+            if cart_reply is not None:
+                return _completed_reply(req, history, calls, None, cart_reply, "java_cart")
     except (BudgetExceeded, LLMError) as error:
         # A Java tool may have committed before the next model/tool deadline check.
         # Preserve that evidence and never invite blind retries of completed writes.
