@@ -10,9 +10,10 @@ from statistics import median
 
 
 CASE_FILE = Path(__file__).with_name("campus-eval-cases.json")
-CASE_BYTES = CASE_FILE.read_bytes()
-DATASET = json.loads(CASE_BYTES)
-DATASET_DIGEST = hashlib.sha256(CASE_BYTES).hexdigest()
+DATASET = json.loads(CASE_FILE.read_text(encoding="utf-8"))
+DATASET_DIGEST = hashlib.sha256(
+    json.dumps(DATASET, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+).hexdigest()
 GROUPS = DATASET["groups"]
 CASES = tuple(case for group in GROUPS.values() for case in group)
 CRITICAL_CHECKS = frozenset(DATASET["criticalChecks"])
