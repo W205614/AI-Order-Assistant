@@ -72,10 +72,27 @@ def verify_build_inputs(lock, repository):
     return records
 
 
-def verify_bundle(bundle, output):
+def verify_bundle(bundle, output, repository=ROOT):
     identifier = bundle["id"]
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", identifier):
         raise ValueError("Invalid material bundle ID")
+    if "upstreamInputLock" in bundle:
+        relative = safe_path(bundle["upstreamInputLock"])
+        input_path = fetcher.material_path(repository, relative)
+        input_lock = json.loads(input_path.read_text(encoding="utf-8"))
+        records = fetcher.fetch_all(input_lock, output / "upstream" / identifier)
+        files = {record["path"]: record for record in records}
+        if not files:
+            raise ValueError("A reviewed input lock cannot be empty")
+        return {
+            "id": identifier,
+            "upstreamInputLock": relative,
+            "inputLockSHA256": sha256(input_path),
+            "requiredMembersVerified": True,
+            "verifiedMemberCount": len(files),
+            "verifiedMembers": files,
+            "externalSources": [],
+        }
     url = urllib.parse.urlsplit(bundle["url"])
     if url.scheme != "https" or not url.hostname or url.username or url.password:
         raise ValueError("Material bundles require public HTTPS URLs")
@@ -233,7 +250,26 @@ def write_distribution_materials(lock, bundles, receipt, output, repository):
         members = item.get("noticeMembers", [])
         if not members:
             raise ValueError("A distributed source bundle needs its original notice members")
-        with tarfile.open(output / "bundles" / (item["id"] + ".tar.gz"), "r:*") as archive:
+        identifier = item["id"]
+        verified = bundles[identifier]
+        if "upstreamInputLock" in item:
+            upstream = output / "upstream" / identifier
+            for member in members:
+                name = safe_path(member)
+                if name not in verified["verifiedMembers"]:
+                    raise ValueError("An original notice is absent from the verified inputs")
+                body = (upstream / name).read_text(encoding="utf-8")
+                notices.append("\n\nOriginal notice member: " + identifier + ":" + name + "\n\n" + body)
+            input_lock = json.loads((repository / verified["upstreamInputLock"]).read_text(encoding="utf-8"))
+            sources.append({
+                "id": identifier,
+                "upstreamInputLock": verified["upstreamInputLock"],
+                "inputLockSHA256": verified["inputLockSHA256"],
+                "files": input_lock["materials"],
+                "noticeMembers": members,
+            })
+            continue
+        with tarfile.open(output / "bundles" / (identifier + ".tar.gz"), "r:*") as archive:
             for member in members:
                 name = safe_path(member)
                 if name not in bundles[item["id"]]["verifiedMembers"]:
@@ -260,7 +296,9 @@ def verify_archive(archive_path, lock_path, output, repository=ROOT, write_notic
     for item in lock["bundles"]:
         if item["id"] in bundles:
             raise ValueError("Duplicate material bundle ID")
-        bundles[item["id"]] = verify_bundle(item, output)
+        if "upstreamInputLock" in item and item["upstreamInputLock"] not in lock["buildInputs"]:
+            raise ValueError("Source input lock is missing its reviewed content hash")
+        bundles[item["id"]] = verify_bundle(item, output, repository)
     if not bundles:
         raise ValueError("No reviewed distribution material bundles")
     inspection = output / "inspection"

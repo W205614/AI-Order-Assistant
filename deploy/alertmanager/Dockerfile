@@ -1,4 +1,4 @@
-FROM golang:1.27.4-alpine@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf AS build
+FROM golang:1.27.5-alpine@sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d AS build
 WORKDIR /src
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOMAXPROCS=2
 ADD --checksum=sha256:81e69f87954aedb557ed67d9ef0218a1c0c9b9e0c3184c9ddffe07bd247239fc https://codeload.github.com/prometheus/alertmanager/tar.gz/e8349048265ccc0871c3d0d668b05eacc68baf50 /tmp/source.tar.gz
@@ -7,7 +7,7 @@ RUN --mount=type=cache,id=ai-order-go-mod,target=/go/pkg/mod \
     --mount=type=cache,id=ai-order-go-build,target=/root/.cache/go-build \
     tar -xzf /tmp/source.tar.gz --strip-components=1 \
     && tar -xzf /tmp/ui.tar.gz -C ui/app \
-    && go get golang.org/x/net@v0.62.0 golang.org/x/crypto@v0.58.1-0.20261009181718-2f1f834330b2 go.opentelemetry.io/otel/sdk@v1.47.0 go.opentelemetry.io/otel/trace@v1.47.0 \
+    && go get golang.org/x/net@v0.64.0 golang.org/x/crypto@v0.60.0 go.opentelemetry.io/otel/sdk@v1.47.0 go.opentelemetry.io/otel/trace@v1.47.0 \
     && go mod tidy \
     && go mod download all \
     && go mod verify \
@@ -15,7 +15,7 @@ RUN --mount=type=cache,id=ai-order-go-mod,target=/go/pkg/mod \
 RUN --mount=type=cache,id=ai-order-go-mod,target=/go/pkg/mod \
     --mount=type=cache,id=ai-order-go-build,target=/root/.cache/go-build \
     go build -mod=readonly -p 2 -tags netgo -trimpath \
-    -ldflags='-s -w -X github.com/prometheus/common/version.Version=0.34.2 -X github.com/prometheus/common/version.Revision=e8349048265ccc0871c3d0d668b05eacc68baf50 -X github.com/prometheus/common/version.Branch=security-xnet0.62.0-xcrypto2f1f834330b2' \
+    -ldflags='-s -w -X github.com/prometheus/common/version.Version=0.34.2 -X github.com/prometheus/common/version.Revision=e8349048265ccc0871c3d0d668b05eacc68baf50 -X github.com/prometheus/common/version.Branch=security-xnet0.64.0-xcrypto0.60.0' \
     -o /out/ ./cmd/alertmanager ./cmd/amtool
 
 # Retain the upstream user, storage layout, entrypoint and default configuration.
@@ -24,6 +24,6 @@ COPY --from=build /out/alertmanager /bin/alertmanager
 COPY --from=build /out/amtool /bin/amtool
 ARG VCS_REF=development
 LABEL org.opencontainers.image.revision=$VCS_REF \
-    com.ai-order.security.x-net="v0.62.0" \
-    com.ai-order.security.x-crypto="v0.58.1-0.20261009181718-2f1f834330b2" \
+    com.ai-order.security.x-net="v0.64.0" \
+    com.ai-order.security.x-crypto="v0.60.0" \
     com.ai-order.security.otel="v1.47.0"

@@ -1,4 +1,4 @@
-FROM golang:1.27.4-alpine@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf AS build
+FROM golang:1.27.5-alpine@sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d AS build
 WORKDIR /src
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOMAXPROCS=2
 COPY go.mod go.sum ./
@@ -26,5 +26,5 @@ LABEL org.opencontainers.image.revision=$VCS_REF \
     com.ai-order.security.caddy="v2.11.9" \
     com.ai-order.security.go-jose="v4.1.9" \
     com.ai-order.security.certificates="v0.30.3-0.20261105204752-cddde30af36e" \
-    com.ai-order.security.x-crypto="v0.58.1-0.20261009181718-2f1f834330b2" \
-    com.ai-order.security.x-net="v0.62.0"
+    com.ai-order.security.x-crypto="v0.60.0" \
+    com.ai-order.security.x-net="v0.64.0"
