@@ -127,8 +127,11 @@ def summarize(reports, pricing, repeats):
             counts["missing"] = repeats - len(observed) + counts.get("missing", 0)
             measured = [trial for trial in scored if trial["elapsedMs"] is not None]
             ordered = sorted(trial["elapsedMs"] for trial in measured)
-            estimates = [estimate(trial["usage"], pricing["models"][model]) for trial in observed]
-            costs.extend(estimates)
+            costs.extend(
+                estimate({key: event.get(key) for key in TOKEN_FIELDS}, pricing["models"][model])
+                for trial in observed for turn in trial["turns"] for event in turn["trace"]
+                if event["stage"] == "provider"
+            )
             per_case[case] = {
                 "statuses": counts,
                 "criticalFailures": sorted({
@@ -153,11 +156,16 @@ def summarize(reports, pricing, repeats):
             for case in per_case.values()
         )
         passed = sum(case["statuses"].get("passed", 0) for case in per_case.values())
-        cost = sum(costs) if complete and all(value is not None for value in costs) else None
+        priced = [value for value in costs if value is not None]
+        known_cost = sum(priced, Decimal(0)) if priced else None
+        cost = known_cost if complete and len(priced) == len(costs) else None
         configurations[label] = {
             "model": model, "revision": revision, "complete": complete, "passed": passed,
             "estimatedCost": str(cost) if cost is not None else None,
             "estimatedCostPerSuccess": str(cost / passed) if cost is not None and passed else None,
+            "estimatedKnownCost": str(known_cost) if known_cost is not None else None,
+            "pricedProviderAttempts": len(priced),
+            "totalProviderAttempts": len(costs),
             "cases": per_case,
         }
     return {"datasetDigest": DATASET_DIGEST, "modelParameters": model_parameters,

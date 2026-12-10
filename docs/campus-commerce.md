@@ -109,7 +109,7 @@ python scripts/test-campus-live-model.py --base-url http://127.0.0.1:19090 --rep
 node scripts/test-ui-quality.cjs --base-url http://127.0.0.1:19090 --report .local/ui-quality/results.json
 ```
 
-真实模型脚本建立独立测试账号、校区、店铺与券，检查提供商 usage、实际工具调用、持久购物车及 Java 报价，不确认或支付订单。私有 fixture 包含测试账号密码，不能入库；报告不记录密钥、JWT、地址详情或取餐码。`--reuse-fixture` 只复用并清空该测试顾客的购物车；其他顾客数据不变。UI 检查可选择 `--fixture` 验证登录后角色页面；`--model-message` 额外调用真实模型，必须同时提供 fixture。Playwright 与浏览器路径参数沿用校园浏览器脚本。
+真实模型脚本建立独立测试账号、校区、店铺与券，检查提供商 usage、实际工具调用、持久购物车及 Java 报价。Agent 在评测中只准备购物车，确认和支付保留为用户操作。私有 fixture 记录合成账号与夹具标识，密码通过隔离环境密钥派生。脱敏报告记录工具轨迹和业务断言。`--reuse-fixture` 复用并清空该测试顾客的购物车。UI 检查可选择 `--fixture` 验证登录后角色页面；`--model-message` 会额外调用真实模型。Playwright 与浏览器路径参数沿用校园浏览器脚本。 [12 场景、成本与重复试次](operations.md#真实模型验收)。
 
 UI fixture 的 `password` 默认供顾客及可选角色登录；店主、骑手另行开通且密码不同时，可分别设置私有 `ownerPassword`、`riderPassword`，不应修改产品账号来迁就测试夹具。
 

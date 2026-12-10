@@ -57,9 +57,12 @@ class CampusEvalReportTest(unittest.TestCase):
         baseline = summarize([report], PRICING, 1)["configurations"]["baseline"]
         self.assertTrue(baseline["complete"])
         self.assertEqual(baseline["passed"], 12)
+        self.assertEqual(baseline["pricedProviderAttempts"], 12)
+        self.assertEqual(baseline["estimatedKnownCost"], baseline["estimatedCost"])
         partial = summarize([report], PRICING, 3)["configurations"]["baseline"]
         self.assertFalse(partial["complete"])
         self.assertIsNone(partial["estimatedCost"])
+        self.assertEqual(partial["estimatedKnownCost"], baseline["estimatedCost"])
         with self.assertRaises(ValueError):
             summarize([report, report], PRICING, 1)
         optimized = {
