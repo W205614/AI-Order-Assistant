@@ -99,7 +99,7 @@ def evaluation_status(project: str, env_file: str) -> dict:
     return value
 
 
-def main():
+def main(argv=None, shared_platform=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:19090")
     parser.add_argument("--report", default=".local/campus-live-model.json")
@@ -122,7 +122,7 @@ def main():
     parser.add_argument("--expected-model", help="Fail before dispatch if the Agent uses a different model")
     parser.add_argument("--expected-run-id", help="Fail before dispatch if the ledger differs")
     parser.add_argument("--fixture-provider", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.probe and args.group:
         parser.error("--probe and --group are mutually exclusive")
     selected = (
@@ -190,8 +190,14 @@ def main():
             raise RuntimeError("Unexpected evaluation ledger")
         if provider["fixture"] != args.fixture_provider:
             raise RuntimeError("Unexpected evaluation provider type")
-        platform = session(True)
-        platform.login(env["PLATFORM_ADMIN_USERNAME"], env["PLATFORM_ADMIN_PASSWORD"], True)
+        if shared_platform:
+            platform = shared_platform[0]
+        else:
+            platform = session(True)
+            platform.login(env["PLATFORM_ADMIN_USERNAME"], env["PLATFORM_ADMIN_PASSWORD"], True)
+            if shared_platform is not None:
+                sessions.remove(platform)
+                shared_platform.append(platform)
         customer = session()
         fixture_file = Path(args.fixture)
         if args.reuse_fixture:
@@ -700,8 +706,10 @@ def main():
         report["finishedAt"] = datetime.now(timezone.utc).isoformat()
         persist_report(Path(args.report), report)
     if not report["passed"]:
-        raise SystemExit("Real-provider acceptance failed; see sanitized report")
+        print("Campus evaluation failed; see sanitized report", flush=True)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
