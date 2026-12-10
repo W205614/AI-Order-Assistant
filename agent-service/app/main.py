@@ -40,7 +40,7 @@ from .schemas import (
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="AI-Order-Assistant Agent", version="0.2.5")
+app = FastAPI(title="AI-Order-Assistant Agent", version="0.2.6")
 
 
 @app.on_event("startup")
