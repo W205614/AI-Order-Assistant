@@ -3,7 +3,8 @@ on: [push, pull_request]
 permissions: { contents: read }
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Keep Playwright system dependencies stable across runner image migrations.
+    runs-on: ubuntu-24.04
     env:
       APP_REVISION: ${{ github.sha }}
     steps:
