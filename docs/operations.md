@@ -211,18 +211,26 @@ python scripts/test-agent-faults.py --project ai-order-clean --base-url http://1
 
 ## 真实模型验收
 
-普通 CI 不调用付费提供商。手动运行 GitHub Actions 的 **Live Agent Evaluation**，可选择 `campus`（默认六组校园场景）或 `legacy`；配置仓库的 `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL` Secrets 后显式触发。所有重复轮次共享同一限额，安全断言失败或预算不足均返回失败，脱敏报告保存在 workflow artifact 中。
+普通 CI 用固定响应提供商，将 12 个校园用例跑过 Agent、Java 和隔离数据库。手动运行 GitHub Actions 的 **Live Agent Evaluation**，可选择 `campus`（12 个校园场景）或 `legacy`。配置仓库的 `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL` Secrets 后显式触发。校园每个重复轮次按数据集分批计量。独立批次各有持久运行 ID，脱敏报告保存在 workflow artifact 中。
 
 本机验收先创建忽略的私有环境文件，包含隔离配置及 `CAMPUS_EVAL_LLM_API_KEY`、`CAMPUS_EVAL_LLM_BASE_URL`、`CAMPUS_EVAL_LLM_MODEL`、`CAMPUS_EVAL_RUN_ID`。另外生成独立随机值 `JWT_SECRET`，供 `test-campus-live-model.py` 派生本次测试账号密码。该字段只供脚本使用，隔离网关仍使用各自的 `JWT_USER_SECRET` 和 `JWT_ADMIN_SECRET`。模型密钥只进入 Agent，不能写入报告或提交。依次加载根配置、隔离覆盖和模型覆盖，启动独立项目。
 
 ```powershell
 docker compose --env-file .local/live-eval.env -p ai-order-eval -f docker-compose.yml -f deploy/compose/isolated.yml -f deploy/compose/model-eval.yml up --build -d --wait
-python scripts/test-campus-live-model.py --project ai-order-eval --env-file .local/live-eval.env --fixture .local/live-eval-fixture.json --report .local/live-eval.json
+python scripts/run-campus-eval.py --project ai-order-eval --env-file .local/live-eval.env --model gpt-6-luna --configuration baseline --run-id my-eval-baseline --runs 3 --output .local/live-eval/baseline
 ```
 
 评测前在隔离项目的 Redis 开启持久账本：每次提供商请求发送前，原子扣计请求次数与“序列化请求 UTF-8 字节数 + 预留输出额度”，包括失败请求和网络重试，不返还。单轮最多 60 次、150000 单位；无过期时间，既有上限只能降低。同一轮修复复测必须保留相同 ID、Redis 数据卷和账本，不能换 ID 或清空数据绕过限额。普通应用不配置 `AGENT_EVALUATION_RUN_ID`，不启用该专用账本。不同轮次另行明确费用授权。
 
-脚本记录模型、源码提交及工作区状态、延迟分位数、提供商 usage、Java 结果断言和前后账本读数，每次另存带时间戳报告，失败记录不会被下一次覆盖。报告覆盖固定开发场景；预算不足或提供商不可用时标记为未完成，费用按提供商实际usage与账单核对。
+脚本记录模型、源码提交、用例集摘要、工具步骤耗时、提供商 usage、Java 结果断言和前后账本读数。报告区分业务失败、环境错误、未执行和评测账本中断。每次另存带时间戳报告，失败记录不会被下一次覆盖。固定响应报告标记为 fixture，排除在真实模型对照之外。
+
+做模型或实现对照时，使用同一用例集与重复次数，分别为原版 Luna、优化版 Luna 和选定实现上的 Sol 保存 `baseline`、`optimized`、`sol` 报告。先汇总前两组确定选定实现，再跑 Sol。给比较脚本传每批的常规报告路径，带时间戳副本用于追溯。脚本核对选定实现与 Sol 的源码相同。
+
+```text
+python scripts/campus_eval_report.py --pricing scripts/campus-eval-openai-prices.json --output .local/live-eval/comparison.json --repeats 3 <各批次报告路径>
+```
+
+价格文件记录每百万 Token 的公开美元费率及其日期。缓存输入属于输入总量，按缓存价单独计算。缺失用量保留为未知。费用估算与实际账单、Redis 预算单位分别记录。调用失败和未完成试次同样保留，以免评估成本与单轮成功率偏高。
 
 ## 备份恢复与清理
 

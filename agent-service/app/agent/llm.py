@@ -16,6 +16,8 @@ from ..budget import (
     remaining,
     reserve_tokens,
     record_provider_usage,
+    record_evaluation_event,
+    provider_event,
     BudgetExceeded,
     CapacityExceeded,
 )
@@ -113,8 +115,8 @@ def chat_with_tools(
     if tools:
         request["tools"] = tools
         request["tool_choice"] = "auto"
-    if settings.llm_model == "gpt-6-luna":
-        # Luna requires non-reasoning mode for Chat Completions tool calls.
+    if settings.llm_model in {"gpt-6-luna", "gpt-6-sol"}:
+        # These models require non-reasoning mode for Chat Completions tool calls.
         request["reasoning_effort"] = "none"
         request["max_completion_tokens"] = settings.max_output_tokens
     else:
@@ -131,7 +133,17 @@ def chat_with_tools(
             reserve_tokens(units)
             request["timeout"] = timeout
             charge_provider_attempt(units)
-            response = client.chat.completions.create(**request)
+            if settings.evaluation_run_id:
+                started = time.perf_counter()
+                response = None
+                try:
+                    response = client.chat.completions.create(**request)
+                finally:
+                    record_evaluation_event(provider_event(
+                        response, round((time.perf_counter() - started) * 1000)
+                    ))
+            else:
+                response = client.chat.completions.create(**request)
             record_provider_usage(getattr(response, "usage", None))
             remaining()
             if not response.choices:

@@ -6,7 +6,7 @@ Deadline is issued by Java; model/tool arguments cannot change this context.
 from __future__ import annotations
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from threading import Lock
 import logging
 import time
@@ -40,6 +40,7 @@ class Budget:
     input_tokens: int = 0
     output_tokens: int = 0
     reported_calls: int = 0
+    evaluation_trace: list[dict] = field(default_factory=list)
 
 
 current: ContextVar[Budget | None] = ContextVar("agent_budget", default=None)
@@ -220,6 +221,31 @@ def record_provider_usage(usage) -> None:
     budget.input_tokens += incoming
     budget.output_tokens += outgoing
     budget.reported_calls += 1
+
+
+def record_evaluation_event(event: dict) -> None:
+    budget = current.get()
+    if settings.evaluation_run_id and budget is not None:
+        budget.evaluation_trace.append(event)
+
+
+def provider_event(response, elapsed_ms: int) -> dict:
+    usage = getattr(response, "usage", None)
+    details = getattr(usage, "prompt_tokens_details", None)
+    return {
+        "stage": "provider",
+        "elapsedMs": elapsed_ms,
+        "responded": response is not None,
+        "model": getattr(response, "model", None),
+        "inputTokens": getattr(usage, "prompt_tokens", None),
+        "outputTokens": getattr(usage, "completion_tokens", None),
+        "cachedInputTokens": getattr(details, "cached_tokens", None),
+    }
+
+
+def evaluation_trace() -> list[dict]:
+    budget = current.get()
+    return budget.evaluation_trace if budget is not None else []
 
 
 def provider_usage() -> dict | None:

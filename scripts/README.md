@@ -101,7 +101,9 @@ python -B scripts/publish-source-materials.py --input .local/license-bundles/os 
 | `test-role-experience.cjs` | 顾客、店主、店员、平台与骑手交互及权限、反馈、售后 |
 | `test-ui-quality.cjs` | 页面布局、交互与可选模型场景 |
 | `test-agent-faults.py`、`fault-provider.py` | Agent 故障注入与模拟提供商 |
-| `test-campus-live-model.py` | 校园六组真实模型验收，要求持久限额账本，保留每次失败和复测报告，可能产生费用 |
+| `run-campus-eval.py` | 按隔离批次运行 12 个校园用例，支持固定或真实模型提供商 |
+| `test-campus-live-model.py` | 执行校园评测批次，对照 Java 购物车、报价、交易状态和持久账本，保留尝试报告 |
+| `campus_eval_report.py` | 对照重复试次的通过率、耗时、Token、费用及关键失败 |
 | `test-integration-ui.cjs` | 受控HTTP验证Native/H5/JSAPI、OAuth、手机绑定、图片、地图和通知；不调用真实渠道 |
 | `test-account-lifecycle.cjs` | 实际前端模块和页面验证401、退出与跨账号切换时清除通知、收货表单、对话、购物车及弹窗，取消请求与SSE |
 | `verify-live-integrations.py` | 显式生产接入验收：默认只读配置，按参数实际调用地图、图片、短信、支付查单、退款查询及对账 |

@@ -120,6 +120,8 @@ jobs:
         working-directory: agent-service
       - name: Verify deterministic model fixture credentials after installing HTTP dependencies
         run: python -B -m unittest discover -s scripts -p test_model_fixture_credentials.py -v
+      - name: Verify campus evaluation grading and accounting
+        run: python -B -m unittest discover -s scripts -p test_campus_eval_report.py -v
       - name: Verify budget accounting against disposable Redis
         working-directory: agent-service
         run: |
@@ -160,6 +162,34 @@ jobs:
           node scripts/test-ui-quality.cjs --base-url http://127.0.0.1:19090 --playwright-module "$RUNNER_TEMP/browser/node_modules/playwright" --report load/results/ui-quality.json
           python scripts/test-campus-load.py --base-url http://127.0.0.1:19090 --report load/results/campus-load.json
           python scripts/check-load-invariants.py --project ai-order-clean --output load/results/campus-stock-invariants.json
+      - name: Exercise all campus evaluation cases with a fixed provider
+        env:
+          CAMPUS_EVAL_FIXTURE_IMAGE: ai-order-clean-agent
+        run: |
+          mkdir -p .local
+          cp .github/compose-ci.env .local/campus-fixture.env
+          printf 'JWT_SECRET=%s\n' "$(openssl rand -hex 32)" >> .local/campus-fixture.env
+          cat > .local/campus-fixture-images.yml <<'YAML'
+          services:
+            gateway:
+              image: ai-order-clean-gateway:latest
+              ports: !override ["127.0.0.1:19092:9090"]
+            migrate:
+              image: ai-order-clean-gateway:latest
+            mysql:
+              image: ai-order-clean-mysql-runtime:8.4.13
+            redis:
+              image: ai-order-clean-redis-runtime:8.10.3-security1
+            agent:
+              image: ai-order-clean-agent
+          YAML
+          docker compose --env-file .local/campus-fixture.env -p ai-order-eval-ci \
+            -f docker-compose.yml -f deploy/compose/isolated.yml -f .local/campus-fixture-images.yml \
+            up --no-build --pull never -d --wait --wait-timeout 180 gateway
+          python scripts/run-campus-eval.py --fixture-provider --project ai-order-eval-ci \
+            --base-url http://127.0.0.1:19092 --override .local/campus-fixture-images.yml \
+            --env-file .local/campus-fixture.env --model gpt-6-luna --configuration fixture \
+            --run-id "ci-fixture-$GITHUB_RUN_ID" --runs 1 --output load/results/campus-eval
       - name: Show deployment failure details
         if: failure()
         run: docker compose --env-file .github/compose-ci.env -p ai-order-clean -f docker-compose.yml -f deploy/compose/isolated.yml logs --tail 100 gateway agent
@@ -181,6 +211,7 @@ jobs:
             load/results/browser-full.json
             load/results/browser-full-failure-*.png
             load/results/campus-browser.json
+            load/results/campus-eval/*.json
             load/results/role-experience.json
             load/results/campus-safety.json
             load/results/ui-quality.json
@@ -194,4 +225,10 @@ jobs:
             .local/ci-recovery/**/commands.log
       - name: Remove disposable CI volumes
         if: always()
-        run: docker compose --env-file .github/compose-ci.env -p ai-order-clean -f docker-compose.yml -f deploy/compose/isolated.yml down -v
+        run: |
+          docker compose --env-file .github/compose-ci.env -p ai-order-clean -f docker-compose.yml -f deploy/compose/isolated.yml down -v
+          if [ -f .local/campus-fixture-images.yml ]; then
+            docker compose --env-file .local/campus-fixture.env -p ai-order-eval-ci \
+              -f docker-compose.yml -f deploy/compose/isolated.yml -f .local/campus-fixture-images.yml \
+              down -v --remove-orphans
+          fi
