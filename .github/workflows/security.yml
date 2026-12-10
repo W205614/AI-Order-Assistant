@@ -16,15 +16,6 @@ jobs:
         with: { python-version: "3.13" }
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
         with: { go-version: "1.27.5", cache: false }
-      - name: Obtain signed Oracle patch input fingerprints
-        if: github.ref_name == 'codex/runtime-security-20261210'
-        run: |
-          mkdir -p .local/oracle-input-check
-          prefix=https://yum.oracle.com/repo/OracleLinux/OL9/baseos/latest/x86_64/getPackage
-          for package in glib2-2.68.4-29.el9_9.2 libzstd-1.5.5-1.el9_9.1 zstd-1.5.5-1.el9_9.1 rpm-4.16.1.3-45.el9_9 rpm-libs-4.16.1.3-45.el9_9; do
-            curl --fail --silent --show-error --location --retry 2 --output ".local/oracle-input-check/$package.x86_64.rpm" "$prefix/$package.x86_64.rpm"
-          done
-          docker run --rm --entrypoint sh -v "$PWD/.local/oracle-input-check:/rpms:ro" mysql:8.4.13@sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7 -ec 'rpm --checksig /rpms/*.rpm && sha256sum /rpms/*.rpm'
       - name: Verify deployment scanner coverage and failure gates
         run: python -B -m unittest discover -s scripts -p test_scan_deployment_images.py -v
       - name: Build clean runtime images
