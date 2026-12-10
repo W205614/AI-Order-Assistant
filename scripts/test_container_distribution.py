@@ -106,6 +106,34 @@ class ContainerDistributionTest(unittest.TestCase):
     def tearDown(self):
         recycle_temporary(self.temp)
 
+    def test_locked_upstream_inputs_verify_sources_and_emit_original_notices(self):
+        upstream = self.output / "upstream" / "direct"
+        upstream.mkdir(parents=True)
+        (self.repository / "LICENSE").write_text("project license", encoding="utf-8")
+        records = []
+        for name, content in {"LICENSE": b"upstream notice", "main.go": self.source}.items():
+            (upstream / name).write_bytes(content)
+            records.append({
+                "localPath": name,
+                "sourceURL": "https://example.invalid/" + name,
+                "sha256": digest(content),
+                "bytes": len(content),
+            })
+        (self.repository / "upstream.json").write_text(
+            json.dumps({"materials": records}), encoding="utf-8"
+        )
+        definition = {"id": "direct", "upstreamInputLock": "upstream.json", "noticeMembers": ["LICENSE"]}
+        bundle = gate.verify_bundle(definition, self.output, self.repository)
+        self.assertEqual(set(bundle["verifiedMembers"]), {"LICENSE", "main.go"})
+        gate.write_distribution_materials(
+            {"bundles": [definition]}, {"direct": bundle},
+            {"archiveSHA256": digest(b"image"), "images": []}, self.output, self.repository,
+        )
+        self.assertIn("upstream notice", (self.output / "NOTICES.txt").read_text(encoding="utf-8"))
+        (upstream / "LICENSE").write_bytes(b"altered notice!")
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            gate.verify_bundle(definition, self.output, self.repository)
+
     def verify(self, layers=None):
         layers = layers if layers is not None else [self.base_layer, tar_bytes({"bin/server": self.binary})]
         config = json.dumps({"os": "linux", "architecture": "amd64", "config": {},

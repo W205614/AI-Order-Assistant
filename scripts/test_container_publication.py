@@ -354,22 +354,26 @@ class ActualDockerSaveTest(unittest.TestCase):
 
     def test_actual_docker_save_descriptor_chain_and_engine_identity(self):
         nonce = uuid.uuid4().hex
+        version = "0.0." + str(int(nonce, 16))
         marker = "io.github.w205614.ai-order-assistant.publication-fixture"
         created = []
         try:
             for service in ("gateway", "agent"):
                 rootfs = self.root / (service + ".tar")
                 rootfs.write_bytes(make_tar({"app/fixture": (service + nonce).encode()}))
+                reference = f"ai-order-assistant-staging-{service}:{version}"
                 output = subprocess.check_output(["docker", "image", "import", "--platform", "linux/amd64",
                                                   "--change", "LABEL org.opencontainers.image.source=" + publication.SOURCE_URL,
                                                   "--change", "LABEL org.opencontainers.image.revision=" + APP_REVISION,
-                                                  "--change", "LABEL org.opencontainers.image.version=0.1.2",
+                                                  "--change", "LABEL org.opencontainers.image.version=" + version,
                                                   "--change", "LABEL " + marker + "=" + nonce,
-                                                  "--change", "ENV FIXTURE_SERVICE=" + service, str(rootfs)], text=True).strip()
+                                                  "--change", "ENV FIXTURE_SERVICE=" + service, str(rootfs), reference], text=True).strip()
                 self.assertTrue(publication.valid_digest(output))
-                created.append(output)
+                created.append((reference, output))
             saved = self.root / "actual-docker-save.tar"
-            subprocess.run(["docker", "image", "save", "--output", str(saved), *created], check=True, capture_output=True)
+            # Older Docker stores may omit untagged images from the OCI index.
+            subprocess.run(["docker", "image", "save", "--output", str(saved),
+                            *[reference for reference, _ in created]], check=True, capture_output=True)
             images = []
             with tarfile.open(saved) as archive:
                 if "index.json" in archive.getnames():
@@ -383,17 +387,17 @@ class ActualDockerSaveTest(unittest.TestCase):
                         data = archive.extractfile(entry["Config"]).read()
                         service = dict(item.split("=", 1) for item in json.loads(data)["config"]["Env"])["FIXTURE_SERVICE"]
                         images.append({"service": service, "repository": publication.TARGETS[service], "tag": APP_REVISION, "imageId": "sha256:" + sha(data)})
-            candidate = {"version": "0.1.2", "sourceRevision": APP_REVISION, "candidateArchive": {"url": "https://example.invalid/actual-save.tar",
+            candidate = {"version": version, "sourceRevision": APP_REVISION, "candidateArchive": {"url": "https://example.invalid/actual-save.tar",
                          "sha256": publication.digest(saved), "bytes": saved.stat().st_size}, "images": images}
             result = publication.verify_candidate_archive(saved, candidate)
             self.assertEqual(len(result["images"]), 2)
-            self.assertTrue(all(any(identifier in {item["imageId"], item["configDigest"]} for identifier in created) for item in result["images"]))
+            self.assertTrue(all(any(identifier in {item["imageId"], item["configDigest"]} for _, identifier in created) for item in result["images"]))
         finally:
-            for identifier in reversed(created):
-                image = json.loads(subprocess.check_output(["docker", "image", "inspect", identifier], text=True))[0]
+            for reference, _ in reversed(created):
+                image = json.loads(subprocess.check_output(["docker", "image", "inspect", reference], text=True))[0]
                 if image["Config"].get("Labels", {}).get(marker) != nonce:
                     raise ValueError("Refusing to remove an image not owned by the current fixture")
-                subprocess.run(["docker", "image", "rm", identifier], check=True, capture_output=True)
+                subprocess.run(["docker", "image", "rm", reference], check=True, capture_output=True)
 
 
 if __name__ == "__main__":
