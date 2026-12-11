@@ -1,14 +1,14 @@
 # 应用分发
 
-应用通过 Gateway、Agent 两张 Docker/OCI 镜像交付。源码、镜像身份、验证和对应许可材料见 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)。Maven 用于 Java 源码构建和测试。
+应用通过 Gateway、Agent 两张 Docker/OCI 镜像交付。Maven 用于 Java 源码构建和测试。 [v0.2.7 部署发行](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.7) · [v0.2.6 应用镜像与许可](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)
 
-## 当前版本 v0.2.6
+## 当前部署版本 v0.2.7
 
-本版优化校园助手续聊加购，加入固定响应与真实模型评测，并修补 MySQL、Prometheus、Alertmanager 和 Caddy 的运行时依赖。数据库使用 Flyway V11。已有数据库先准备备份并独立恢复，再按[升级步骤](#已有数据的升级)切换。
+本版更新 MySQL、Redis、Prometheus、Caddy 和 Alertmanager 的配套部署。Gateway 和 Agent 沿用 v0.2.6 镜像，数据库使用 Flyway V11。已有数据库先准备备份并独立恢复，再按升级步骤切换。 [已有数据的升级](#已有数据的升级)
 
 ## 版本与镜像身份
 
-平台为 **Linux amd64**。源码 Tag 为 `v0.2.6`。两个镜像都以完整源码 SHA 作为标签，Registry 摘要见 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)。
+平台为 **Linux amd64**。部署配置和配套 Dockerfile 使用 `v0.2.7` 标签。下列应用镜像由 `v0.2.6` 源码提交 `3009a2238d183946507df30d34d99634850888d2` 构建，GHCR 镜像标签为该完整提交 SHA。 [应用镜像来源](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)
 
 ### GHCR 应用镜像
 
@@ -38,7 +38,7 @@ Docker save可能重新序列化配置JSON，因此运行配置字段相同，�
 
 ## 首次镜像启动
 
-此流程用于全新仓库目录与空业务卷。按 Release 的「获取与安装」取得配套维护提交，在仓库根目录运行以下 PowerShell 命令。该提交包含发布后补入的配套镜像安全更新。首次下载与构建需要联网，并需空出 9090 和 19091 端口。 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)
+此流程用于全新仓库目录与空业务卷。检出 `v0.2.7` 标签，在仓库根目录运行以下 PowerShell 命令。首次下载与构建需要联网，并需空出 9090 和 19091 端口。 [v0.2.7 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.7)
 
 ```powershell
 $project = 'ai-order-assistant'
@@ -74,7 +74,7 @@ foreach ($image in ($images | Sort-Object -Unique)) {
 
 ### Linux 首次部署
 
-取得同一配套维护提交后，执行 `cp .env.example .env`，将全部密码和认证密钥换成各自独立的随机值，模型密钥可留空。Linux 路线需自行准备随机配置，已有数据库需先完成备份和恢复验证。全新空库可按以下步骤使用应用镜像。
+检出 `v0.2.7` 标签后，执行 `cp .env.example .env`，将全部密码和认证密钥换成各自独立的随机值，模型密钥可留空。Linux 路线需自行准备随机配置，已有数据库需先完成备份和恢复验证。全新空库可按以下步骤使用应用镜像。
 
 ```bash
 export APP_REVISION="$(git rev-parse HEAD)"
@@ -98,7 +98,7 @@ docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml up --
 
 ## 已有数据的升级
 
-以下命令用于已有数据的本机默认 Compose 部署。进入原部署目录，取得 Release 所列配套维护提交，继续使用原有 `.env`、项目名及数据卷。先停止业务和后台写入，保留旧 MySQL 运行并导出日常库。恢复时用 `-RestoreImage ai-order-assistant-mysql-runtime:8.4.13.1` 指定下方构建的新镜像，用 `-SourceProject ai-order-assistant` 或 `-SourceContainer` 比较源库与恢复库的指纹。使用实际备份文件与对应报告替换下方占位路径。 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6) · [备份和独立恢复命令](operations.md#备份恢复与清理)
+以下命令用于已有数据的本机默认 Compose 部署。进入原部署目录，继续使用原有 `.env`、项目名及数据卷。先停止业务和后台写入，保留旧 MySQL 运行并导出日常库。恢复时用 `-RestoreImage ai-order-assistant-mysql-runtime:8.4.13.1` 指定下方构建的新镜像，用 `-SourceProject ai-order-assistant` 或 `-SourceContainer` 比较源库与恢复库的指纹。使用实际备份文件与对应报告替换下方占位路径。 [v0.2.7 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.7) · [备份和独立恢复命令](operations.md#备份恢复与清理)
 
 如果日常备份已停用，使用 `backup-db.ps1 -OutputDirectory <新建的私有目录>` 单独导出一次，保留日常停用标记和监控状态。备份与报告需保留到升级和复验完成。
 
@@ -107,6 +107,10 @@ docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml up --
 ```powershell
 $gatewayImage = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:727cf48064cc2fde4da1cd6c5a7fcee8a9ddbc056e3dea658918b260692dd8f0'
 $agentImage = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:e90bfebe9e63d2d2c051fe89d7d04c1242ad4e5857259117be736209bea56f23'
+git fetch origin tag v0.2.7
+if ($LASTEXITCODE -ne 0) { throw 'Deployment tag fetch failed' }
+git switch --detach v0.2.7
+if ($LASTEXITCODE -ne 0) { throw 'Deployment tag checkout failed' }
 $env:APP_REVISION = git rev-parse HEAD
 docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml build mysql redis prometheus
 if ($LASTEXITCODE -ne 0) { throw 'Infrastructure build failed' }
