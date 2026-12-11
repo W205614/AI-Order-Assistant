@@ -2,6 +2,8 @@
 
 Prometheus 使用 `github.com/klauspost/compress v1.20.3`，Caddy 和 Alertmanager 使用 `v1.20.2`，均包含 CVE-2026-116591 修复。三个 Dockerfile 使用 Go 1.27.5 重建程序及标准库，固定 `golang.org/x/net v0.64.0` 和 `golang.org/x/crypto v0.60.0`。Go 工具链、模块源码和原始通知按锁核对。 [上游公告](https://github.com/advisories/GHSA-fpmh-frq8-7rj8) · [压缩模块 v1.20.2 源码锁](../licenses/compress-1.20.2-source.json) · [Go 运行时输入锁](../licenses/runtime-source-20261210.json)
 
+本次复建的 Caddy 2.11.9 使用 Alpine v3.23 的 `apk-tools` 和 `libapk 3.0.12-r0`。分发检查核对签名包对应的本机二进制、已安装软件包数据库、上游源码、补丁和原始 GPL 通知。 [Alpine 源码输入锁](../licenses/caddy-apk-tools-3.0.12-source.json) · [基础设施分发锁](../licenses/container-distribution.lock.json)
+
 | 组件 | 版本与构建入口 | 上游来源 |
 |---|---|---|
 | Caddy | 2.11.9，[Dockerfile](caddy/Dockerfile) | [标准模块](caddy/main.go)及 [Go依赖锁](caddy/go.mod)，使用上游go-jose/v4 4.1.9及关联证书库修复，不再携带旧v3回移补丁 |

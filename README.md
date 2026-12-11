@@ -21,7 +21,7 @@
 
 ## 当前版本与维护
 
-当前部署发行版为 **[v0.2.7](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.7)**，面向个人学习与本地多角色使用。本次安全补丁更新 MySQL 8.4.13.1、Redis 8.10.5 和 Prometheus 3.16.0，并纳入 Caddy 和 Alertmanager 的依赖修复。数据库使用 Flyway V11。
+当前部署发行版为 **[v0.2.8](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.8)**，面向个人学习与本地多角色使用。本次安全补丁更新 MySQL 8.4.13.1、Redis 8.10.5 和 Prometheus 3.16.0，并纳入 Caddy 和 Alertmanager 的依赖修复。数据库使用 Flyway V11。
 
 本次部署沿用 v0.2.6 的 Gateway 和 Agent **Docker/OCI 镜像**，平台为 Linux amd64。两张应用镜像的标签对应 v0.2.6 源码提交，摘要和许可材料仍随应用发行页提供。 [应用镜像与许可](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6) · [镜像获取与数据库升级](docs/distribution.md#版本与镜像身份)
 
@@ -41,10 +41,10 @@
 
 以下命令用于全新部署。已有数据库请先阅读[已有数据的升级](docs/distribution.md#已有数据的升级)和[备份策略](docs/operations.md#备份恢复与清理)。
 
-安装使用 `v0.2.7` 标签中的部署配置和下方固定的应用镜像摘要。 [v0.2.7 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.7)
+安装使用 `v0.2.8` 标签中的部署配置和下方固定的应用镜像摘要。 [v0.2.8 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.8)
 
 ```powershell
-git clone --branch v0.2.7 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
+git clone --branch v0.2.8 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 $env:APP_REVISION = git rev-parse HEAD
 .\scripts\initialize-env.ps1
@@ -89,7 +89,7 @@ $env:APP_REVISION = git rev-parse HEAD
 <summary>Linux：从源码首次部署</summary>
 
 ```bash
-git clone --branch v0.2.7 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
+git clone --branch v0.2.8 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 cp .env.example .env
 # 先按下方说明编辑 .env，再启动
@@ -252,7 +252,7 @@ LLM_MODEL=gpt-6-luna
 - [开发与协作](CONTRIBUTING.md)：本地环境、修改边界、必要检查与提交材料。
 - [应用分发](docs/distribution.md)：两张 GHCR 应用镜像、源码版本、首次启动、许可材料与按摘要升级。
 - [安全说明](SECURITY.md)：安全问题报告、版本检查与部署配置。
-- [v0.2.7 部署安全补丁](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.7) · [v0.2.6 应用镜像](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)
+- [v0.2.8 部署安全补丁](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.8) · [v0.2.6 应用镜像](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)
 - [v0.2.6 发布验收](docs/verification/2026-12-10-v0.2.6.md) · [校园 Agent 评测](docs/verification/2026-12-10-campus-agent-evaluation.md)
 
 默认启动仍面向本地演示。真实服务以接入配置和本轮验收记录为准；自动派单、平台抽佣及骑手资金结算不在当前范围。商家确认实际食材与后厨交叉接触信息后录入过敏原资料。
