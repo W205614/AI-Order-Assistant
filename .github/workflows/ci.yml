@@ -43,7 +43,7 @@ jobs:
           python -B -m unittest discover -s scripts -p test_live_integrations.py -v
           python -B -m unittest discover -s scripts -p test_recovery_artifacts.py -v
       - name: Build patched infrastructure runtimes
-        run: APP_DOMAIN=example.invalid OPERATIONS_UID=$(id -u) OPERATIONS_GID=$(id -g) docker compose --env-file .github/compose-ci.env -p ai-order-assistant -f docker-compose.yml -f deploy/compose/public.yml -f deploy/compose/operations.yml build mysql proxy prometheus alertmanager
+        run: APP_DOMAIN=example.invalid OPERATIONS_UID=$(id -u) OPERATIONS_GID=$(id -g) docker compose --env-file .github/compose-ci.env -p ai-order-assistant -f docker-compose.yml -f deploy/compose/public.yml -f deploy/compose/operations.yml build mysql redis proxy prometheus alertmanager
       - name: Verify backup shell supervision
         shell: bash
         run: |
@@ -59,7 +59,9 @@ jobs:
         shell: bash
         run: CADDY_TEST_IMAGE=ai-order-assistant-proxy:latest python scripts/test-caddy-body-limit.py 2>&1 | tee load/results/caddy-body-limit.log
       - name: Validate operational alert rules
-        run: docker run --rm --entrypoint /bin/promtool -v "$PWD/deploy/alerts.yml:/alerts.yml:ro" ai-order-assistant-prometheus:3.15.1-security1 check rules /alerts.yml
+        run: |
+          image=$(docker compose --env-file .github/compose-ci.env -p ai-order-assistant -f docker-compose.yml config --format json | jq -er '.services.prometheus.image')
+          docker run --rm --network none --entrypoint /bin/promtool -v "$PWD/deploy/alerts.yml:/alerts.yml:ro" "$image" check rules /alerts.yml
       - name: Require Docker for integration tests
         run: docker info
       - id: maven
@@ -125,7 +127,8 @@ jobs:
       - name: Verify budget accounting against disposable Redis
         working-directory: agent-service
         run: |
-          docker run -d --name ai-order-budget-ci --memory 64m --cpus 0.25 -p 127.0.0.1:16379:6379 redis:8.10.3-alpine@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537
+          image=$(docker compose --env-file ../.github/compose-ci.env -p ai-order-assistant -f ../docker-compose.yml config --format json | jq -er '.services.redis.image')
+          docker run -d --name ai-order-budget-ci --memory 64m --cpus 0.25 -p 127.0.0.1:16379:6379 "$image"
           trap 'docker rm -f ai-order-budget-ci >/dev/null' EXIT
           for i in {1..30}; do
             if docker exec ai-order-budget-ci redis-cli ping | grep -q PONG; then break; fi
@@ -169,7 +172,10 @@ jobs:
           mkdir -p .local
           cp .github/compose-ci.env .local/campus-fixture.env
           printf 'JWT_SECRET=%s\n' "$(openssl rand -hex 32)" >> .local/campus-fixture.env
-          cat > .local/campus-fixture-images.yml <<'YAML'
+          images=$(docker compose --env-file .github/compose-ci.env -p ai-order-clean -f docker-compose.yml -f deploy/compose/isolated.yml config --format json | jq -ce '.services | {mysql: .mysql.image, redis: .redis.image}')
+          mysql_image=$(jq -er '.mysql' <<< "$images")
+          redis_image=$(jq -er '.redis' <<< "$images")
+          cat > .local/campus-fixture-images.yml <<YAML
           services:
             gateway:
               image: ai-order-clean-gateway:latest
@@ -177,9 +183,9 @@ jobs:
             migrate:
               image: ai-order-clean-gateway:latest
             mysql:
-              image: ai-order-clean-mysql-runtime:8.4.13
+              image: $mysql_image
             redis:
-              image: ai-order-clean-redis-runtime:8.10.3-security1
+              image: $redis_image
             agent:
               image: ai-order-clean-agent
           YAML
