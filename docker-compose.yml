@@ -38,7 +38,7 @@ x-integrations: &integrations
   AMAP_API_KEY_FILE: ${AMAP_API_KEY_FILE:-}
 services:
   mysql:
-    image: ${COMPOSE_PROJECT_NAME:-ai-order-assistant}-mysql-runtime:8.4.13
+    image: ${COMPOSE_PROJECT_NAME:-ai-order-assistant}-mysql-runtime:8.4.13.1
     build:
       context: ./deploy/mysql
     restart: unless-stopped
@@ -59,7 +59,7 @@ services:
     volumes: [mysql-data:/var/lib/mysql]
     networks: [database]
   redis:
-    image: ${COMPOSE_PROJECT_NAME:-ai-order-assistant}-redis-runtime:8.10.3-security1
+    image: ${COMPOSE_PROJECT_NAME:-ai-order-assistant}-redis-runtime:8.10.5-security1
     build:
       context: ./deploy/redis
     restart: unless-stopped
@@ -227,7 +227,7 @@ services:
       mysql: { condition: service_healthy }
   backup:
     profiles: [manual-backup]
-    image: ${COMPOSE_PROJECT_NAME:-ai-order-assistant}-mysql-runtime:8.4.13
+    image: ${COMPOSE_PROJECT_NAME:-ai-order-assistant}-mysql-runtime:8.4.13.1
     build:
       context: ./deploy/mysql
     restart: unless-stopped
@@ -260,7 +260,7 @@ services:
       retries: 2
       start_period: 60s
   prometheus:
-    image: ${COMPOSE_PROJECT_NAME:-ai-order-assistant}-prometheus:3.15.1-security1
+    image: ${COMPOSE_PROJECT_NAME:-ai-order-assistant}-prometheus:3.16.0-security1
     build:
       context: ./deploy/prometheus
       args: { VCS_REF: "${APP_REVISION:-development}" }

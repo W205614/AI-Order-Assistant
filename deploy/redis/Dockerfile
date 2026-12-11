@@ -1,3 +1,3 @@
 # syntax=docker/dockerfile:1.7
-FROM redis:8.10.3-alpine@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537
+FROM redis:8.10.5-alpine@sha256:2a58d42216369bf49c5054fd0c6dd01586c1805f84af3ec93a3bcb88f8d119cd
 RUN apk upgrade --no-cache

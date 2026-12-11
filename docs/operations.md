@@ -137,9 +137,9 @@ Caddy 自动申请证书，在日常五个服务之外增加代理，公网默�
 
 JWT 校验 HS256、签发方、受众、`exp/iat/nbf/jti`、账号状态和 token 版本。退出持久失效当前凭证，改密码及停用账户失效该账户旧凭证。Cookie 写请求和登录注册均受 CSRF 保护，登录注册还受数据库限流保护。
 
-默认MySQL与备份共用 `deploy/mysql` 构建的8.4.13镜像：固定官方基础摘要，卸载未使用的MySQL Shell，以签名和固定SHA核验的Oracle Linux RPM补齐运行库修复，并用 Go 1.27.5 重编译 gosu。2026-12-10 的 Oracle Linux 补丁覆盖 glib2、zstd、libzstd、rpm 和 rpm-libs。MySQL四个服务/客户端命令、入口和8.4数据格式保留。Redis使用 `deploy/redis` 的8.10.3 Alpine修补镜像。Agent使用固定Python3.13 Alpine基础及更新后的运行包。公网Caddy使用2.11.9标准模块、上游go-jose/v4 4.1.9及关联证书库修复，旧v3回移补丁已移除。编译器不进入这些运行镜像。
+默认 MySQL 与备份共用 `deploy/mysql` 构建的 8.4.13.1 镜像。构建固定官方基础摘要，卸载 MySQL Shell，用签名 RPM 补齐 glib2、zstd、libzstd、rpm 和 rpm-libs，并用 Go 1.27.5 重编译 gosu。MySQL 的补丁版本以 `rpm -qf /usr/sbin/mysqld` 为准，该 RPM 的版本为 `8.4.13.1-1.el9`，二进制版本字符串为 `8.4.13`。Redis 使用 `deploy/redis` 的 8.10.5 Alpine 修补镜像。Agent 使用固定 Python 3.13 Alpine 基础及更新后的运行包。公网 Caddy 使用 2.11.9 标准模块、上游 go-jose/v4 4.1.9 及关联证书库修复。编译器留在构建阶段。
 
-Caddy、Prometheus3.15.1和Alertmanager0.34.2使用 Go 1.27.5、`x/net v0.64.0` 和 `x/crypto v0.60.0`。监控服务从固定上游提交及同版页面资源构建，promtool/amtool同步替换，并执行HTML及bcrypt回归。[安全镜像说明](../deploy/security-runtimes.md)列出构建、告警测试、许可和数据保留边界。
+Caddy、Prometheus 3.16.0 和 Alertmanager 0.34.2 使用 Go 1.27.5、`x/net v0.64.0` 和 `x/crypto v0.60.0`。Prometheus 和 promtool 同时使用 `compress v1.20.3`。监控服务从固定上游提交及同版页面资源构建，并执行 HTML 解析及 bcrypt 测试。 [安全镜像说明](../deploy/security-runtimes.md)
 
 扫描脚本从根配置、公网配置和 operations 覆盖提取实际镜像，按image ID去重，并额外扫描Java构建SBOM。Alertmanager 即使未在本机启动也纳入默认扫描；本地维护镜像须先构建，缺失的第三方运行镜像按既有策略拉取，不启动业务服务。每轮写入新的报告子目录与manifest，包含服务、配置镜像、实际ID/RepoDigests、原始发现及错误；缺镜像、扫描失败、报告损坏或SBOM缺失均使门禁失败。PowerShell可指定 `-ProjectName`、`-OutputDirectory`、`-EnvPath`；显式 `-SkipPublic` 只排除公网代理，仍保留 operations 镜像覆盖。未发布修复的告警保留在扫描报告中。
 

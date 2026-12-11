@@ -38,7 +38,7 @@ Docker save可能重新序列化配置JSON，因此运行配置字段相同，�
 
 ## 首次镜像启动
 
-此流程用于全新仓库目录与空业务卷。使用 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6) 链接的安装说明克隆固定 Tag，在仓库根目录运行以下 PowerShell 命令。首次下载与配套服务构建需要联网，并需空出 9090 和 19091 端口。
+此流程用于全新仓库目录与空业务卷。按 Release 的「获取与安装」取得配套维护提交，在仓库根目录运行以下 PowerShell 命令。该提交包含发布后补入的配套镜像安全更新。首次下载与构建需要联网，并需空出 9090 和 19091 端口。 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)
 
 ```powershell
 $project = 'ai-order-assistant'
@@ -70,11 +70,11 @@ foreach ($image in ($images | Sort-Object -Unique)) {
 
 初始化脚本为缺失配置生成独立随机值，保留已有键，已有空值不会被重新生成。自定义 EnvPath 须先创建父目录。模型密钥可留空，普通点餐及模拟支付不依赖模型；`.env` 与生成账号不能公开。
 
-`-ProjectName` 同时决定资源名和镜像前缀，`-p` 优先于 `COMPOSE_PROJECT_NAME`。Agent 的隐式镜像名为 `<项目>-agent:latest`；配套镜像为 `<项目>-mysql-runtime:8.4.13`、`<项目>-redis-runtime:8.10.3-security1`、`<项目>-prometheus:3.15.1-security1`。换项目名不会自动隔开端口、根 backups 和其他绑定路径；并行环境按[隔离配置](operations.md#启动与配置)处理。
+`-ProjectName` 同时决定资源名和镜像前缀，`-p` 优先于 `COMPOSE_PROJECT_NAME`。Agent 的隐式镜像名为 `<项目>-agent:latest`。当前配套镜像为 `<项目>-mysql-runtime:8.4.13.1`、`<项目>-redis-runtime:8.10.5-security1`、`<项目>-prometheus:3.16.0-security1`。换项目名不会自动隔开端口、根 backups 和其他绑定路径。并行环境按运维指南的隔离配置处理。 [隔离配置](operations.md#启动与配置)
 
 ### Linux 首次部署
 
-取得同一源码 Tag 后，`cp .env.example .env`，将全部密码和认证密钥换成各自独立的随机值；模型 key 可空。Linux不会自动执行Windows的随机配置生成、先备份与账号重配。全新空库的应用镜像路线为：
+取得同一配套维护提交后，执行 `cp .env.example .env`，将全部密码和认证密钥换成各自独立的随机值，模型密钥可留空。Linux 路线需自行准备随机配置，已有数据库需先完成备份和恢复验证。全新空库可按以下步骤使用应用镜像。
 
 ```bash
 export APP_REVISION="$(git rev-parse HEAD)"
@@ -98,27 +98,28 @@ docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml up --
 
 ## 已有数据的升级
 
-以下命令用于已有数据的本机默认 Compose 部署。进入原部署目录，使用 `v0.2.6` 的源码和原有 `.env`、项目名及数据卷。先停止业务和后台写入，保留旧 MySQL 运行，导出日常库并在独立 MySQL 中验证恢复。恢复时用 `-SourceProject ai-order-assistant` 或 `-SourceContainer` 比较源库与恢复库的指纹。使用实际备份文件与对应报告替换下方占位路径。 [备份和独立恢复命令](operations.md#备份恢复与清理)
+以下命令用于已有数据的本机默认 Compose 部署。进入原部署目录，取得 Release 所列配套维护提交，继续使用原有 `.env`、项目名及数据卷。先停止业务和后台写入，保留旧 MySQL 运行并导出日常库。恢复时用 `-RestoreImage ai-order-assistant-mysql-runtime:8.4.13.1` 指定下方构建的新镜像，用 `-SourceProject ai-order-assistant` 或 `-SourceContainer` 比较源库与恢复库的指纹。使用实际备份文件与对应报告替换下方占位路径。 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6) · [备份和独立恢复命令](operations.md#备份恢复与清理)
 
 如果日常备份已停用，使用 `backup-db.ps1 -OutputDirectory <新建的私有目录>` 单独导出一次，保留日常停用标记和监控状态。备份与报告需保留到升级和复验完成。
 
-恢复验证通过后，先从本版 Dockerfile 构建 MySQL 和 Prometheus，再按完整仓库摘要部署 Gateway 和 Agent。MySQL 和 Prometheus 保留原有镜像标签，本次运行时补丁需要显式构建。发布脚本会复用现有配套镜像。
+先构建 MySQL、Redis 和 Prometheus，再用新版 MySQL 镜像独立恢复。恢复验证通过后，按完整仓库摘要部署 Gateway 和 Agent，发布脚本会使用已经构建的配套镜像。
 
 ```powershell
 $gatewayImage = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:727cf48064cc2fde4da1cd6c5a7fcee8a9ddbc056e3dea658918b260692dd8f0'
 $agentImage = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:e90bfebe9e63d2d2c051fe89d7d04c1242ad4e5857259117be736209bea56f23'
 $env:APP_REVISION = git rev-parse HEAD
+docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml build mysql redis prometheus
+if ($LASTEXITCODE -ne 0) { throw 'Infrastructure build failed' }
+# 此处按上文用新版 MySQL 镜像独立恢复并对照源库指纹。
 python scripts/release.py prepare --project ai-order-assistant --env-file .env --gateway-image $gatewayImage --agent-image $agentImage
 if ($LASTEXITCODE -ne 0) { throw 'Release preparation failed' }
-docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml build mysql prometheus
-if ($LASTEXITCODE -ne 0) { throw 'Infrastructure build failed' }
 python scripts/release.py deploy --project ai-order-assistant --env-file .env --gateway-image $gatewayImage --agent-image $agentImage --backup-file 实际备份.sql --restore-report 实际独立恢复报告.json
 if ($LASTEXITCODE -ne 0) { throw 'Release deployment failed' }
 ```
 
 存在媒体记录时还需匹配的 `--media-restore-report`。`prepare` 只准备和检查配置。`deploy` 校验备份时效与指纹，复用既有业务卷，执行一次迁移并启动服务。公网、云配置和回滚见[固定镜像发布与回滚](integrations.md#9-固定镜像发布与回滚)及[配套镜像维护](../deploy/security-runtimes.md)。
 
-部署后按[检查与停止](#检查与停止)核对服务及业务入口，再确认正在运行的 MySQL 和 Prometheus 使用刚构建的镜像 ID。MySQL 的 `io.ai-order.gosu.go-version` 应为 `1.27.5`，Prometheus 的 `com.ai-order.security.x-net` 应为 `v0.64.0`，`com.ai-order.security.x-crypto` 应为 `v0.60.0`。如继续用 `start.ps1` 日常启动，验收通过后将已验证的 `$gatewayImage` 和 `$agentImage` 分别以 `docker tag` 同步到 `ai-order-assistant-gateway:latest` 和 `ai-order-assistant-agent:latest`。原环境处于停止状态时，验收结束后恢复停止。
+部署后核对全部服务、业务入口及 MySQL、Redis、Prometheus 的实际镜像 ID。MySQL 的 `io.ai-order.gosu.go-version` 应为 `1.27.5`，Prometheus 的 `com.ai-order.security.compress` 应为 `v1.20.3`。如继续用 `start.ps1` 日常启动，验收通过后将已验证的 `$gatewayImage` 和 `$agentImage` 分别以 `docker tag` 同步到 `ai-order-assistant-gateway:latest` 和 `ai-order-assistant-agent:latest`。原环境处于停止状态时，验收结束后恢复停止。 [检查与停止](#检查与停止)
 
 ## 历史 Maven 入口迁移
 

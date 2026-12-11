@@ -12,7 +12,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 ALERTMANAGER = "ai-order-assistant-alertmanager:0.34.2-security1"
-PROMETHEUS = "ai-order-assistant-prometheus:3.15.1-security1"
+PROMETHEUS = "ai-order-assistant-prometheus:3.16.0-security1"
 
 RECEIVER = r'''
 import email.policy

@@ -26,7 +26,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p .local
-          docker image save ai-order-assistant-proxy:latest ai-order-assistant-prometheus:3.15.1-security1 ai-order-assistant-alertmanager:0.34.2-security1 | gzip -1 > .local/infrastructure-images.tar.gz
+          docker image save ai-order-assistant-proxy:latest ai-order-assistant-prometheus:3.16.0-security1 ai-order-assistant-alertmanager:0.34.2-security1 | gzip -1 > .local/infrastructure-images.tar.gz
       - name: Verify every distributed layer and its complete source and notices
         run: python -B scripts/verify-container-distribution.py --archive .local/infrastructure-images.tar.gz --lock licenses/container-distribution.lock.json --output .local/infrastructure-distribution --write-notices
       - name: Preserve verified infrastructure images for deployment

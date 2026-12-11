@@ -1,11 +1,11 @@
 # Caddy 与监控镜像的安全构建
 
-三个运行镜像使用 `github.com/klauspost/compress v1.20.2` 修复 CVE-2026-116591，并继续使用 `golang.org/x/net v0.64.0` 和 `golang.org/x/crypto v0.60.0`。当前 Dockerfile 以 Go 1.27.5 重建程序及标准库。Go 工具链、模块源码和原始通知按锁核对。 [上游公告](https://github.com/advisories/GHSA-fpmh-frq8-7rj8) · [压缩模块源码锁](../licenses/compress-1.20.2-source.json) · [Go 运行时输入锁](../licenses/runtime-source-20261210.json)
+Prometheus 使用 `github.com/klauspost/compress v1.20.3`，Caddy 和 Alertmanager 使用 `v1.20.2`，均包含 CVE-2026-116591 修复。三个 Dockerfile 使用 Go 1.27.5 重建程序及标准库，固定 `golang.org/x/net v0.64.0` 和 `golang.org/x/crypto v0.60.0`。Go 工具链、模块源码和原始通知按锁核对。 [上游公告](https://github.com/advisories/GHSA-fpmh-frq8-7rj8) · [压缩模块 v1.20.2 源码锁](../licenses/compress-1.20.2-source.json) · [Go 运行时输入锁](../licenses/runtime-source-20261210.json)
 
 | 组件 | 版本与构建入口 | 上游来源 |
 |---|---|---|
 | Caddy | 2.11.9，[Dockerfile](caddy/Dockerfile) | [标准模块](caddy/main.go)及 [Go依赖锁](caddy/go.mod)，使用上游go-jose/v4 4.1.9及关联证书库修复，不再携带旧v3回移补丁 |
-| Prometheus / promtool | 3.15.1，[Dockerfile](prometheus/Dockerfile) | [固定提交 bae3eced](https://github.com/prometheus/prometheus/tree/bae3eced0a5369e050e83ea73bc381d7c4b1a719)及同版官方 Web UI |
+| Prometheus / promtool | 3.16.0，[Dockerfile](prometheus/Dockerfile) | [固定提交 e2e28ade](https://github.com/prometheus/prometheus/tree/e2e28adeee2c5883d000fc82aca6008cfbf7e96d)、同版官方 Web UI 及[源码和通知锁](../licenses/prometheus-3.16.0-source.json) |
 | Alertmanager / amtool | 0.34.2，[Dockerfile](alertmanager/Dockerfile) | [固定提交 e8349048](https://github.com/prometheus/alertmanager/tree/e8349048265ccc0871c3d0d668b05eacc68baf50)及同版官方 Web UI |
 
 Prometheus和Alertmanager固定源码提交、归档SHA-256、同版官方Web UI、Go工具链和运行基础摘要。通过Go模块工具更新 `x/net`、`x/crypto` 及必要传递依赖，校验模块并运行上游HTML解析和bcrypt测试。Prometheus先运行 `scripts/compress_assets.sh` 再启用 `builtinassets`；两个服务均嵌入真实页面资源。最终替换服务和配套命令两个二进制，继承官方用户、入口、配置、存储路径及原始许可证。
@@ -20,7 +20,7 @@ $env:OPERATIONS_GID = '1000'
 docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml -f deploy/compose/public.yml -f deploy/compose/operations.yml build proxy prometheus alertmanager
 ```
 
-默认产物为 `ai-order-assistant-proxy:latest`、`ai-order-assistant-prometheus:3.15.1-security1`、`ai-order-assistant-alertmanager:0.34.2-security1`。更换项目名时镜像前缀随之变化。通过 `org.opencontainers.image.revision` 和 `com.ai-order.security.compress` 识别修补构建，实际依赖版本以二进制模块信息和运行镜像扫描为准。
+默认产物为 `ai-order-assistant-proxy:latest`、`ai-order-assistant-prometheus:3.16.0-security1`、`ai-order-assistant-alertmanager:0.34.2-security1`。更换项目名时镜像前缀随之变化。通过 `org.opencontainers.image.revision` 和 `com.ai-order.security.compress` 识别修补构建，实际依赖版本以二进制模块信息和运行镜像扫描为准。
 
 ```powershell
 $env:CADDY_TEST_IMAGE = 'ai-order-assistant-proxy:latest'

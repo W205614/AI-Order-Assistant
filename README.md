@@ -21,7 +21,7 @@
 
 ## 当前版本与维护
 
-当前版本为 **[v0.2.6](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)**，面向个人学习与本地多角色使用。本版优化校园助手续聊加购，加入 12 个校园 Agent 评测场景，并更新 MySQL、Prometheus、Alertmanager 和 Caddy 的运行时。数据库使用 Flyway V11。
+当前应用发行版为 **[v0.2.6](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)**，面向个人学习与本地多角色使用。本版优化校园助手续聊加购，加入 12 个校园 Agent 评测场景。数据库使用 Flyway V11。当前配套构建使用 MySQL 8.4.13.1、Redis 8.10.5 和 Prometheus 3.16.0。
 
 Gateway 与 Agent 以 **Docker/OCI 镜像**分发，平台为 Linux amd64，镜像标签使用源码 Tag 的完整提交 SHA。镜像摘要、许可材料与当前验收见 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)。[镜像获取与数据库升级](docs/distribution.md#版本与镜像身份)。
 
@@ -41,10 +41,10 @@ Gateway 与 Agent 以 **Docker/OCI 镜像**分发，平台为 Linux amd64，镜�
 
 以下命令用于全新部署。已有数据库请先阅读[已有数据的升级](docs/distribution.md#已有数据的升级)和[备份策略](docs/operations.md#备份恢复与清理)。
 
-按此页获取 `v0.2.6`。Git 标签自带的是发布时的源码快照，安装说明以 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6) 链接的版本为准。
+安装使用维护分支 `master` 的部署配置和 `v0.2.6` 的应用镜像。部署配置包含标签发布后的 MySQL、Redis 和监控安全补丁。需要复现已验收的构建时，检出 Release 的「获取与安装」所列完整提交。 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)
 
 ```powershell
-git clone --branch v0.2.6 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
+git clone --branch master https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 $env:APP_REVISION = git rev-parse HEAD
 .\scripts\initialize-env.ps1
@@ -89,7 +89,7 @@ $env:APP_REVISION = git rev-parse HEAD
 <summary>Linux：从源码首次部署</summary>
 
 ```bash
-git clone --branch v0.2.6 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
+git clone --branch master https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 cp .env.example .env
 # 先按下方说明编辑 .env，再启动
@@ -102,7 +102,7 @@ Linux 使用预构建应用镜像的对应步骤见[应用分发](docs/distribut
 
 </details>
 
-以上命令固定取得稳定版本源码。参与开发时省略 `--branch v0.2.6 --depth 1`，取得默认分支；默认分支可能包含尚未标记发布的修改。
+从源码构建时，镜像对应当前检出的提交。需要运行正式分发的应用镜像时，使用上方的固定摘要。
 
 需要断点调试时，使用 JDK21/Maven 和 Python3.13，按[宿主源码开发](docs/operations.md#宿主源码开发)配置独立数据库、迁移与两个进程。已有数据的镜像升级继续通过 `scripts/release.py` 的备份、独立恢复及迁移门禁，不通过覆盖日常 `latest` 标签代替升级。
 
