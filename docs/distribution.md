@@ -98,7 +98,9 @@ docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml up --
 
 ## 已有数据的升级
 
-以下命令用于已有数据的本机默认 Compose 部署。进入原部署目录，使用 `v0.2.6` 的源码和原有 `.env`、项目名及数据卷。先停止业务和后台写入，导出日常库并在独立 MySQL 中验证恢复，比较源库和恢复库的指纹。使用实际备份文件与对应报告替换下方占位路径。备份和独立恢复命令见[运维指南](operations.md#备份恢复与清理)。
+以下命令用于已有数据的本机默认 Compose 部署。进入原部署目录，使用 `v0.2.6` 的源码和原有 `.env`、项目名及数据卷。先停止业务和后台写入，保留旧 MySQL 运行，导出日常库并在独立 MySQL 中验证恢复。恢复时用 `-SourceProject ai-order-assistant` 或 `-SourceContainer` 比较源库与恢复库的指纹。使用实际备份文件与对应报告替换下方占位路径。 [备份和独立恢复命令](operations.md#备份恢复与清理)
+
+如果日常备份已停用，使用 `backup-db.ps1 -OutputDirectory <新建的私有目录>` 单独导出一次，保留日常停用标记和监控状态。备份与报告需保留到升级和复验完成。
 
 恢复验证通过后，先从本版 Dockerfile 构建 MySQL 和 Prometheus，再按完整仓库摘要部署 Gateway 和 Agent。MySQL 和 Prometheus 保留原有镜像标签，本次运行时补丁需要显式构建。发布脚本会复用现有配套镜像。
 
