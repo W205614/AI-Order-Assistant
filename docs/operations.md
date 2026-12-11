@@ -197,7 +197,7 @@ node scripts/test-browser.cjs --base-url http://127.0.0.1:19090 --playwright-mod
 python scripts/test-agent-faults.py --project ai-order-clean --base-url http://127.0.0.1:19090
 ```
 
-浏览器脚本仅允许隔离端口 19090/19092，依赖 Playwright 1.62.1 和 Chromium/Edge；CI 自动安装浏览器。提供商故障脚本使用模拟响应，不调用付费真实模型。`smoke-compose.ps1 -LeaveRunning` 会启动默认部署并创建测试账户和订单，仅在接受写入该环境时使用。
+上面的浏览器检查依赖 Playwright 1.62.1 和 Chromium 或 Edge，CI 自动安装浏览器。全流程、校园业务和校园安全脚本允许本机隔离端口 19090、19092、19093，真实模型脚本允许 19090 和 19092。提供商故障脚本使用模拟响应。`smoke-compose.ps1 -LeaveRunning` 会启动默认部署并创建测试账户和订单，仅在接受写入该环境时使用。
 
 可选普通业务压测：
 
@@ -216,15 +216,18 @@ python scripts/test-agent-faults.py --project ai-order-clean --base-url http://1
 本机验收先创建忽略的私有环境文件，包含隔离配置及 `CAMPUS_EVAL_LLM_API_KEY`、`CAMPUS_EVAL_LLM_BASE_URL`、`CAMPUS_EVAL_LLM_MODEL`、`CAMPUS_EVAL_RUN_ID`。另外生成独立随机值 `JWT_SECRET`，供 `test-campus-live-model.py` 派生本次测试账号密码。该字段只供脚本使用，隔离网关仍使用各自的 `JWT_USER_SECRET` 和 `JWT_ADMIN_SECRET`。模型密钥只进入 Agent，不能写入报告或提交。依次加载根配置、隔离覆盖和模型覆盖，启动独立项目。
 
 ```powershell
+$env:APP_REVISION = git rev-parse HEAD
 docker compose --env-file .local/live-eval.env -p ai-order-eval -f docker-compose.yml -f deploy/compose/isolated.yml -f deploy/compose/model-eval.yml up --build -d --wait
-python scripts/run-campus-eval.py --project ai-order-eval --env-file .local/live-eval.env --model gpt-6-luna --configuration baseline --run-id my-eval-baseline --runs 3 --output .local/live-eval/baseline
+python scripts/run-campus-eval.py --project ai-order-eval --env-file .local/live-eval.env --model gpt-6-luna --configuration standalone --run-id my-eval --runs 1 --output .local/live-eval/standalone
 ```
 
-评测前在隔离项目的 Redis 开启持久账本：每次提供商请求发送前，原子扣计请求次数与“序列化请求 UTF-8 字节数 + 预留输出额度”，包括失败请求和网络重试，不返还。单轮最多 60 次、150000 单位；无过期时间，既有上限只能降低。同一轮修复复测必须保留相同 ID、Redis 数据卷和账本，不能换 ID 或清空数据绕过限额。普通应用不配置 `AGENT_EVALUATION_RUN_ID`，不启用该专用账本。不同轮次另行明确费用授权。
+上例运行一轮全部场景。`--runs` 可选 1、2 或 3，`--group` 可指定 [用例集](../scripts/campus-eval-cases.json) 中的一组。脚本在 `--run-id` 后追加轮次和组名，每批使用隔离 Redis 中的持久账本。每次提供商请求发送前，原子扣计请求次数及“序列化请求 UTF-8 字节数 + 预留输出额度”，失败请求和网络重试也计入，已扣额度不返还。
+
+每批上限为 60 次请求和 150,000 预算单位。账本没有过期时间，已有上限只能降低。修复后复跑同一批时保留原 `--run-id`、轮次、组名和 Redis 数据卷，用新的 `--output` 保存结果。普通应用未配置 `AGENT_EVALUATION_RUN_ID` 时使用常规额度。真实调用按当次授权的范围和预算执行。
 
 脚本记录模型、源码提交、用例集摘要、工具步骤耗时、提供商 usage、Java 结果断言和前后账本读数。报告区分业务失败、环境错误、未执行和评测账本中断。每次另存带时间戳报告，失败记录不会被下一次覆盖。固定响应报告标记为 fixture，排除在真实模型对照之外。
 
-做模型或实现对照时，使用同一用例集与重复次数，分别为原版 Luna、优化版 Luna 和选定实现上的 Sol 保存 `baseline`、`optimized`、`sol` 报告。先汇总前两组确定选定实现，再跑 Sol。给比较脚本传每批的常规报告路径，带时间戳副本用于追溯。脚本核对选定实现与 Sol 的源码相同。
+做实现或模型对照时，先检出并构建各自的待评测版本。保持用例集、模型参数和重复次数一致，分别给原版 Luna、优化版 Luna 和选定实现上的 Sol 使用 `baseline`、`optimized`、`sol` 标签。先汇总前两组确定选定实现，再在同一源码版本切换 Sol。选取每批不带时间戳的报告，带时间戳副本用于追溯。
 
 ```text
 python scripts/campus_eval_report.py --pricing scripts/campus-eval-openai-prices.json --output .local/live-eval/comparison.json --repeats 3 <各批次报告路径>

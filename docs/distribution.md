@@ -30,7 +30,7 @@ docker image inspect --format '{{json .RepoDigests}}' $agent
 
 ### 镜像身份与使用验收
 
-候选采用经核验的最终文件系统及运行 `Config` 制作单层镜像，并加入 `/licenses` 原始通知及固定对应源码入口。[v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)列出镜像和分发材料。[本版验证](verification/2026-12-10-v0.2.6.md)记录应用候选、SSE 与购物车评测以及安全扫描。
+候选采用经核验的最终文件系统及运行 `Config` 制作单层镜像，并加入 `/licenses` 原始通知及固定对应源码入口。发布验收核对了候选归档与官方仓库摘要，并使用匿名拉取的镜像完成隔离空库启动及校园浏览器回归。 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6) · [发布验收记录](verification/2026-12-10-v0.2.6.md)
 
 Docker save可能重新序列化配置JSON，因此运行配置字段相同，不保证配置字节或整个归档SHA相同。image ID在不同存储实现中可能表示manifest或config digest；工具沿实际描述链、按身份类型分别核对，不假设二者相等。拉取和升级使用Release记录的完整仓库manifest摘要，源码SHA、config digest、diffID和归档SHA不能互相替代。
 
@@ -117,6 +117,8 @@ python scripts/release.py deploy --project ai-order-assistant --env-file .env --
 
 ## 容器的许可与对应源码
 
+v0.2.6 应用镜像内的 `/licenses` 索引记录实际组件、对应源码和原始许可。Agent 的新增 Alpine 材料和校验清单随发行版下载。配套监控与反代镜像的 Go 1.27.5 输入单独固定。 [Alpine 源码](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.6/AI-Order-Assistant-0.2.6-alpine-source-materials.tar.gz) · [SHA-256 清单](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.6/AI-Order-Assistant-0.2.6-SHA256SUMS.txt) · [运行时输入锁](../licenses/runtime-source-20261210.json)
+
 安全 CI 中可以下载的 Caddy、Prometheus、Alertmanager 镜像归档也属于分发。历史 7 份工件按每一层检查，包含已被后续 `COPY` 或包升级覆盖、仍实际存在于归档中的程序和包；仅检查最终 rootfs、根 MIT 或扫描报告不够。
 
 [container-distribution.lock.json](../licenses/container-distribution.lock.json)固定实际组件与材料。历史基础材料由以下四份互补的Release资产提供，v0.1.3追加基础设施增量，不能只下载其中一份来替代完整清单：
@@ -128,7 +130,7 @@ python scripts/release.py deploy --project ai-order-assistant --env-file .env --
 | `os` | [OS/runtime 材料](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-os-source-materials.tar.gz)：基础层、BusyBox/uClibc、25 组 Caddy 系统源版本、Gateway/Agent 系统及语言运行时源码、配方和完整法律文本 |
 | `go-additional` | [Go 追加材料](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-go-additional-source-materials.tar.gz)：其余 8 个模块版本项和另一版工具链源码 |
 
-这四份历史材料覆盖419个Go模块版本项及Go `1.26.8`、`1.26.10`、`1.27.3`三版标准库源码。v0.1.3新增[release-delta源材料](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-release-delta-source-materials.tar.gz)、[全文通知](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-release-delta-NOTICES.txt)和[摘要清单](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-release-delta-source-materials.manifest.json)，源包SHA-256为 `a65624290909fbd83c56421f25334da99aa87347a08c6a97819bcb0e3e8243d0`。历史与增量共同覆盖当前锁定447个Go模块版本项，以及本轮新增Go、Java、OS/runtime对应源码和法律材料。
+这四份历史材料覆盖 419 个 Go 模块版本项及 Go `1.26.8`、`1.26.10`、`1.27.3` 三版标准库源码。v0.1.3 增量归档补充当时新增的 28 个 Go 模块版本项及 Java、OS/runtime 对应材料，源包 SHA-256 为 `a65624290909fbd83c56421f25334da99aa87347a08c6a97819bcb0e3e8243d0`。 [源材料](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-release-delta-source-materials.tar.gz) · [全文通知](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-release-delta-NOTICES.txt) · [摘要清单](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-release-delta-source-materials.manifest.json)
 
 BusyBox材料保留精确上游镜像层映射、配置、补丁、Buildroot和uClibc。v0.1.3的Java实际140个运行依赖中138个与更早材料字节相同，Okio/Kotlin两项升级补充精确材料；Agent的Python依赖、原生扩展及语言运行时按实际镜像核对。不能用基础设施Go清单替代Java/Python分发材料，也不因旧Maven入口清退删除这些材料。
 

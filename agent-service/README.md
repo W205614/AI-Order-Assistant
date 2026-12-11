@@ -77,4 +77,6 @@ Windows 也可选用 [run-tests.bat](run-tests.bat)，它固定使用 `ai-order-
 
 FAQ 固定集含 39 条样本、11 类 FAQ 和 6 条无答案问题。报告分别保存 FAQ 结果与本机内存检索延迟。网关、真实模型和首 token 延迟使用对应的业务与模型评测。
 
-Java 和 Agent 已启动、测试账号和商户已准备后，可以运行 `evals/run_live_eval.py --runs 3`。账号由 `EVAL_USERNAME` 指定（默认 `demo`），必须显式设置该账号的 `EVAL_PASSWORD`，不再提供默认密码。该评测使用 Cookie / CSRF 与 `EVAL_MERCHANT_ID`，需显式配置供应商，可能产生费用。模型或代码变更先执行影响范围内的离线回归；真实模型评测按当次明确授权的场景、请求次数和预算执行，既有一次性授权不延伸到后续维护。报告不保存提问、回答、JWT 或订单内容。真实模型故障演练、普通业务压测和模型评测应分别报告。
+原单店真实模型评测使用 `evals/run_live_eval.py --runs 3`。先启动 Java 和 Agent，准备测试账号和商户，再配置 `EVAL_USERNAME`（默认 `demo`）、测试账号的 `EVAL_PASSWORD` 与 `EVAL_MERCHANT_ID`。脚本通过 Cookie 和 CSRF 验证用户流程。
+
+校园评测在项目根目录通过 `scripts/run-campus-eval.py` 执行，覆盖 12 个场景并记录 Java 业务断言、提供商用量、时延和 Redis 账本。常规 CI 使用固定响应，真实提供商评测在指定隔离环境中按当次授权执行。 [评测步骤](../docs/operations.md#真实模型验收) · [校园模型对照](../docs/verification/2026-12-10-campus-agent-evaluation.md)

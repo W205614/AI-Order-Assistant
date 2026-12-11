@@ -73,7 +73,7 @@
 
 普通页面操作通过Java完成；AI对话经Java调用Python，Python按需回调Java工具。AI可以准备购物车或草稿，确认下单、取消和支付仍需顾客在页面操作。模型与第三方支付网络调用不放进数据库事务内；支付、退款和通知任务保存在MySQL，重启后继续查询或处理，渠道结果未知时保留待查询状态。FAQ的运行时能力约束见`app/rag/runtime_policy.py`。
 
-`tests/` 是确定性回归；`evals/` 是 FAQ 和真实模型评测，真实提供商调用需显式配置且可能收费。`requirements.txt` 声明依赖，`requirements.lock.txt` 锁定版本，两份需要一起使用；`environment.yml` 与 `run-*.bat/sh` 是可选 Conda 开发入口。
+`agent-service/tests/` 提供确定性回归。`agent-service/evals/` 提供离线 FAQ 评测和原单店真实模型评测。校园 12 场景评测从 [run-campus-eval.py](../scripts/run-campus-eval.py) 进入，生成场景结果和用量报告。真实提供商调用需显式配置且可能收费。`requirements.txt` 与 `requirements.lock.txt` 一起安装，`environment.yml` 与 `run-*.bat/sh` 是可选 Conda 开发入口。
 
 ## 配置与本地产物
 
@@ -87,4 +87,4 @@
 | `java-gateway/target/`、`__pycache__/` | 构建与解释器产物，已忽略，可在停止相关本机任务后重建 |
 | `load/results/`、`agent-service/evals/results/`、`security-reports/` | 压测、评测与扫描输出，已忽略 |
 
-提交业务变化时，只运行改动直接影响的检查，完整回归查看该提交的 GitHub Actions。[运维指南](operations.md) 说明隔离环境、备份恢复和验证命令。[当前验证记录](verification/2026-11-27-v0.2.2.md)对应 v0.2.2。
+提交业务变化时，运行直接受影响的检查，完整回归见该提交的 GitHub Actions。 [运维指南](operations.md) · [v0.2.6 发布验收](verification/2026-12-10-v0.2.6.md) · [校园 Agent 评测](verification/2026-12-10-campus-agent-evaluation.md)

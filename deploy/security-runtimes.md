@@ -37,7 +37,7 @@ CI构建并验证这些镜像；安全工作流同时加载根、公网和operat
 
 `Inspect historical image distribution` 已改为仅显式手动触发，读取[历史清单](../licenses/historical-ci-images.json)。原7份实际归档的完整取证及60个唯一层证据保留，范围包含被覆盖但仍分发的下层程序；不启动应用，也不以另一份重建替代原归档。短期工件到期后的404与原失败状态按边界记录，不意味着固定Release对应源码丢失；输出元数据不含可执行镜像载荷。
 
-历史逐层材料由v0.1.2的 `go-base`、`ui`、`os`、`go-additional` 提供，覆盖419个Go模块版本项与Go1.26.8、1.26.10、1.27.3源码；v0.1.3历史 `release-delta` 追加Go/Java/OS材料，共同覆盖当前锁定447个Go模块版本项。Go1.27.4完整源码、原文通知及固定构建配方另由[工具链输入锁](../licenses/go-toolchain-source-inputs.json)和日期命名的Release补件固定。UI保留真实嵌入资源、依赖锁及通知；BusyBox/uClibc、Buildroot等基础层依实际diffID映射，不能凭镜像Apache标签判断整层许可。固定URL、摘要、清单和逐层关系见分发锁及[对应源码入口](../docs/distribution.md#容器的许可与对应源码)。
+历史逐层材料由 v0.1.2 的 `go-base`、`ui`、`os`、`go-additional` 和 v0.1.3 的 `release-delta` 提供。Go 1.27.4 的源码、通知及配方由历史工具链输入锁和日期命名的 Release 补件固定。当前 Go 1.27.5 输入及模块源码见本页开头的运行时输入锁。UI 材料保留实际嵌入资源、依赖锁及通知，BusyBox/uClibc 和 Buildroot 按实际层的 diff ID 核对。 [历史工具链输入锁](../licenses/go-toolchain-source-inputs.json) · [对应源码入口](../docs/distribution.md#容器的许可与对应源码)
 
 输入或依赖变化后，先更新材料、通知和锁，再对新实际镜像执行门禁。历史结论只覆盖已记录层，不能自动沿用到新输入。对应源码与原始通知持续保留，不随CI归档到期删除。上述基础设施增量和Go1.27.4补件仍位于 [v0.1.3 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.1.3) 的固定材料入口；当前 Gateway 和 Agent 的镜像摘要、对应源码及通知，从[应用分发](../docs/distribution.md#版本与镜像身份)进入正式 Release 查看。旧Tag、原始验证及必要历史附件不重写，历史Maven入口迁移与删除回执见[应用分发](../docs/distribution.md#历史-maven-入口迁移)。
 

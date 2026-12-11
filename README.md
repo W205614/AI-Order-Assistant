@@ -25,7 +25,7 @@
 
 Gateway 与 Agent 以 **Docker/OCI 镜像**分发，平台为 Linux amd64，镜像标签使用源码 Tag 的完整提交 SHA。镜像摘要、许可材料与当前验收见 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)。[镜像获取与数据库升级](docs/distribution.md#版本与镜像身份)。
 
-默认运行模拟支付。[v0.2.6 验证](docs/verification/2026-12-10-v0.2.6.md)记录评测结果、候选镜像验收和安全检查。
+两张正式镜像已在隔离空库中完成匿名拉取、启动和校园业务回归。验收使用固定模型响应与模拟支付。发布前的真实模型对照使用独立的源码候选容器，优化版 Luna 从 29/36 提升到 36/36，续聊加购场景的中位输入 Token 下降 21.4%。 [发布验收](docs/verification/2026-12-10-v0.2.6.md) · [真实模型对照](docs/verification/2026-12-10-campus-agent-evaluation.md)
 
 不使用时停止容器，保留源码、`.env` 和业务数据卷。后续按具体故障、安全问题或明确需求维护；再次运行、修改代码或启用外部服务时，按[运维指南](docs/operations.md)检查配置并执行相关验证。正式服务接入步骤见[上线准入](docs/production-readiness.md)。
 
@@ -39,7 +39,7 @@ Gateway 与 Agent 以 **Docker/OCI 镜像**分发，平台为 Linux amd64，镜�
 
 ### 2. 获取源码并配置
 
-以下命令用于全新部署。已有数据库请先阅读[升级步骤](docs/operations.md#启动与配置)和[备份策略](docs/operations.md#备份恢复与清理)。
+以下命令用于全新部署。已有数据库请先阅读[已有数据的升级](docs/distribution.md#已有数据的升级)和[备份策略](docs/operations.md#备份恢复与清理)。
 
 按此页获取 `v0.2.6`。Git 标签自带的是发布时的源码快照，安装说明以 [v0.2.6 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6) 链接的版本为准。
 
@@ -108,7 +108,7 @@ Linux 使用预构建应用镜像的对应步骤见[应用分发](docs/distribut
 
 ### 4. 访问并登录
 
-看到 `Ready: http://localhost:9090/` 后打开校园点餐页面。Prometheus 默认在 `http://localhost:19091/`。
+Gateway 的[就绪检查](http://localhost:9090/actuator/health/readiness)返回 `UP` 后，打开校园点餐页面。Prometheus 默认在 `http://localhost:19091/`。
 
 | 角色 | 访问地址 | 本地演示账号 |
 |---|---|---|
@@ -185,6 +185,8 @@ LLM_MODEL=gpt-6-luna
 
 保存后，在 Windows 重新运行 `.\start.ps1`，在 Linux 重新运行对应的 Compose 启动命令。更新 Agent 代码后首次启动加上 `-Build`（Compose 使用 `--build`）。调用模型可能产生提供商费用。
 
+在校园页输入预算与口味，核对助手推荐的组合，再明确选择要加购的商品。到购物车核对 Java 返回的报价后，可以在页面确认下单和模拟支付。需要复现模型效果、调用用量或成本时，使用[隔离评测入口](docs/operations.md#真实模型验收)。
+
 ### 一次准备完整多角色演示（可选）
 
 ```powershell
@@ -220,10 +222,10 @@ LLM_MODEL=gpt-6-luna
 
 ## 页面预览
 
-截图来自 v0.2.2 公开镜像的隔离浏览器验收，使用合成校区、商户和模拟支付。
+截图来自 v0.2.6 公开镜像的隔离浏览器验收，使用合成校区、商户和模拟支付。
 
-- [顾客手机页面](docs/screenshots/v0.2.2-customer-mobile.png)展示双校区选店、跨店购物车和 AI 推荐。
-- [平台运营页面](docs/screenshots/v0.2.2-platform.png)展示订单金额、优惠成本和校区管理。
+- [顾客手机页面](docs/screenshots/v0.2.6-customer-mobile.png)展示校区选店、跨店购物车、AI 助手入口和订单状态。
+- [平台运营页面](docs/screenshots/v0.2.6-platform.png)展示经营金额、优惠成本和校区管理。
 
 ## 常见问题
 
@@ -251,7 +253,7 @@ LLM_MODEL=gpt-6-luna
 - [应用分发](docs/distribution.md)：两张 GHCR 应用镜像、源码版本、首次启动、许可材料与按摘要升级。
 - [安全说明](SECURITY.md)：安全问题报告、版本检查与部署配置。
 - [v0.2.6 发布与镜像](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)
-- [v0.2.6 验证记录](docs/verification/2026-12-10-v0.2.6.md)
+- [v0.2.6 发布验收](docs/verification/2026-12-10-v0.2.6.md) · [校园 Agent 评测](docs/verification/2026-12-10-campus-agent-evaluation.md)
 
 默认启动仍面向本地演示。真实服务以接入配置和本轮验收记录为准；自动派单、平台抽佣及骑手资金结算不在当前范围。商家确认实际食材与后厨交叉接触信息后录入过敏原资料。
 

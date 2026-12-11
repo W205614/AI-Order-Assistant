@@ -102,17 +102,14 @@ python scripts/check-load-invariants.py --project ai-order-campus
 
 Python 检查需使用项目锁定依赖环境；也可在隔离 Agent 容器中只读挂载 `agent-service/tests` 执行。浏览器脚本只允许本机隔离端口，准备两个校区、三个店铺、两个骑手并执行跨店双券、剔除不可用店、数量退款、配送、自提和预约流程。真实模型端到端评测与固定工具测试分别运行并记录。
 
-真实提供商验收需要显式启用，会产生模型费用。默认 `deploy/compose/isolated.yml` 清空模型密钥，CI 不运行付费模型测试。手动验收时，通过当前进程的环境或不入库的私有 env 文件提供 `CAMPUS_EVAL_LLM_API_KEY`、`CAMPUS_EVAL_LLM_BASE_URL`、`CAMPUS_EVAL_LLM_MODEL`，在根 Compose 与 isolated 覆盖文件后叠加 `deploy/compose/model-eval.yml`，再运行：
+校园回归使用 `scripts/run-campus-eval.py` 分批运行 12 个场景，并分别保存场景结果和请求账本。常规 CI 使用固定模型响应。真实提供商验收单独启用，可能产生费用。 [启动隔离环境、运行评测及汇总成本](operations.md#真实模型验收)
 
-```powershell
-python scripts/test-campus-live-model.py --base-url http://127.0.0.1:19090 --report .local/campus-live-model.json
-node scripts/test-ui-quality.cjs --base-url http://127.0.0.1:19090 --report .local/ui-quality/results.json
-```
+脚本在隔离环境创建合成顾客、店铺和优惠券。它检查实际工具调用和提供商 usage，再通过 Java 回读购物车、报价和订单状态。Agent 可以准备购物车，测试会验证创建订单与支付仍由顾客在页面确认。夹具文件和脱敏报告分别保存。单批脚本的 `--reuse-fixture` 会清空该测试顾客的购物车。
 
-真实模型脚本建立独立测试账号、校区、店铺与券，检查提供商 usage、实际工具调用、持久购物车及 Java 报价。Agent 在评测中只准备购物车，确认和支付保留为用户操作。私有 fixture 记录合成账号与夹具标识，密码通过隔离环境密钥派生。脱敏报告记录工具轨迹和业务断言。`--reuse-fixture` 复用并清空该测试顾客的购物车。UI 检查可选择 `--fixture` 验证登录后角色页面；`--model-message` 会额外调用真实模型。Playwright 与浏览器路径参数沿用校园浏览器脚本。 [12 场景、成本与重复试次](operations.md#真实模型验收)。
+页面检查入口为 `scripts/test-ui-quality.cjs`。传入 `--fixture` 可验收登录后的角色页面，另传 `--model-message` 会调用已配置的真实模型。Playwright 参数见[浏览器验证步骤](operations.md#验证与压测)。
 
 UI fixture 的 `password` 默认供顾客及可选角色登录；店主、骑手另行开通且密码不同时，可分别设置私有 `ownerPassword`、`riderPassword`，不应修改产品账号来迁就测试夹具。
 
-当前版本的浏览器回归与升级结果见 [v0.2.2 验证](verification/2026-11-27-v0.2.2.md)。V11 日常库使用 `restore-db.ps1 -IntegrationSchema` 进行独立恢复，显式提供源库后会比较指纹。[备份恢复步骤](operations.md#备份恢复与清理)
+当前发行版的公开镜像与浏览器回归见 [v0.2.6 发布验收](verification/2026-12-10-v0.2.6.md)。已有 V11 数据库可使用 `restore-db.ps1 -IntegrationSchema` 进行独立恢复，显式提供源库后会比较指纹。 [备份恢复步骤](operations.md#备份恢复与清理)
 
 运行层命名为 `runtime`。安全更新需要刷新系统包时，可用 `docker build --no-cache-filter runtime -t ai-order-assistant-gateway java-gateway`，复用 Java 构建缓存并重新执行运行层系统包更新；构建后按新镜像摘要重新扫描并保存报告。
