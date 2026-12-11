@@ -11339,7 +11339,7 @@
         {
           "component": "Ubuntu/ca-certificates",
           "version": "20260816ubuntu0.26.04.2",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2.dsc",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2.dsc",
           "role": "source-description"
         }
       ],
@@ -11347,7 +11347,7 @@
       "bytes": 1876,
       "component": "Ubuntu/ca-certificates",
       "version": "20260816ubuntu0.26.04.2",
-      "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2.dsc",
+      "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2.dsc",
       "roles": [
         "source-description"
       ],
@@ -11359,7 +11359,7 @@
         {
           "component": "Ubuntu/ca-certificates",
           "version": "20260816ubuntu0.26.04.2",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2.tar.xz",
           "role": "source"
         }
       ],
@@ -11367,7 +11367,7 @@
       "bytes": 274288,
       "component": "Ubuntu/ca-certificates",
       "version": "20260816ubuntu0.26.04.2",
-      "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2.tar.xz",
+      "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2.tar.xz",
       "roles": [
         "source"
       ],
@@ -12059,7 +12059,7 @@
         {
           "component": "Ubuntu/expat",
           "version": "2.7.4-1ubuntu0.2",
-          "sourceURL": "https://security.ubuntu.com/ubuntu/pool/main/e/expat/expat_2.7.4-1ubuntu0.2.debian.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261125T000000Z/pool/main/e/expat/expat_2.7.4-1ubuntu0.2.debian.tar.xz",
           "role": "source"
         }
       ],
@@ -12067,7 +12067,7 @@
       "bytes": 45356,
       "component": "Ubuntu/expat",
       "version": "2.7.4-1ubuntu0.2",
-      "sourceURL": "https://security.ubuntu.com/ubuntu/pool/main/e/expat/expat_2.7.4-1ubuntu0.2.debian.tar.xz",
+      "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261125T000000Z/pool/main/e/expat/expat_2.7.4-1ubuntu0.2.debian.tar.xz",
       "roles": [
         "source"
       ],
@@ -12079,7 +12079,7 @@
         {
           "component": "Ubuntu/expat",
           "version": "2.7.4-1ubuntu0.2",
-          "sourceURL": "https://security.ubuntu.com/ubuntu/pool/main/e/expat/expat_2.7.4-1ubuntu0.2.dsc",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261125T000000Z/pool/main/e/expat/expat_2.7.4-1ubuntu0.2.dsc",
           "role": "source-description"
         }
       ],
@@ -12087,7 +12087,7 @@
       "bytes": 1480,
       "component": "Ubuntu/expat",
       "version": "2.7.4-1ubuntu0.2",
-      "sourceURL": "https://security.ubuntu.com/ubuntu/pool/main/e/expat/expat_2.7.4-1ubuntu0.2.dsc",
+      "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261125T000000Z/pool/main/e/expat/expat_2.7.4-1ubuntu0.2.dsc",
       "roles": [
         "source-description"
       ],
@@ -13099,7 +13099,7 @@
         {
           "component": "Ubuntu/krb5",
           "version": "1.22.1-2ubuntu4.1",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/k/krb5/krb5_1.22.1-2ubuntu4.1.debian.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261125T000000Z/pool/main/k/krb5/krb5_1.22.1-2ubuntu4.1.debian.tar.xz",
           "role": "source"
         }
       ],
@@ -13107,7 +13107,7 @@
       "bytes": 109240,
       "component": "Ubuntu/krb5",
       "version": "1.22.1-2ubuntu4.1",
-      "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/k/krb5/krb5_1.22.1-2ubuntu4.1.debian.tar.xz",
+      "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261125T000000Z/pool/main/k/krb5/krb5_1.22.1-2ubuntu4.1.debian.tar.xz",
       "roles": [
         "source"
       ],
@@ -13119,7 +13119,7 @@
         {
           "component": "Ubuntu/krb5",
           "version": "1.22.1-2ubuntu4.1",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/k/krb5/krb5_1.22.1-2ubuntu4.1.dsc",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261125T000000Z/pool/main/k/krb5/krb5_1.22.1-2ubuntu4.1.dsc",
           "role": "source-description"
         }
       ],
@@ -13127,7 +13127,7 @@
       "bytes": 3879,
       "component": "Ubuntu/krb5",
       "version": "1.22.1-2ubuntu4.1",
-      "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/k/krb5/krb5_1.22.1-2ubuntu4.1.dsc",
+      "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261125T000000Z/pool/main/k/krb5/krb5_1.22.1-2ubuntu4.1.dsc",
       "roles": [
         "source-description"
       ],
@@ -14779,7 +14779,7 @@
         {
           "component": "Ubuntu/nghttp2",
           "version": "1.68.0-2ubuntu0.2",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/n/nghttp2/nghttp2_1.68.0-2ubuntu0.2.debian.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/n/nghttp2/nghttp2_1.68.0-2ubuntu0.2.debian.tar.xz",
           "role": "source"
         }
       ],
@@ -14787,7 +14787,7 @@
       "bytes": 18304,
       "component": "Ubuntu/nghttp2",
       "version": "1.68.0-2ubuntu0.2",
-      "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/n/nghttp2/nghttp2_1.68.0-2ubuntu0.2.debian.tar.xz",
+      "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/n/nghttp2/nghttp2_1.68.0-2ubuntu0.2.debian.tar.xz",
       "roles": [
         "source"
       ],
@@ -14799,7 +14799,7 @@
         {
           "component": "Ubuntu/nghttp2",
           "version": "1.68.0-2ubuntu0.2",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/n/nghttp2/nghttp2_1.68.0-2ubuntu0.2.dsc",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/n/nghttp2/nghttp2_1.68.0-2ubuntu0.2.dsc",
           "role": "source-description"
         }
       ],
@@ -14807,7 +14807,7 @@
       "bytes": 2868,
       "component": "Ubuntu/nghttp2",
       "version": "1.68.0-2ubuntu0.2",
-      "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/n/nghttp2/nghttp2_1.68.0-2ubuntu0.2.dsc",
+      "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/n/nghttp2/nghttp2_1.68.0-2ubuntu0.2.dsc",
       "roles": [
         "source-description"
       ],
@@ -14919,7 +14919,7 @@
         {
           "component": "Ubuntu/openssl",
           "version": "3.5.5-1ubuntu3.7",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/o/openssl/openssl_3.5.5-1ubuntu3.7.debian.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/o/openssl/openssl_3.5.5-1ubuntu3.7.debian.tar.xz",
           "role": "source"
         }
       ],
@@ -14927,7 +14927,7 @@
       "bytes": 194720,
       "component": "Ubuntu/openssl",
       "version": "3.5.5-1ubuntu3.7",
-      "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/o/openssl/openssl_3.5.5-1ubuntu3.7.debian.tar.xz",
+      "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/o/openssl/openssl_3.5.5-1ubuntu3.7.debian.tar.xz",
       "roles": [
         "source"
       ],
@@ -14939,7 +14939,7 @@
         {
           "component": "Ubuntu/openssl",
           "version": "3.5.5-1ubuntu3.7",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/o/openssl/openssl_3.5.5-1ubuntu3.7.dsc",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/o/openssl/openssl_3.5.5-1ubuntu3.7.dsc",
           "role": "source-description"
         }
       ],
@@ -14947,7 +14947,7 @@
       "bytes": 2916,
       "component": "Ubuntu/openssl",
       "version": "3.5.5-1ubuntu3.7",
-      "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/o/openssl/openssl_3.5.5-1ubuntu3.7.dsc",
+      "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/o/openssl/openssl_3.5.5-1ubuntu3.7.dsc",
       "roles": [
         "source-description"
       ],
@@ -15859,7 +15859,7 @@
         {
           "component": "Ubuntu/tzdata",
           "version": "2026e-0ubuntu0.26.04.1",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/t/tzdata/tzdata_2026e-0ubuntu0.26.04.1.debian.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261115T000000Z/pool/main/t/tzdata/tzdata_2026e-0ubuntu0.26.04.1.debian.tar.xz",
           "role": "source"
         }
       ],
@@ -15867,7 +15867,7 @@
       "bytes": 192020,
       "component": "Ubuntu/tzdata",
       "version": "2026e-0ubuntu0.26.04.1",
-      "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/t/tzdata/tzdata_2026e-0ubuntu0.26.04.1.debian.tar.xz",
+      "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261115T000000Z/pool/main/t/tzdata/tzdata_2026e-0ubuntu0.26.04.1.debian.tar.xz",
       "roles": [
         "source"
       ],
@@ -15879,7 +15879,7 @@
         {
           "component": "Ubuntu/tzdata",
           "version": "2026e-0ubuntu0.26.04.1",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/t/tzdata/tzdata_2026e-0ubuntu0.26.04.1.dsc",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261115T000000Z/pool/main/t/tzdata/tzdata_2026e-0ubuntu0.26.04.1.dsc",
           "role": "source-description"
         }
       ],
@@ -15887,7 +15887,7 @@
       "bytes": 2712,
       "component": "Ubuntu/tzdata",
       "version": "2026e-0ubuntu0.26.04.1",
-      "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/t/tzdata/tzdata_2026e-0ubuntu0.26.04.1.dsc",
+      "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261115T000000Z/pool/main/t/tzdata/tzdata_2026e-0ubuntu0.26.04.1.dsc",
       "roles": [
         "source-description"
       ],
@@ -15979,7 +15979,7 @@
         {
           "component": "Ubuntu/util-linux",
           "version": "2.41.3-3ubuntu2.2",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/u/util-linux/util-linux_2.41.3-3ubuntu2.2.debian.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/u/util-linux/util-linux_2.41.3-3ubuntu2.2.debian.tar.xz",
           "role": "source"
         }
       ],
@@ -15987,7 +15987,7 @@
       "bytes": 125404,
       "component": "Ubuntu/util-linux",
       "version": "2.41.3-3ubuntu2.2",
-      "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/u/util-linux/util-linux_2.41.3-3ubuntu2.2.debian.tar.xz",
+      "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/u/util-linux/util-linux_2.41.3-3ubuntu2.2.debian.tar.xz",
       "roles": [
         "source"
       ],
@@ -15999,7 +15999,7 @@
         {
           "component": "Ubuntu/util-linux",
           "version": "2.41.3-3ubuntu2.2",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/u/util-linux/util-linux_2.41.3-3ubuntu2.2.dsc",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/u/util-linux/util-linux_2.41.3-3ubuntu2.2.dsc",
           "role": "source-description"
         }
       ],
@@ -16007,7 +16007,7 @@
       "bytes": 5447,
       "component": "Ubuntu/util-linux",
       "version": "2.41.3-3ubuntu2.2",
-      "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/u/util-linux/util-linux_2.41.3-3ubuntu2.2.dsc",
+      "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/u/util-linux/util-linux_2.41.3-3ubuntu2.2.dsc",
       "roles": [
         "source-description"
       ],
@@ -20297,7 +20297,7 @@
         {
           "component": "Ubuntu/util-linux",
           "version": "2.41.3-3ubuntu2.2",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/u/util-linux/util-linux_2.41.3-3ubuntu2.2.debian.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/u/util-linux/util-linux_2.41.3-3ubuntu2.2.debian.tar.xz",
           "role": "license-notice-body",
           "archiveMember": "debian/copyright",
           "archivePath": "gateway/sources/util-linux_2.41.3-3ubuntu2.2/util-linux_2.41.3-3ubuntu2.2.debian.tar.xz"
@@ -22849,7 +22849,7 @@
         {
           "component": "Ubuntu/expat",
           "version": "2.7.4-1ubuntu0.2",
-          "sourceURL": "https://security.ubuntu.com/ubuntu/pool/main/e/expat/expat_2.7.4-1ubuntu0.2.debian.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261125T000000Z/pool/main/e/expat/expat_2.7.4-1ubuntu0.2.debian.tar.xz",
           "role": "license-notice-body",
           "archiveMember": "debian/copyright",
           "archivePath": "gateway/sources/expat_2.7.4-1ubuntu0.2/expat_2.7.4-1ubuntu0.2.debian.tar.xz"
@@ -22993,7 +22993,7 @@
         {
           "component": "Ubuntu/tzdata",
           "version": "2026e-0ubuntu0.26.04.1",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/t/tzdata/tzdata_2026e-0ubuntu0.26.04.1.debian.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261115T000000Z/pool/main/t/tzdata/tzdata_2026e-0ubuntu0.26.04.1.debian.tar.xz",
           "role": "license-notice-body",
           "archiveMember": "debian/copyright",
           "archivePath": "gateway/sources/tzdata_2026e-0ubuntu0.26.04.1/tzdata_2026e-0ubuntu0.26.04.1.debian.tar.xz"
@@ -23857,7 +23857,7 @@
         {
           "component": "Ubuntu/openssl",
           "version": "3.5.5-1ubuntu3.7",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/o/openssl/openssl_3.5.5-1ubuntu3.7.debian.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/o/openssl/openssl_3.5.5-1ubuntu3.7.debian.tar.xz",
           "role": "license-notice-body",
           "archiveMember": "debian/copyright",
           "archivePath": "gateway/sources/openssl_3.5.5-1ubuntu3.7/openssl_3.5.5-1ubuntu3.7.debian.tar.xz"
@@ -26537,7 +26537,7 @@
         {
           "component": "Ubuntu/krb5",
           "version": "1.22.1-2ubuntu4.1",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/k/krb5/krb5_1.22.1-2ubuntu4.1.debian.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261125T000000Z/pool/main/k/krb5/krb5_1.22.1-2ubuntu4.1.debian.tar.xz",
           "role": "license-notice-body",
           "archiveMember": "debian/copyright",
           "archivePath": "gateway/sources/krb5_1.22.1-2ubuntu4.1/krb5_1.22.1-2ubuntu4.1.debian.tar.xz"
@@ -27401,7 +27401,7 @@
         {
           "component": "Ubuntu/nghttp2",
           "version": "1.68.0-2ubuntu0.2",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/n/nghttp2/nghttp2_1.68.0-2ubuntu0.2.debian.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/n/nghttp2/nghttp2_1.68.0-2ubuntu0.2.debian.tar.xz",
           "role": "license-notice-body",
           "archiveMember": "debian/copyright",
           "archivePath": "gateway/sources/nghttp2_1.68.0-2ubuntu0.2/nghttp2_1.68.0-2ubuntu0.2.debian.tar.xz"
@@ -31049,7 +31049,7 @@
         {
           "component": "Ubuntu/ca-certificates",
           "version": "20260816ubuntu0.26.04.2",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2.tar.xz",
           "role": "license-notice-body",
           "archiveMember": "ca-certificates-20260816ubuntu0.26.04.1/examples/ca-certificates-local/debian/copyright",
           "archivePath": "gateway/sources/ca-certificates_20260816ubuntu0.26.04.2/ca-certificates_20260816ubuntu0.26.04.2.tar.xz"
@@ -32401,7 +32401,7 @@
         {
           "component": "Ubuntu/ca-certificates",
           "version": "20260816ubuntu0.26.04.2",
-          "sourceURL": "https://archive.ubuntu.com/ubuntu/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2.tar.xz",
+          "sourceURL": "https://snapshot.ubuntu.com/ubuntu/20261202T000000Z/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2.tar.xz",
           "role": "license-notice-body",
           "archiveMember": "ca-certificates-20260816ubuntu0.26.04.1/debian/copyright",
           "archivePath": "gateway/sources/ca-certificates_20260816ubuntu0.26.04.2/ca-certificates_20260816ubuntu0.26.04.2.tar.xz"
