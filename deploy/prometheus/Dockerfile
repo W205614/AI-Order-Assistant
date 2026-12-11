@@ -9,7 +9,8 @@ RUN --mount=type=cache,id=ai-order-go-mod,target=/go/pkg/mod \
     && tar -xzf /tmp/source.tar.gz --strip-components=1 \
     && tar -xzf /tmp/ui.tar.gz -C web/ui \
     && bash scripts/compress_assets.sh \
-    && go get golang.org/x/net@v0.64.0 golang.org/x/crypto@v0.60.0 go.opentelemetry.io/otel/sdk@v1.47.0 go.opentelemetry.io/otel/trace@v1.47.0 \
+    && go get github.com/klauspost/compress@v1.20.2 golang.org/x/net@v0.64.0 golang.org/x/crypto@v0.60.0 \
+        go.opentelemetry.io/otel/sdk@v1.47.0 go.opentelemetry.io/otel/trace@v1.47.0 \
     && go mod tidy \
     && go mod download all \
     && go mod verify \
@@ -26,6 +27,7 @@ COPY --from=build /out/prometheus /bin/prometheus
 COPY --from=build /out/promtool /bin/promtool
 ARG VCS_REF=development
 LABEL org.opencontainers.image.revision=$VCS_REF \
+    com.ai-order.security.compress="v1.20.2" \
     com.ai-order.security.x-net="v0.64.0" \
     com.ai-order.security.x-crypto="v0.60.0" \
     com.ai-order.security.otel="v1.47.0"

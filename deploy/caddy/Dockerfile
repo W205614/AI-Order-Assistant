@@ -24,6 +24,7 @@ ARG VCS_REF=development
 LABEL org.opencontainers.image.revision=$VCS_REF \
     org.opencontainers.image.version="2.11.9" \
     com.ai-order.security.caddy="v2.11.9" \
+    com.ai-order.security.compress="v1.20.2" \
     com.ai-order.security.go-jose="v4.1.9" \
     com.ai-order.security.certificates="v0.30.3-0.20261105204752-cddde30af36e" \
     com.ai-order.security.x-crypto="v0.60.0" \

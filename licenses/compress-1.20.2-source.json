@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "scope": "CVE-2026-116591: Go module source and notices for klauspost/compress v1.20.2",
+  "materials": [
+    {
+      "localPath": "module-sources/github.com--klauspost--compress@v1.20.2.zip",
+      "sha256": "f85b4729a966a3d0313310482a11b585f0be445a20b2ea0c967937fe14c17acc",
+      "bytes": 40342158,
+      "sourceURL": "https://proxy.golang.org/github.com/klauspost/compress/@v/v1.20.2.zip",
+      "goH1": "h1:v5tiZvm1KGLyg5d5oXdXe3lsSPrbEUiKoXGia//I7Qo="
+    },
+    {
+      "localPath": "module-notices/github.com--klauspost--compress@v1.20.2.zip/LICENSE",
+      "sha256": "0d9e582ee4bff57bf1189c9e514e6da7ce277f9cd3bc2d488b22fbb39a6d87cf",
+      "bytes": 16733,
+      "archivePath": "module-sources/github.com--klauspost--compress@v1.20.2.zip",
+      "archiveMember": "github.com/klauspost/compress@v1.20.2/LICENSE"
+    },
+    {
+      "localPath": "module-notices/github.com--klauspost--compress@v1.20.2.zip/gzhttp/LICENSE",
+      "sha256": "2252a5b1e2b1d3663b53ea77051b8ed065cb9270a3d1174d5d6ead8a2de051b6",
+      "bytes": 11361,
+      "archivePath": "module-sources/github.com--klauspost--compress@v1.20.2.zip",
+      "archiveMember": "github.com/klauspost/compress@v1.20.2/gzhttp/LICENSE"
+    },
+    {
+      "localPath": "module-notices/github.com--klauspost--compress@v1.20.2.zip/internal/lz4ref/LICENSE",
+      "sha256": "6a358d2540ca14048f02d366f23787c0a480157e58f058113f0e27168dd4e447",
+      "bytes": 1477,
+      "archivePath": "module-sources/github.com--klauspost--compress@v1.20.2.zip",
+      "archiveMember": "github.com/klauspost/compress@v1.20.2/internal/lz4ref/LICENSE"
+    },
+    {
+      "localPath": "module-notices/github.com--klauspost--compress@v1.20.2.zip/internal/snapref/LICENSE",
+      "sha256": "f69f157b0be75da373605dbc8bbf142e8924ee82d8f44f11bcaf351335bf98cf",
+      "bytes": 1486,
+      "archivePath": "module-sources/github.com--klauspost--compress@v1.20.2.zip",
+      "archiveMember": "github.com/klauspost/compress@v1.20.2/internal/snapref/LICENSE"
+    },
+    {
+      "localPath": "module-notices/github.com--klauspost--compress@v1.20.2.zip/s2/LICENSE",
+      "sha256": "08683b14bda8ae3538abf19e1879e853a39e3b8276a8d673363b529d15a61c1a",
+      "bytes": 1538,
+      "archivePath": "module-sources/github.com--klauspost--compress@v1.20.2.zip",
+      "archiveMember": "github.com/klauspost/compress@v1.20.2/s2/LICENSE"
+    },
+    {
+      "localPath": "module-notices/github.com--klauspost--compress@v1.20.2.zip/s2/cmd/internal/filepathx/LICENSE",
+      "sha256": "8582c87d9a6baa28f7827c5205b7d16c3179bc794ebd4c7cc287c49a89b7eaa1",
+      "bytes": 1061,
+      "archivePath": "module-sources/github.com--klauspost--compress@v1.20.2.zip",
+      "archiveMember": "github.com/klauspost/compress@v1.20.2/s2/cmd/internal/filepathx/LICENSE"
+    },
+    {
+      "localPath": "module-notices/github.com--klauspost--compress@v1.20.2.zip/s2/cmd/internal/readahead/LICENSE",
+      "sha256": "10fa24a602fde465db603cd5d546e37e33642a73cd24ddf5910be81724fec8b2",
+      "bytes": 1100,
+      "archivePath": "module-sources/github.com--klauspost--compress@v1.20.2.zip",
+      "archiveMember": "github.com/klauspost/compress@v1.20.2/s2/cmd/internal/readahead/LICENSE"
+    },
+    {
+      "localPath": "module-notices/github.com--klauspost--compress@v1.20.2.zip/snappy/LICENSE",
+      "sha256": "f69f157b0be75da373605dbc8bbf142e8924ee82d8f44f11bcaf351335bf98cf",
+      "bytes": 1486,
+      "archivePath": "module-sources/github.com--klauspost--compress@v1.20.2.zip",
+      "archiveMember": "github.com/klauspost/compress@v1.20.2/snappy/LICENSE"
+    },
+    {
+      "localPath": "module-notices/github.com--klauspost--compress@v1.20.2.zip/snappy/xerial/LICENSE",
+      "sha256": "d4ff111fa30ac75e28dca3868de957a3b73ff50b76bc4b8fe5c3a1f008d26703",
+      "bytes": 1106,
+      "archivePath": "module-sources/github.com--klauspost--compress@v1.20.2.zip",
+      "archiveMember": "github.com/klauspost/compress@v1.20.2/snappy/xerial/LICENSE"
+    },
+    {
+      "localPath": "module-notices/github.com--klauspost--compress@v1.20.2.zip/zstd/internal/xxhash/LICENSE.txt",
+      "sha256": "f566a9f97bacdaf00d9f21dd991e81dc11201c4e016c86b470799429a1c9a79c",
+      "bytes": 1068,
+      "archivePath": "module-sources/github.com--klauspost--compress@v1.20.2.zip",
+      "archiveMember": "github.com/klauspost/compress@v1.20.2/zstd/internal/xxhash/LICENSE.txt"
+    }
+  ]
+}

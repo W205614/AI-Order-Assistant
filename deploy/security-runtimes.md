@@ -1,6 +1,6 @@
 # Caddy 与监控镜像的安全构建
 
-三个运行镜像使用 `golang.org/x/net v0.64.0` 和 `golang.org/x/crypto v0.60.0`。本次补丁的 Go 1.27.5、模块源码和原始通知使用[上游输入锁](../licenses/runtime-source-20261210.json)核对。Caddy为2.11.9，两个监控组件版本及现有数据格式/入口保留；当前 Dockerfile 以 Go 1.27.5 重建程序及标准库，编译器仅在构建阶段使用。
+三个运行镜像使用 `github.com/klauspost/compress v1.20.2` 修复 CVE-2026-116591，并继续使用 `golang.org/x/net v0.64.0` 和 `golang.org/x/crypto v0.60.0`。当前 Dockerfile 以 Go 1.27.5 重建程序及标准库。Go 工具链、模块源码和原始通知按锁核对。 [上游公告](https://github.com/advisories/GHSA-fpmh-frq8-7rj8) · [压缩模块源码锁](../licenses/compress-1.20.2-source.json) · [Go 运行时输入锁](../licenses/runtime-source-20261210.json)
 
 | 组件 | 版本与构建入口 | 上游来源 |
 |---|---|---|
@@ -20,7 +20,7 @@ $env:OPERATIONS_GID = '1000'
 docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml -f deploy/compose/public.yml -f deploy/compose/operations.yml build proxy prometheus alertmanager
 ```
 
-默认产物为 `ai-order-assistant-proxy:latest`、`ai-order-assistant-prometheus:3.15.1-security1`、`ai-order-assistant-alertmanager:0.34.2-security1`。更换项目名时镜像前缀随之变化。三个镜像带 `org.opencontainers.image.revision` 和 `com.ai-order.security.x-net` 标签；实际修复结果由构建测试和运行镜像扫描确认。
+默认产物为 `ai-order-assistant-proxy:latest`、`ai-order-assistant-prometheus:3.15.1-security1`、`ai-order-assistant-alertmanager:0.34.2-security1`。更换项目名时镜像前缀随之变化。通过 `org.opencontainers.image.revision` 和 `com.ai-order.security.compress` 识别修补构建，实际依赖版本以二进制模块信息和运行镜像扫描为准。
 
 ```powershell
 $env:CADDY_TEST_IMAGE = 'ai-order-assistant-proxy:latest'
