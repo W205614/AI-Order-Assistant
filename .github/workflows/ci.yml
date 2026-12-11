@@ -135,7 +135,7 @@ jobs:
           AGENT_TEST_REDIS_URL=redis://127.0.0.1:16379/0 python -m unittest discover -s tests -p test_evaluation_budget.py -k EvaluationRedisTest -v
       - name: Build clean disposable deployment and verify HTTP contracts
         run: |
-          docker compose --env-file .github/compose-ci.env -p ai-order-clean -f docker-compose.yml -f deploy/compose/isolated.yml up --build -d --wait --wait-timeout 180
+          docker compose --env-file .github/compose-ci.env -p ai-order-clean -f docker-compose.yml -f deploy/compose/isolated.yml -f .github/compose-maven-mirror.yml up --build -d --wait --wait-timeout 180
           python scripts/check-agent-security.py --project ai-order-clean
           python scripts/check-security-boundaries.py --project ai-order-clean
           python scripts/test-functional-concurrency.py --base-url http://127.0.0.1:19090 --report load/results/functional-concurrency.json

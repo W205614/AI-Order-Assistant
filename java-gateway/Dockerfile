@@ -3,7 +3,10 @@ WORKDIR /app
 COPY pom.xml .
 COPY src ./src
 RUN --mount=type=cache,target=/root/.m2/repository,sharing=locked \
-    mvn -B -ntp -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryHandler.count=3 -Dmaven.test.skip=true package
+    --mount=type=secret,id=maven_settings \
+    set --; \
+    if [ -f /run/secrets/maven_settings ]; then set -- -C -s /run/secrets/maven_settings; fi; \
+    mvn "$@" -B -ntp -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryHandler.count=3 -Dmaven.test.skip=true package
 
 FROM eclipse-temurin:25-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89 AS runtime
 WORKDIR /app

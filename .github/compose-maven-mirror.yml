@@ -1,0 +1,11 @@
+services:
+  gateway:
+    build:
+      secrets: [maven_settings]
+  migrate:
+    build:
+      secrets: [maven_settings]
+
+secrets:
+  maven_settings:
+    file: ./.github/maven-central-mirror.xml
