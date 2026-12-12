@@ -37,8 +37,6 @@ class RateLimiterTest(unittest.TestCase):
     def setUp(self):
         main._rate_windows.clear()
         main._rate_checks = 0
-        main._redis_client = None
-        main._redis_client_url = ""
 
     def test_limits_each_authenticated_user(self):
         with patch.object(main.settings, "internal_api_key", "i" * 32), patch.object(
@@ -60,7 +58,7 @@ class RateLimiterTest(unittest.TestCase):
         ), patch.object(main.settings, "rate_limit_backend", "redis"), patch.object(
             main.settings, "rate_limit_key_prefix", "test:rate"
         ), patch(
-            "app.main._get_redis_client", return_value=client
+            "app.main.get_redis_client", return_value=client
         ), patch(
             "app.main.metrics_record"
         ) as record:
@@ -79,7 +77,7 @@ class RateLimiterTest(unittest.TestCase):
         client.eval.side_effect = main.redis.ConnectionError("offline")
         with patch.object(main.settings, "internal_api_key", "i" * 32), patch.object(
             main.settings, "rate_limit_backend", "redis"
-        ), patch("app.main._get_redis_client", return_value=client), patch(
+        ), patch("app.main.get_redis_client", return_value=client), patch(
             "app.main.metrics_record"
         ) as record:
             with self.assertRaises(HTTPException) as raised:

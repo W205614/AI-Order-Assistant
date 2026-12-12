@@ -5,7 +5,7 @@ from unittest.mock import patch
 import redis
 
 from app.config import Settings
-from app import main
+from app import redis_client
 
 
 class CloudRedisTest(unittest.TestCase):
@@ -18,15 +18,17 @@ class CloudRedisTest(unittest.TestCase):
         settings = types.SimpleNamespace(redis_url="rediss://cloud.example:6380/0",
                                          redis_username="agent", redis_password="test-only",
                                          redis_ssl_ca_certs="/run/cloud-certs/redis.pem")
-        with patch.object(main, "settings", settings), patch.object(main, "_redis_client", None), \
-                patch.object(main, "_redis_client_url", None):
-            client = main._get_redis_client()
+        with patch.object(redis_client, "settings", settings), patch.object(redis_client, "_client", None):
+            client = redis_client.get_redis_client()
+            self.assertIs(client, redis_client.get_redis_client())
             self.assertIs(client.connection_pool.connection_class, redis.SSLConnection)
             options = client.connection_pool.connection_kwargs
             self.assertEqual(options["ssl_cert_reqs"], "required")
             self.assertTrue(options["ssl_check_hostname"])
             self.assertEqual(options["ssl_ca_certs"], "/run/cloud-certs/redis.pem")
-            client.close()
+            redis_client.close_redis_client()
+            self.assertIsNot(client, redis_client.get_redis_client())
+            redis_client.close_redis_client()
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ from __future__ import annotations
 import redis
 from .budget import CapacityExceeded
 from .config import settings
+from .redis_client import get_redis_client
 
 _CHARGE = """
 local calls=tonumber(redis.call('HGET',KEYS[1],'calls') or '0')
@@ -32,10 +33,8 @@ def charge_provider_attempt(amount: int) -> None:
         return
     if not isinstance(amount, int) or isinstance(amount, bool) or amount <= 0:
         raise CapacityExceeded("evaluation_budget_invalid")
-    from .main import _get_redis_client
-
     try:
-        allowed = _get_redis_client().eval(
+        allowed = get_redis_client().eval(
             _CHARGE,
             1,
             ledger_key(),
@@ -52,10 +51,8 @@ def charge_provider_attempt(amount: int) -> None:
 def status() -> dict | None:
     if not settings.evaluation_run_id:
         return None
-    from .main import _get_redis_client
-
     try:
-        values = _get_redis_client().hgetall(ledger_key())
+        values = get_redis_client().hgetall(ledger_key())
         return {
             "runId": settings.evaluation_run_id,
             "providerAttempts": int(values.get("calls", 0)),

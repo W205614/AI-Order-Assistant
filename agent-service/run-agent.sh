@@ -22,9 +22,7 @@ fi
 if [ ! -x "$ENV_PY" ]; then
     echo "[ERROR] 找不到 conda 环境 ai-order-agent：$ENV_PY"
     echo
-    echo "请先创建环境（二选一）："
-    echo "  方式A：conda env create -f environment.yml"
-    echo "  方式B：conda create -n ai-order-agent python=3.13 -y && pip install -r requirements.txt"
+    echo "请先运行 conda env create -f environment.yml 创建环境。"
     exit 1
 fi
 

@@ -150,9 +150,9 @@ Gateway 的[就绪检查](http://localhost:9090/actuator/health/readiness)返回
 | `scripts/` | 启动辅助、巡检与系统验证，按[脚本索引](scripts/README.md)选择 |
 | `load/` | k6 压测场景 |
 | `docs/` | 业务说明、运维、截图与验收记录 |
-| `.github/` | CI、安全扫描、依赖更新与手动模型评测 |
+| `.github/` | CI、依赖与镜像扫描、分发验证和手动模型评测 |
 
-Java 使用 Spring Boot 和 Spring Security，Python 使用 FastAPI 和 LangGraph，数据存储使用 MySQL 和 Redis。前端为 Java 直接提供的原生 HTML、CSS 和 JavaScript。
+Java 使用 Spring Boot 和 Spring Security，Python 使用 FastAPI，校园对话按工具调用循环编排，单店对话使用 LangGraph，数据存储使用 MySQL 和 Redis。前端为 Java 直接提供的原生 HTML、CSS 和 JavaScript。
 
 ```mermaid
 flowchart LR

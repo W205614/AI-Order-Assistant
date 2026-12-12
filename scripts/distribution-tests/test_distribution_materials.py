@@ -9,7 +9,7 @@ from unittest.mock import patch
 import zipfile
 
 
-SPEC = importlib.util.spec_from_file_location("distribution_materials", Path(__file__).with_name("fetch-distribution-materials.py"))
+SPEC = importlib.util.spec_from_file_location("distribution_materials", Path(__file__).resolve().parents[1] / "fetch-distribution-materials.py")
 MATERIALS = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MATERIALS)
 

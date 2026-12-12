@@ -45,7 +45,7 @@ const emit = (stream, text) =>
   const source = fs.readFileSync(
     path.resolve(
       __dirname,
-      "../java-gateway/src/main/resources/static/assets/api.js",
+      "../../java-gateway/src/main/resources/static/assets/api.js",
     ),
     "utf8",
   );

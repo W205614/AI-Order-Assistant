@@ -12,7 +12,6 @@ import java.util.*;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -31,15 +30,6 @@ public class ProviderPaymentService {
   private final ProviderRefundLedger refunds;
   private final CommerceEventService events;
   private final AuditService audit;
-  private final java.util.concurrent.atomic.AtomicBoolean sweeping =
-      new java.util.concurrent.atomic.AtomicBoolean();
-  private final java.util.concurrent.ExecutorService worker =
-      java.util.concurrent.Executors.newSingleThreadExecutor(
-          r -> {
-            Thread thread = new Thread(r, "provider-payments");
-            thread.setDaemon(true);
-            return thread;
-          });
 
   public ProviderPaymentService(
       JdbcTemplate db,
@@ -796,24 +786,6 @@ public class ProviderPaymentService {
             + " EXISTS (SELECT 1 FROM provider_refund r WHERE r.payment_id=p.id AND"
             + " r.status<>'SUCCESS')",
         r.get("payment_id"));
-  }
-
-  @Scheduled(fixedDelay = 10000, initialDelay = 30000)
-  public void sweep() {
-    if (!sweeping.compareAndSet(false, true)) return;
-    worker.execute(
-        () -> {
-          try {
-            processDue();
-          } finally {
-            sweeping.set(false);
-          }
-        });
-  }
-
-  @jakarta.annotation.PreDestroy
-  public void stopWorker() {
-    worker.shutdownNow();
   }
 
   static boolean requestClose(JdbcTemplate db, String type, String source) {

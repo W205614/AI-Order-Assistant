@@ -12,7 +12,7 @@ import tarfile
 import tempfile
 import unittest
 
-SPEC = importlib.util.spec_from_file_location("container_distribution", Path(__file__).with_name("verify-container-distribution.py"))
+SPEC = importlib.util.spec_from_file_location("container_distribution", Path(__file__).resolve().parents[1] / "verify-container-distribution.py")
 gate = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(gate)
 

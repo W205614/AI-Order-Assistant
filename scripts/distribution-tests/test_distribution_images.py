@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 
 SPEC = importlib.util.spec_from_file_location(
-    "distribution_inspector", Path(__file__).with_name("inspect-distribution-images.py")
+    "distribution_inspector", Path(__file__).resolve().parents[1] / "inspect-distribution-images.py"
 )
 inspector = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(inspector)

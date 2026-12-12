@@ -13,6 +13,7 @@ import time
 import uuid
 import redis
 from .config import settings
+from .redis_client import get_redis_client
 
 logger = logging.getLogger(__name__)
 
@@ -80,9 +81,7 @@ def _settle(budget: Budget) -> None:
     # Only budget never dispatched to a provider can be returned.
     if budget.redis_key:
         try:
-            from .main import _get_redis_client
-
-            _get_redis_client().eval(
+            get_redis_client().eval(
                 _SETTLE_QUOTA, 2, budget.redis_key, budget.receipt_key, budget.tokens
             )
         except Exception:
@@ -156,14 +155,12 @@ def reserve_tokens(amount: int) -> None:
             settings.campus_daily_tokens if budget.merchant == 0 else settings.merchant_daily_tokens
         )
         if settings.rate_limit_backend == "redis":
-            from .main import _get_redis_client
-
             budget.redis_key = (
                 f"{settings.rate_limit_key_prefix}:tokens:{budget.merchant}:{budget.quota_day}"
             )
             budget.receipt_key = f"{budget.redis_key}:reservation:{uuid.uuid4().hex}"
             try:
-                allowed = _get_redis_client().eval(
+                allowed = get_redis_client().eval(
                     _RESERVE_QUOTA,
                     2,
                     budget.redis_key,

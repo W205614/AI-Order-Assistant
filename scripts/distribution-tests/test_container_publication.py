@@ -17,7 +17,7 @@ from unittest.mock import patch
 import urllib.error
 import uuid
 
-SPEC = importlib.util.spec_from_file_location("container_publication", Path(__file__).with_name("publish-container-images.py"))
+SPEC = importlib.util.spec_from_file_location("container_publication", Path(__file__).resolve().parents[1] / "publish-container-images.py")
 publication = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(publication)
 APP_REVISION = "a" * 40

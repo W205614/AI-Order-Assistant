@@ -13,11 +13,11 @@ jobs:
         with: { distribution: temurin, java-version: "21", cache: maven }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          {
-            python-version: "3.13",
-            cache: pip,
-            cache-dependency-path: agent-service/requirements.txt,
-          }
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            agent-service/requirements.txt
+            agent-service/requirements.lock.txt
       - name: Check formatting across tracked text files
         run: python scripts/check-format.py
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -26,14 +26,14 @@ jobs:
         with: { go-version: "1.27.5", cache: false }
       - name: Verify source materials and image distribution failure gates
         run: |
-          python -B -m unittest discover -s scripts -p 'test_distribution*.py' -v
-          python -B -m unittest discover -s scripts -p test_container_distribution.py -v
-          AI_ORDER_CONTAINER_PUBLICATION_DOCKER_TEST=1 python -B -m unittest discover -s scripts -p test_container_publication.py -v
-          AI_ORDER_CONTAINER_IMAGE_DOCKER_TEST=1 python -B -m unittest discover -s scripts -p test_container_image.py -v
+          python -B -m unittest discover -s scripts/distribution-tests -p 'test_distribution*.py' -v
+          python -B -m unittest discover -s scripts/distribution-tests -p test_container_distribution.py -v
+          AI_ORDER_CONTAINER_PUBLICATION_DOCKER_TEST=1 python -B -m unittest discover -s scripts/distribution-tests -p test_container_publication.py -v
+          AI_ORDER_CONTAINER_IMAGE_DOCKER_TEST=1 python -B -m unittest discover -s scripts/distribution-tests -p test_container_image.py -v
       - name: Validate static browser scripts
         run: node scripts/check-static-js.mjs
       - name: Verify event subscription lifecycle
-        run: node scripts/test-event-subscriptions.cjs
+        run: node scripts/browser/test-event-subscriptions.cjs
       - name: Validate Compose configurations
         run: python scripts/check-compose.py
       - name: Verify external integration configuration and operational scripts
@@ -72,35 +72,32 @@ jobs:
           trap 'kill "$event_pid" 2>/dev/null || true' EXIT
           mvn -q test
         working-directory: java-gateway
-      - name: Verify MySQL integration tests were not skipped
+      - name: Require a complete Java test report for every suite
         working-directory: java-gateway
         run: |
           python - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
 
+          source = Path("src/test/java")
           expected = {
-              "TEST-com.ai.assistant.service.CampusCommerceMySqlIntegrationTest.xml",
-              "TEST-com.ai.assistant.service.OrderBusinessMySqlIntegrationTest.xml",
-              "TEST-db.migration.FlywayMigrationIntegrationTest.xml",
-              "TEST-com.ai.assistant.service.CampusFulfillmentMySqlIntegrationTest.xml",
-              "TEST-com.ai.assistant.service.CheckoutResponseMySqlIntegrationTest.xml",
-              "TEST-com.ai.assistant.service.ProviderPaymentsMySqlIntegrationTest.xml",
-              "TEST-com.ai.assistant.service.WechatReconciliationMySqlIntegrationTest.xml",
-              "TEST-com.ai.assistant.controller.WechatOAuthMySqlIntegrationTest.xml",
-              "TEST-com.ai.assistant.integration.support.SupportIntegrationsMySqlIntegrationTest.xml",
-              "TEST-com.ai.assistant.notification.NotificationMySqlIntegrationTest.xml",
+              "TEST-" + ".".join(test.relative_to(source).with_suffix("").parts) + ".xml"
+              for test in source.rglob("*Test.java")
           }
+          if not expected:
+              raise SystemExit("No Java test classes found")
+          print(f"Requiring {len(expected)} Java test reports")
           reports = Path("target/surefire-reports")
           missing = [name for name in expected if not (reports / name).is_file()]
           skipped = []
           for name in expected - set(missing):
               suite = ET.parse(reports / name).getroot()
               count = int(suite.get("skipped", "0"))
-              if count:
-                  skipped.append(f"{name}: skipped={count}")
+              tests = int(suite.get("tests", "0"))
+              if not tests or count:
+                  skipped.append(f"{name}: tests={tests}, skipped={count}")
           if missing or skipped:
-              raise SystemExit("MySQL integration tests must run in CI; " + "; ".join(missing + skipped))
+              raise SystemExit("All Java tests must run in CI; " + "; ".join(missing + skipped))
           PY
       - name: Publish Maven test failure details
         if: failure() && steps.maven.outcome == 'failure'
@@ -152,17 +149,17 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts playwright@1.62.1
           node "$RUNNER_TEMP/browser/node_modules/playwright/cli.js" install --with-deps chromium
-          node scripts/test-campus-recovery.cjs "$RUNNER_TEMP/browser/node_modules/playwright"
-          node scripts/test-campus-event-edit.cjs "$RUNNER_TEMP/browser/node_modules/playwright"
-          node scripts/test-fulfillment-lists.cjs "$RUNNER_TEMP/browser/node_modules/playwright"
-          node scripts/test-support-lists.cjs "$RUNNER_TEMP/browser/node_modules/playwright"
-          node scripts/test-integration-ui.cjs "$RUNNER_TEMP/browser/node_modules/playwright"
-          node scripts/test-account-lifecycle.cjs "$RUNNER_TEMP/browser/node_modules/playwright"
-          node scripts/test-browser.cjs --base-url http://127.0.0.1:19090 --playwright-module "$RUNNER_TEMP/browser/node_modules/playwright" --report load/results/browser-full.json
-          node scripts/test-campus-browser.cjs --base-url http://127.0.0.1:19090 --playwright-module "$RUNNER_TEMP/browser/node_modules/playwright" --report load/results/campus-browser.json
-          node scripts/test-role-experience.cjs --base-url http://127.0.0.1:19090 --playwright-module "$RUNNER_TEMP/browser/node_modules/playwright" --report load/results/role-experience.json
-          node scripts/test-campus-safety.cjs --base-url http://127.0.0.1:19090 --playwright-module "$RUNNER_TEMP/browser/node_modules/playwright" --report load/results/campus-safety.json
-          node scripts/test-ui-quality.cjs --base-url http://127.0.0.1:19090 --playwright-module "$RUNNER_TEMP/browser/node_modules/playwright" --report load/results/ui-quality.json
+          node scripts/browser/test-campus-recovery.cjs "$RUNNER_TEMP/browser/node_modules/playwright"
+          node scripts/browser/test-campus-event-edit.cjs "$RUNNER_TEMP/browser/node_modules/playwright"
+          node scripts/browser/test-fulfillment-lists.cjs "$RUNNER_TEMP/browser/node_modules/playwright"
+          node scripts/browser/test-support-lists.cjs "$RUNNER_TEMP/browser/node_modules/playwright"
+          node scripts/browser/test-integration-ui.cjs "$RUNNER_TEMP/browser/node_modules/playwright"
+          node scripts/browser/test-account-lifecycle.cjs "$RUNNER_TEMP/browser/node_modules/playwright"
+          node scripts/browser/test-browser.cjs --base-url http://127.0.0.1:19090 --playwright-module "$RUNNER_TEMP/browser/node_modules/playwright" --report load/results/browser-full.json
+          node scripts/browser/test-campus-browser.cjs --base-url http://127.0.0.1:19090 --playwright-module "$RUNNER_TEMP/browser/node_modules/playwright" --report load/results/campus-browser.json
+          node scripts/browser/test-role-experience.cjs --base-url http://127.0.0.1:19090 --playwright-module "$RUNNER_TEMP/browser/node_modules/playwright" --report load/results/role-experience.json
+          node scripts/browser/test-campus-safety.cjs --base-url http://127.0.0.1:19090 --playwright-module "$RUNNER_TEMP/browser/node_modules/playwright" --report load/results/campus-safety.json
+          node scripts/browser/test-ui-quality.cjs --base-url http://127.0.0.1:19090 --playwright-module "$RUNNER_TEMP/browser/node_modules/playwright" --report load/results/ui-quality.json
           python scripts/test-campus-load.py --base-url http://127.0.0.1:19090 --report load/results/campus-load.json
           python scripts/check-load-invariants.py --project ai-order-clean --output load/results/campus-stock-invariants.json
       - name: Exercise all campus evaluation cases with a fixed provider

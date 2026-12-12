@@ -87,7 +87,7 @@ class AccountingTest(unittest.TestCase):
         client = Mock()
         client.eval.side_effect = [1, redis.ConnectionError("offline")]
         with patch.object(budget.settings, "rate_limit_backend", "redis"), patch(
-            "app.main._get_redis_client", return_value=client
+            "app.budget.get_redis_client", return_value=client
         ):
             with budget.admission(5, time.time() + 35):
                 budget.reserve_tokens(1000)
@@ -103,7 +103,7 @@ class AccountingTest(unittest.TestCase):
         client = Mock()
         client.eval.side_effect = redis.ConnectionError("offline")
         with patch.object(budget.settings, "rate_limit_backend", "redis"), patch(
-            "app.main._get_redis_client", return_value=client
+            "app.budget.get_redis_client", return_value=client
         ):
             with self.assertRaisesRegex(budget.CapacityExceeded, "quota_backend_unavailable"):
                 with budget.admission(0, time.time() + 35, campus_user_id=1):
@@ -241,7 +241,7 @@ class RedisAccountingIntegrationTest(unittest.TestCase):
         ), patch.object(budget.settings, "request_token_budget", 48000), patch.object(
             budget.settings, "campus_daily_tokens", 2000000
         ), patch(
-            "app.main._get_redis_client", return_value=self.client
+            "app.budget.get_redis_client", return_value=self.client
         ), patch(
             "app.budget.time.time", return_value=172799.0
         ) as clock:

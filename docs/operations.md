@@ -81,7 +81,7 @@ Get-Content .local/development/.env | ForEach-Object {
 $env:DB_URL = 'jdbc:mysql://127.0.0.1:13306/ai_order_assistant?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true'
 mvn -B -ntp -DskipTests package -f java-gateway/pom.xml
 if ($LASTEXITCODE -ne 0) { throw 'Java build failed' }
-java "-Dloader.main=com.ai.assistant.config.DatabaseMigration" -cp java-gateway/target/assistant-gateway-0.2.6.jar org.springframework.boot.loader.launch.PropertiesLauncher
+java "-Dloader.main=com.ai.assistant.config.DatabaseMigration" -cp java-gateway/target/assistant-gateway-0.2.9.jar org.springframework.boot.loader.launch.PropertiesLauncher
 if ($LASTEXITCODE -ne 0) { throw 'Database migration failed' }
 $env:DB_USERNAME = 'ai_order_app'
 $env:DB_PASSWORD = $env:DB_APP_PASSWORD
@@ -94,7 +94,7 @@ $env:AI_ADMISSION_REDIS_ENABLED = 'false'
 mvn -f java-gateway/pom.xml spring-boot:run
 ```
 
-上面的 `-DskipTests` 只服务宿主开发构建，相关测试见 [CONTRIBUTING](../CONTRIBUTING.md)。Java 进程使用上述显式导入的配置。迁移凭据只给一次性进程，HTTP 应用使用 DML 账号。JAR 文件名对应 v0.2.6 源码，修改应用版本时同步核对构建名称。
+上面的 `-DskipTests` 只服务宿主开发构建，相关测试见 [CONTRIBUTING](../CONTRIBUTING.md)。Java 进程使用上述显式导入的配置。迁移凭据只给一次性进程，HTTP 应用使用 DML 账号。JAR 文件名对应 v0.2.9 源码，修改应用版本时同步核对构建名称。
 
 在另一个PowerShell窗口、同一开发副本根目录为Agent准备专属Python3.13环境。仅从同一私有开发配置设置内部认证及监控密钥，不复制日常`.env`：
 
@@ -109,14 +109,13 @@ $env:JAVA_BASE_URL = 'http://127.0.0.1:9090'
 $env:LLM_API_KEY = ''
 $env:RATE_LIMIT_BACKEND = 'memory'
 $env:PYTHON_DOTENV_DISABLED = '1'
-Get-Content agent-service/requirements.lock.txt | Where-Object { $_ -notmatch '^uvloop==' } | Set-Content .local/development/requirements-windows.lock.txt -Encoding utf8
-.\.local\development\venv\Scripts\python.exe -m pip install -r agent-service/requirements.txt -r .local/development/requirements-windows.lock.txt
+.\.local\development\venv\Scripts\python.exe -m pip install -r agent-service/requirements.txt -r agent-service/requirements.lock.txt
 Push-Location agent-service
 ..\.local\development\venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8800
 Pop-Location
 ```
 
-Agent的AGENT_INTERNAL_API_KEY必须与Java的AI_INTERNAL_API_KEY相同，MONITORING_API_KEY独立且至少32字符。原生 Windows 的锁文件副本排除 uvloop，Uvicorn 使用可用的事件循环。上述配置禁用 dotenv 自动寻找其他配置，模型 key 为空；仅命令行设置AGENT_PORT不会改变uvicorn端口，使用`--port`。需要Redis回归时配置独享Redis及明确的地址/ACL凭据，不能把内存模式当Redis行为已验证。
+Agent的AGENT_INTERNAL_API_KEY必须与Java的AI_INTERNAL_API_KEY相同，MONITORING_API_KEY独立且至少32字符。锁文件通过平台标记在原生 Windows 排除 uvloop，Uvicorn 使用可用的事件循环。上述配置禁用 dotenv 自动寻找其他配置，模型 key 为空；仅命令行设置AGENT_PORT不会改变uvicorn端口，使用`--port`。需要Redis回归时配置独享Redis及明确的地址/ACL凭据，不能把内存模式当Redis行为已验证。
 
 打开`http://127.0.0.1:9090/campus/`，全新演示账号的密码仍在这份开发配置中。结束时停止两个前台进程，再用同一Compose文件、项目名和env执行`stop mysql`，保留开发数据。Linux源码完整体验优先使用已给出的Docker流程；宿主进程的环境变量/虚拟环境路径需按shell转换，本轮没有把Windows宿主开发步骤描述成新的Linux运行验收。
 
@@ -151,7 +150,7 @@ Caddy、Prometheus 3.16.0 和 Alertmanager 0.34.2 使用 Go 1.27.5、`x/net v0.6
 
 默认截止时间预算 35 秒，网关 HTTP 超时配置 40 秒，单 Agent 进程最多同时 8 个请求，单店每商户最多 2 个，校园助手每顾客最多 2 个。并发容量或聊天频率超限返回 `429 / AI_CAPACITY`。原单店 `/chat` 与校园 `/campus-assistant/chat` 的连接失败（含连接超时、拒绝连接和解析失败）均返回 `503 / AI_UNAVAILABLE`，读取超时返回 `504 / AI_TIMEOUT`。Agent 明确返回 504 时也映射为 `AI_TIMEOUT`。模型及工具执行前检查截止时间，Java 内部回调也核验截止时间；这些配置控制应用层预算与网络等待，实际耗时还受底层IO及调度影响。
 
-默认输出最多 1024 token。每次模型调用的序列化请求 UTF-8 字节数加预留输出 token，不得超过 24000 个预算单位；同一请求累计不得超过 48000 单位。单店每商户、校园助手平台共用的日额度分别按 UTC 日期桶预留，默认每日上限各为 2000000 单位。输入字节与输出token合计用于内部预算，实际计费使用提供商usage和账单。首次模型调用预留整轮请求额度，请求结束按本轮实际记录的估算消耗结算并返还未使用的预留；Redis 结算失败时保守不返还，并记录失败指标。提供商故障通常返回 HTTP 200、`outcome=degraded`；校园预算耗尽按上段区分是否已有成功结果，其余冒泡到 HTTP 入口的 `BudgetExceeded` 返回 504。部署通过 Redis 记录限流与每日额度；进程内并发准入仍仅适用于单进程。
+校园和单店对话默认最多迭代 5 轮（`AGENT_MAX_ITERATIONS`），每次模型调用默认最多输出 2048 token（`LLM_MAX_OUTPUT_TOKENS`）。每次模型调用的序列化请求 UTF-8 字节数加预留输出 token，不得超过 24000 个预算单位；同一请求累计不得超过 48000 单位。单店每商户、校园助手平台共用的日额度分别按 UTC 日期桶预留，默认每日上限各为 2000000 单位。输入字节与输出token合计用于内部预算，实际计费使用提供商usage和账单。首次模型调用预留整轮请求额度，请求结束按本轮实际记录的估算消耗结算并返还未使用的预留；Redis 结算失败时保守不返还，并记录失败指标。提供商故障通常返回 HTTP 200、`outcome=degraded`；校园预算耗尽按上段区分是否已有成功结果，其余冒泡到 HTTP 入口的 `BudgetExceeded` 返回 504。部署通过 Redis 记录限流与每日额度；进程内并发准入仍仅适用于单进程。
 
 ## 请求、数据库与事件资源边界
 
@@ -182,7 +181,7 @@ Caddy、Prometheus 3.16.0 和 Alertmanager 0.34.2 使用 Go 1.27.5、`x/net v0.6
 README 给出基础验证命令。Java 真实 MySQL/Flyway 测试需要 Docker 且不允许跳过。普通 CI 无论成功或失败都保留已有的隔离验收 JSON、备份/代理夹具日志和 Surefire 报告14天，上传路径显式限定，不包含 `.env`、本地夹具或数据库导出。新增履约分页/隐私、响应字段白名单、聊天准入和截止取消仅做相应定向验证。Python 使用 Python 3.13 虚拟环境，并安装固定依赖：
 
 ```powershell
-python -m pip install -r agent-service/requirements.txt -c agent-service/requirements.lock.txt
+python -m pip install -r agent-service/requirements.txt -r agent-service/requirements.lock.txt
 ```
 
 下列验收会创建账号、商户和订单，应使用独立项目与数据卷；`.github/compose-ci.env` 是公开测试配置，不能用于正式部署：
@@ -193,7 +192,7 @@ python scripts/test-functional-concurrency.py --base-url http://127.0.0.1:19090
 python scripts/test-roles-and-isolation.py --base-url http://127.0.0.1:19090
 $playwrightModule = '替换为实际Playwright模块目录'
 $browserPath = '替换为实际Chromium可执行文件'
-node scripts/test-browser.cjs --base-url http://127.0.0.1:19090 --playwright-module $playwrightModule --browser-path $browserPath
+node scripts/browser/test-browser.cjs --base-url http://127.0.0.1:19090 --playwright-module $playwrightModule --browser-path $browserPath
 python scripts/test-agent-faults.py --project ai-order-clean --base-url http://127.0.0.1:19090
 ```
 

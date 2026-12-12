@@ -8,8 +8,8 @@ on:
       - scripts/fetch-distribution-materials.py
       - scripts/build-distribution-bundle.py
       - scripts/publish-source-materials.py
-      - scripts/test_distribution_materials.py
-      - scripts/test_distribution_bundle.py
+      - scripts/distribution-tests/test_distribution_materials.py
+      - scripts/distribution-tests/test_distribution_bundle.py
   workflow_dispatch:
     inputs:
       scope:
@@ -59,7 +59,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with: { python-version: "3.13" }
       - name: Check source and bundle integrity failure cases
-        run: python -B -m unittest discover -s scripts -p 'test_distribution*.py' -v
+        run: python -B -m unittest discover -s scripts/distribution-tests -p 'test_distribution*.py' -v
       - name: Fetch all reviewed OS/runtime source and notice inputs
         run: python -B scripts/fetch-distribution-materials.py --lock licenses/container-os-sources.lock.json --output materials
       - name: Build complete original notices and read back every bundled file
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with: { python-version: "3.13" }
       - name: Check source and bundle integrity failure cases
-        run: python -B -m unittest discover -s scripts -p 'test_distribution*.py' -v
+        run: python -B -m unittest discover -s scripts/distribution-tests -p 'test_distribution*.py' -v
       - name: Fetch independent additional Go sources
         run: python -B scripts/fetch-distribution-materials.py --lock licenses/go-additional-source-inputs.json --output materials
       - name: Build additional Go original notices and verify every bundled file
@@ -111,7 +111,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with: { python-version: "3.13" }
       - name: Check source and bundle integrity failure cases
-        run: python -B -m unittest discover -s scripts -p 'test_distribution*.py' -v
+        run: python -B -m unittest discover -s scripts/distribution-tests -p 'test_distribution*.py' -v
       - name: Fetch the reviewed 0.1.3 release source and notice delta
         run: python -B scripts/fetch-distribution-materials.py --lock licenses/release-delta-source-inputs.json --output materials
       - name: Build the 0.1.3 original notices and verify every delta member

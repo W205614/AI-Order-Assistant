@@ -12,7 +12,7 @@ import tempfile
 import unittest
 import uuid
 
-SPEC = importlib.util.spec_from_file_location("container_image", Path(__file__).with_name("prepare-container-image.py"))
+SPEC = importlib.util.spec_from_file_location("container_image", Path(__file__).resolve().parents[1] / "prepare-container-image.py")
 images = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(images)
 REVISION = "1a368baeb5c351764135754c089b2fe802ce56ba"

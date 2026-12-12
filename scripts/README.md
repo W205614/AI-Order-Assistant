@@ -50,7 +50,7 @@
 | `prepare-container-image.py` | 从完整不可变镜像ID导出文件系统，加入原始通知及源码入口；核对运行配置及`/licenses`以外路径，生成已验证的单层候选 |
 | `reproduce-container-candidates.py` | 从固定公开种子及材料精确重建候选归档；显式`--publish`在CI和应用Tag门禁后向既有Release追加同一制品，不重新编译应用 |
 | `publish-container-images.py` | 只推广锁定的 Gateway/Agent 单层候选到 GHCR 完整 SHA 标签，检查包装提交 CI/安全与应用 Tag、实际归档配置摘要和 registry 回拉；不重建或部署应用 |
-| `test_distribution_images.py`、`test_distribution_materials.py`、`test_distribution_bundle.py`、`test_container_distribution.py` | 定向验证归档、来源、通知、完整性、路径、重复资产、错误 prepared run 和固定候选的失败行为；不构成业务或真实渠道验收 |
+| `distribution-tests/test_distribution_images.py`、`distribution-tests/test_distribution_materials.py`、`distribution-tests/test_distribution_bundle.py`、`distribution-tests/test_container_distribution.py` | 定向验证归档、来源、通知、完整性、路径、重复资产、错误 prepared run 和固定候选的失败行为；不构成业务或真实渠道验收 |
 
 在 Python 3.13 环境中，从固定 OS 锁重建源码材料候选：
 
@@ -90,30 +90,38 @@ python -B scripts/publish-source-materials.py --input .local/license-bundles/os 
 |---|---|
 | `test-functional-concurrency.py` | HTTP、会话和订单并发 |
 | `test-roles-and-isolation.py` | 角色权限与租户隔离 |
-| `test-browser.cjs` | 原单店完整浏览器流程 |
-| `test-campus-browser.cjs` | 校园跨店浏览器流程 |
-| `test-campus-recovery.cjs` | 页面延迟、失败与恢复 |
-| `test-event-subscriptions.cjs` | 可取消事件订阅、账号游标、编辑后补刷和刷新后确认，无外部依赖 |
-| `test-fulfillment-lists.cjs` | 三个履约工作台活动/历史分页、骑手历史隐私提示和事件刷新编辑保护 |
-| `test-support-lists.cjs` | 商家、平台售后与反馈待办/历史分页，处理后刷新及顾客反馈范围切换 |
-| `test-campus-event-edit.cjs` | Chromium 确定性验证异步订单刷新不会覆盖顾客正在编辑的反馈 |
-| `test-campus-safety.cjs` | 校园购物车与过敏约束 |
-| `test-role-experience.cjs` | 顾客、店主、店员、平台与骑手交互及权限、反馈、售后 |
-| `test-ui-quality.cjs` | 页面布局、交互与可选模型场景 |
+| `browser/test-browser.cjs` | 原单店完整浏览器流程 |
+| `browser/test-campus-browser.cjs` | 校园跨店浏览器流程 |
+| `browser/test-campus-recovery.cjs` | 页面延迟、失败与恢复 |
+| `browser/test-event-subscriptions.cjs` | 可取消事件订阅、账号游标、编辑后补刷和刷新后确认，无外部依赖 |
+| `browser/test-fulfillment-lists.cjs` | 三个履约工作台活动/历史分页、骑手历史隐私提示和事件刷新编辑保护 |
+| `browser/test-support-lists.cjs` | 商家、平台售后与反馈待办/历史分页，处理后刷新及顾客反馈范围切换 |
+| `browser/test-campus-event-edit.cjs` | Chromium 确定性验证异步订单刷新不会覆盖顾客正在编辑的反馈 |
+| `browser/test-campus-safety.cjs` | 校园购物车与过敏约束 |
+| `browser/test-role-experience.cjs` | 顾客、店主、店员、平台与骑手交互及权限、反馈、售后 |
+| `browser/test-ui-quality.cjs` | 页面布局、交互与可选模型场景 |
 | `test-agent-faults.py`、`fault-provider.py` | Agent 故障注入与模拟提供商 |
 | `run-campus-eval.py` | 按隔离批次运行 12 个校园用例，支持固定或真实模型提供商 |
 | `test-campus-live-model.py` | 执行校园评测批次，对照 Java 购物车、报价、交易状态和持久账本，保留尝试报告 |
 | `campus_eval_report.py` | 对照重复试次的通过率、耗时、Token、费用及关键失败 |
-| `test-integration-ui.cjs` | 受控HTTP验证Native/H5/JSAPI、OAuth、手机绑定、图片、地图和通知；不调用真实渠道 |
-| `test-account-lifecycle.cjs` | 实际前端模块和页面验证401、退出与跨账号切换时清除通知、收货表单、对话、购物车及弹窗，取消请求与SSE |
+| `browser/test-integration-ui.cjs` | 受控HTTP验证Native/H5/JSAPI、OAuth、手机绑定、图片、地图和通知；不调用真实渠道 |
+| `browser/test-account-lifecycle.cjs` | 实际前端模块和页面验证401、退出与跨账号切换时清除通知、收货表单、对话、购物车及弹窗，取消请求与SSE |
 | `verify-live-integrations.py` | 显式生产接入验收：默认只读配置，按参数实际调用地图、图片、短信、支付查单、退款查询及对账 |
 | `test_live_integrations.py` | 验收脚本的本地HTTP契约测试，验证Cookie/CSRF、隐私报告、支付与短信待确认状态 |
 | `http_contract.py` | HTTP 测试共享客户端，不是独立运行入口 |
 
 ## 内部辅助脚本与直接测试
 
+浏览器测试与共享夹具放在 `browser/`，容器和分发材料单测放在 `distribution-tests/`。部署、恢复和评测命令从仓库根目录调用，路径保持不变。
+
 | 文件 | 调用者与职责 |
 |---|---|
+| `browser/browser-integration-fixture.cjs` | 浏览器测试共享的外部接入夹具 |
+| `campus_eval_fixture.py`、`campus_eval_scenarios.py` | 校园评测的固定响应服务与场景实现 |
+| `test_campus_eval_report.py`、`test_model_fixture_credentials.py` | 计分和费用汇总、固定模型凭据隔离测试 |
+| `integration_settings.py` | 外部服务配置和备份脚本共享的读取逻辑 |
+| `rebuild-reviewed-source.py` | 从锁定输入重建历史源码材料，显式发布选项会上传附件 |
+| `distribution-tests/test_container_image.py`、`distribution-tests/test_container_publication.py` | 单层镜像和发布门禁测试，Docker 测试需显式启用 |
 | `backup-process.ps1` | `backup-db.ps1` 加载的进程监督函数，由备份与巡检测试直接覆盖 |
 | `backup-copy-worker.ps1` | `backup-db.ps1` 在独立进程中调用，复制并校验额外备份 |
 | `test_scan_deployment_images.py` | 安全工作流通过 unittest 发现执行，直接测试 `scan_deployment_images.py` |

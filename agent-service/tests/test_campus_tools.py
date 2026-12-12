@@ -8,6 +8,23 @@ from types import SimpleNamespace
 
 
 class CampusToolsTest(unittest.TestCase):
+    def test_campus_model_loop_honors_configured_iteration_limit(self):
+        from app.config import settings
+
+        tool = SimpleNamespace(
+            id="cart", function=SimpleNamespace(name="get_campus_cart", arguments="{}")
+        )
+        with patch.object(settings, "max_iterations", 1), patch(
+            "app.agent.campus.chat_with_tools",
+            return_value=SimpleNamespace(content="", tool_calls=[tool]),
+        ) as model, patch("app.agent.campus.JavaClient") as client:
+            client.return_value.get.return_value = []
+            result = run(self.request())
+        model.assert_called_once()
+        client.return_value.get.assert_called_once()
+        self.assertEqual("needs_input", result["outcome"])
+        self.assertIn("上限", result["reply"])
+
     def test_non_object_cart_tool_arguments_are_reported_without_crashing(self):
         for raw in ("null", "[]", "1", '"invalid"'):
             with self.subTest(arguments=raw):

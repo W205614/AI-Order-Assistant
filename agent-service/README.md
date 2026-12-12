@@ -1,6 +1,6 @@
 # agent-service
 
-FastAPI / LangGraph 点餐 Agent，通过 Java 执行业务操作。原单店协议固定商户，校园协议固定目的校区、地址与履约方式，再由 Java 核验跨店服务范围；顾客身份和截止时间均来自 Java。模型没有订单确认、支付或取消执行权限。
+FastAPI 提供两套对话协议。[校园助手](app/agent/campus/__init__.py) 使用有轮次上限的工具调用循环，固定目的校区、地址与履约方式，由 Java 核验跨店服务范围。[原单店助手](app/agent/graph.py) 使用 LangGraph 编排，固定当前商户。顾客身份和截止时间均来自 Java。模型没有订单确认、支付或取消执行权限。
 
 ## 能力
 
@@ -19,20 +19,22 @@ FastAPI / LangGraph 点餐 Agent，通过 Java 执行业务操作。原单店协
 .\start.ps1 -Build
 ```
 
-单独开发 Agent 时，在项目根目录执行：
+单独开发 Agent 时，先激活专用 Python 3.13 环境，在项目根目录执行以下命令。原生 Windows 会根据锁文件中的平台标记跳过 uvloop。
 
 ```powershell
 cd agent-service
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 python -m pip install -r requirements.txt -r requirements.lock.txt
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8800
+python -m pip check
 ```
 
-Conda 是可选开发方式：[environment.yml](environment.yml) 定义 `ai-order-agent` 环境；创建后仍按上方命令安装锁定依赖。已有该环境时，可选用 Windows 的 [run-agent.bat](run-agent.bat) 或 Linux/macOS 的 [run-agent.sh](run-agent.sh) 启动开发服务。这些脚本不启动 Java、MySQL 或 Redis；完整部署见 [运维指南](../docs/operations.md)。
+也可在 `agent-service/` 执行 `conda env create -f environment.yml`，再执行 `conda activate ai-order-agent`。[environment.yml](environment.yml) 会安装相同的两份依赖文件。更新已有环境时，在该环境中执行上面的安装和检查命令。
 
-必须设置至少 32 位的 `AGENT_INTERNAL_API_KEY`，并与网关一致。`JAVA_BASE_URL` 默认 `http://localhost:9090`。模型配置 `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL` 是可选的；无模型时原单店对话仍可使用符合条件的FAQ与确定性Router，校园自然语言对话会降级；页面普通点餐和Java预算组合查询不依赖模型。缺少可信能力快照时，FAQ明确说明能力尚未核验。
+首次使用时从 `.env.example` 复制出 `.env`，替换其中的两个密钥占位符。`AGENT_INTERNAL_API_KEY` 与网关保持一致，`MONITORING_API_KEY` 使用独立随机值，两者至少 32 个字符。`JAVA_BASE_URL` 默认 `http://localhost:9090`。模型配置 `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL` 是可选的。无模型时原单店对话仍可使用符合条件的 FAQ 与确定性 Router，校园自然语言对话会降级。页面普通点餐和 Java 预算组合查询不依赖模型。缺少可信能力快照时，FAQ 明确说明能力尚未核验。
 
-默认单进程总并发 8，原单店每商户 2；校园每顾客并发 2（`AGENT_CAMPUS_USER_CONCURRENT`），不同顾客不会共用两个名额。请求预算 35 秒，输出上限 1024 token。内存并发限额按进程生效，多 worker/多副本需要另行设计全局准入。
+配置完成后执行 `python -m uvicorn app.main:app --host 127.0.0.1 --port 8800`。使用上述 Conda 环境时也可选用 Windows 的 [run-agent.bat](run-agent.bat) 或 Linux/macOS 的 [run-agent.sh](run-agent.sh)。这些脚本不启动 Java、MySQL 或 Redis，完整部署见[运维指南](../docs/operations.md)。
+
+默认单进程总并发 8，原单店每商户 2，校园每顾客并发 2（`AGENT_CAMPUS_USER_CONCURRENT`）。请求预算 35 秒，默认最多 5 轮（`AGENT_MAX_ITERATIONS`），每次模型调用的默认输出上限为 2048 token（`LLM_MAX_OUTPUT_TOKENS`）。内存并发限额按进程生效，多 worker 或多副本需要另行设计全局准入。
 
 每请求最大保守预算 48000 单位。首次模型调用先预留整份预算，退出时按本轮各次模型调用的 UTF-8 请求字节数与输出预留之和结算，退回未使用部分；超时或失败的已发起调用也计入消耗。原单店日额度由 `AGENT_MERCHANT_DAILY_TOKENS` 控制（每商户默认 2000000），校园平台共享日额度独立由 `AGENT_CAMPUS_DAILY_TOKENS` 控制（默认 2000000），按 UTC 日分桶。跨午夜请求在原预留桶结算，不能用一个顾客的额度绕过平台上限。
 

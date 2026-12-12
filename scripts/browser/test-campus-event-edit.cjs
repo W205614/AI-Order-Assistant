@@ -7,7 +7,7 @@ const path = require("node:path");
 const { chromium } = require(process.argv[2] || "playwright");
 const root = path.resolve(
   __dirname,
-  "../java-gateway/src/main/resources/static",
+  "../../java-gateway/src/main/resources/static",
 );
 (async () => {
   const browser = await chromium.launch({

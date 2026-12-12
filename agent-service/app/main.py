@@ -1,4 +1,4 @@
-"""FastAPI 入口：/health、/chat、/stats。"""
+"""FastAPI entry point for campus and single-merchant chat and operational endpoints."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from fastapi.responses import PlainTextResponse
 import redis
 
 from .config import settings
+from .redis_client import close_redis_client, get_redis_client
 from .budget import (
     admission, remaining, BudgetExceeded, CapacityExceeded, gauges, provider_usage, evaluation_trace,
 )
@@ -40,7 +41,7 @@ from .schemas import (
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="AI-Order-Assistant Agent", version="0.2.6")
+app = FastAPI(title="AI-Order-Assistant Agent", version="0.2.9")
 
 
 @app.on_event("startup")
@@ -50,10 +51,11 @@ def start_audit_writer() -> None:
 
 @app.on_event("shutdown")
 def close_outbound_connections() -> None:
-    """关闭 Agent 进程内复用的 HTTP 连接池。"""
+    """关闭 Agent 进程内复用的连接池。"""
     shutdown_writer()
     close_http_client()
     close_llm_client()
+    close_redis_client()
 
 
 # 允许网关同源/开发调试跨域
@@ -67,8 +69,6 @@ app.add_middleware(
 _rate_windows: dict[str, deque[float]] = {}
 _rate_lock = threading.Lock()
 _rate_checks = 0
-_redis_client: redis.Redis | None = None
-_redis_client_url = ""
 
 _REDIS_SLIDING_WINDOW = """
 local now = redis.call('TIME')
@@ -89,24 +89,6 @@ class _RateLimitExceeded(Exception):
 
 class _RateLimitBackendUnavailable(Exception):
     pass
-
-
-def _get_redis_client() -> redis.Redis:
-    global _redis_client, _redis_client_url
-    if _redis_client is None or _redis_client_url != settings.redis_url:
-        _redis_client = redis.Redis.from_url(
-            settings.redis_url,
-            decode_responses=True,
-            socket_connect_timeout=1.0,
-            socket_timeout=1.0,
-            username=settings.redis_username or None,
-            password=settings.redis_password or None,
-            **({"ssl_ca_certs": settings.redis_ssl_ca_certs or None,
-                "ssl_cert_reqs": "required", "ssl_check_hostname": True}
-               if settings.redis_url.startswith("rediss://") else {}),
-        )
-        _redis_client_url = settings.redis_url
-    return _redis_client
 
 
 def _allow_in_memory(key: str) -> None:
@@ -134,7 +116,7 @@ def _allow_in_memory(key: str) -> None:
 
 def _allow_with_redis(key: str) -> None:
     try:
-        allowed = _get_redis_client().eval(
+        allowed = get_redis_client().eval(
             _REDIS_SLIDING_WINDOW,
             1,
             key,
@@ -579,7 +561,7 @@ def ready(x_agent_internal_key: str | None = Header(default=None)):
     _verify_internal_access(x_agent_internal_key)
     if settings.rate_limit_backend == "redis":
         try:
-            _get_redis_client().ping()
+            get_redis_client().ping()
         except redis.RedisError:
             raise HTTPException(status_code=503, detail="Redis unavailable") from None
     return {"status": "ok", "modelConfigured": is_available(), "manualOrdering": True}

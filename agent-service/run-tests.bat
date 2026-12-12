@@ -17,9 +17,8 @@ set ENV_PY=%CONDA_BASE%\envs\ai-order-agent\python.exe
 if not exist "%ENV_PY%" (
   echo [ERROR] conda env "ai-order-agent" not found: %ENV_PY%
   echo.
-  echo Create it with one of:
+  echo Create it with:
   echo   conda env create -f environment.yml
-  echo   conda create -n ai-order-agent python=3.13 -y ^&^& pip install -r requirements.txt
   exit /b 1
 )
 

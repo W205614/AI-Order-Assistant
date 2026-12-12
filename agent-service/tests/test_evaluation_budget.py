@@ -20,7 +20,7 @@ class EvaluationBoundaryTest(unittest.TestCase):
         self.addCleanup(self.stack.close)
         self.stack.enter_context(patch.object(evaluation.settings, "evaluation_run_id", "fixture"))
         self.client = Mock()
-        self.stack.enter_context(patch("app.main._get_redis_client", return_value=self.client))
+        self.stack.enter_context(patch("app.evaluation.get_redis_client", return_value=self.client))
 
     def test_disabled_evaluation_does_not_need_redis(self):
         with patch.object(evaluation.settings, "evaluation_run_id", ""):

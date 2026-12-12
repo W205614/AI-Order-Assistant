@@ -109,6 +109,7 @@ class CampusCartAuthorizationTest(unittest.TestCase):
             "加购奶茶",
             "帮我加购奶茶",
             "把三杯鸡加入购物车",
+            "我要三杯鸡，加入购物车",
             "把特别奶茶加入购物车",
             "按上轮推荐的组合加购，每样一份",
             "帮我加入购物车，先不下单也不支付",
@@ -131,6 +132,8 @@ class CampusCartAuthorizationTest(unittest.TestCase):
             "把奶茶加入购物车，两杯",
             "请帮我来两杯奶茶，加入购物车",
             "我要两杯奶茶，加入购物车",
+            "请添加2杯奶茶到购物车",
+            "加购两份三杯鸡",
             "加购奶茶，每样2杯",
         ]:
             with self.subTest(message=message), patch("app.agent.campus.JavaClient") as client:
@@ -141,7 +144,18 @@ class CampusCartAuthorizationTest(unittest.TestCase):
                 self.assertEqual(2, client.return_value.post.call_args.args[2]["item"]["quantity"])
 
     def test_quantity_mismatch_or_conflicting_counts_do_not_reach_java(self):
-        for message in ["把奶茶加入购物车，两杯", "加入购物车，每样两杯", "加入购物车，两杯，三杯"]:
+        for message in [
+            "把奶茶加入购物车，两杯",
+            "加入购物车，每样两杯",
+            "加入购物车，两杯，三杯",
+            "请帮我来两杯奶茶，加入购物车",
+            "我要两杯奶茶，加入购物车",
+            "帮我加购 2 杯奶茶",
+            "把两份三杯鸡加入购物车",
+            "请添加2杯奶茶到购物车",
+            "我要一份饭和两杯奶茶，加入购物车",
+            "我要两杯奶茶，加入购物车，一杯",
+        ]:
             with self.subTest(message=message), patch("app.agent.campus.JavaClient") as client:
                 result = execute(
                     self.request(message),
@@ -185,6 +199,35 @@ class CampusCartAuthorizationTest(unittest.TestCase):
         self.assertIn("该商品未修改", result["reply"])
         self.assertEqual(1, model.call_count)
         client.assert_not_called()
+
+    def test_inline_count_conflict_after_menu_and_cart_reads_never_posts(self):
+        from types import SimpleNamespace
+        from app.agent.campus import run
+
+        def tool(name, **args):
+            return SimpleNamespace(
+                id=name, function=SimpleNamespace(name=name, arguments=json.dumps(args))
+            )
+
+        reads = [tool("search_campus_menu", keyword="奶茶"), tool("get_campus_cart")]
+        write = tool("prepare_campus_cart", productType="SKU", productId=1, quantity=1)
+        for message in ("我要两杯奶茶，加入购物车", "请帮我来两杯奶茶，加入购物车"):
+            with self.subTest(message=message), patch(
+                "app.agent.campus._conversation", return_value=[]
+            ), patch("app.agent.campus.chat_with_tools", side_effect=[
+                SimpleNamespace(content="", tool_calls=reads),
+                SimpleNamespace(content="", tool_calls=[write]),
+            ]) as model, patch("app.agent.campus.JavaClient") as client:
+                client.return_value.get.side_effect = [
+                    [{"id": 1, "type": "SKU", "merchantId": 5, "name": "奶茶"}],
+                    [{"id": 5, "name": "茶饮店"}],
+                    [],
+                ]
+                result = run(self.request(message))
+                self.assertEqual(2, model.call_count)
+                self.assertEqual("needs_input", result["outcome"])
+                self.assertEqual("cart_quantity_mismatch", result["errorCategory"])
+                client.return_value.post.assert_not_called()
 
     def test_clarification_preserves_completed_writes_but_drops_an_earlier_quote(self):
         from types import SimpleNamespace
