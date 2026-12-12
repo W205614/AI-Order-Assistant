@@ -23,7 +23,7 @@ Java 的精确依赖以 [pom.xml](java-gateway/pom.xml)、Maven 解析结果及�
 | OpenAI Python SDK 3.51.0 | Apache-2.0；按锁定版本的[完整许可](https://github.com/openai/openai-python/blob/v3.51.0/LICENSE)核对，不能沿用旧版 MIT 的描述 |
 | MySQL Connector/J | [GPL-2.0 及 Universal FOSS Exception](https://github.com/mysql/mysql-connector-j/blob/release/9.x/LICENSE)；原许可证和例外随依赖保留，未将其重许可为 MIT |
 
-当前 `v0.2.8` 部署版沿用 `v0.2.6` 的 Gateway、Agent 两张 GHCR Docker/OCI 镜像。镜像内 `/licenses` 提供实际组件清单。 [应用分发](docs/distribution.md) · [v0.2.6 运行时材料](#v026-运行时材料) · [配套镜像源码与许可](deploy/security-runtimes.md) · [沿用的 v0.2.0 应用增量材料](docs/distribution.md#v020-应用增量材料)
+当前 `v0.2.10` 提供同版 Gateway、Agent 两张 GHCR Docker/OCI 镜像。镜像内 `/licenses` 提供实际组件清单。 [应用分发](docs/distribution.md) · [v0.2.10 运行时材料](#v0210-运行时材料) · [配套镜像源码与许可](deploy/security-runtimes.md) · [沿用的 v0.2.0 应用增量材料](docs/distribution.md#v020-应用增量材料)
 
 `v0.1.0` 和 `v0.1.1` 仅分发源码。`v0.1.2` 曾分发源码、Java ZIP、Maven 薄 JAR/POM/自身源码 JAR 和两张 GHCR 镜像。旧 Maven 应用包清退后，第三方源码、通知及必要历史附件继续保留。Agent 源码安装使用两份 requirements，容器按实际 Python 包、原生扩展和运行时核对许可。Spring Boot 可执行 JAR 与历史 Maven 薄 JAR 各有对应的依赖清单。 [v0.1.3 清退记录](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.1.3)
 
@@ -96,8 +96,12 @@ Gateway 和 Agent 镜像的对应源码、实际版本与原始许可记录在�
 
 Caddy 对应材料覆盖 Alpine 3.23 层里的 BusyBox、apk-tools 与 OpenSSL 3.5.10。OpenSSL 上游源码归档由分发锁固定 URL 和 SHA-256，配方与原始许可随项目的 Caddy 材料提供。[容器分发锁](licenses/container-distribution.lock.json)
 
+## v0.2.10 运行时材料
+
+Gateway 和 Agent 的 `apk-tools` 和 `libapk` 更新到 `3.0.12-r0`。两张镜像均在 `/licenses/alpine-v0.2.10/` 提供源码、Alpine 配方、补丁与原始许可。此前未变化的组件继续使用原有来源和通知。 [输入锁](licenses/runtime-source-20261212.json) · [源码附件](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.10/AI-Order-Assistant-0.2.10-alpine-runtime-sources.tar.gz)
+
 ## v0.2.6 运行时材料
 
 Agent 镜像使用 Alpine `libffi 3.8.3-r0`、`sqlite-libs 3.54.1-r0`、`xz-libs 5.8.5-r0`。附件提供源包、配方、补丁及原始许可。镜像内 `/licenses/alpine-v0.2.6/source-inputs.json` 记录固定源和摘要，`/licenses/source-materials.json` 索引应用依赖的既有源码附件。 [v0.2.6 Alpine 源码附件](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.6/AI-Order-Assistant-0.2.6-alpine-source-materials.tar.gz)
 
-MySQL 配套镜像使用 Oracle Linux 签名包。官方公告提供 `glib2`、`zstd` 和 `rpm` 对应源码。Prometheus、Alertmanager 和 Caddy 的 Go 工具链及模块源码由各自的输入锁固定，`klauspost/compress v1.20.2` 的锁包含对应 Go 源码包和原始许可。 [glib2 公告](https://linux.oracle.com/errata/ELSA-2026-109517.html) · [zstd 公告](https://linux.oracle.com/errata/ELSA-2026-109348.html) · [rpm 公告](https://linux.oracle.com/errata/ELSA-2026-111400.html) · [Go 运行时输入锁](licenses/runtime-source-20261210.json) · [压缩模块源码锁](licenses/compress-1.20.2-source.json)
+MySQL 与备份镜像使用 Oracle Linux 签名包，新增的 OpenSSL 和 openssl-libs 版本为 3.5.10-1.0.1.el9_9。两个 RPM 的来源及 SHA-256 见 [MySQL 构建文件](deploy/mysql/Dockerfile)。官方公告提供 `glib2`、`zstd` 和 `rpm` 对应源码。Prometheus、Alertmanager 和 Caddy 的 Go 工具链及模块源码由各自的输入锁固定，`klauspost/compress v1.20.2` 的锁包含对应 Go 源码包和原始许可。 [glib2 公告](https://linux.oracle.com/errata/ELSA-2026-109517.html) · [zstd 公告](https://linux.oracle.com/errata/ELSA-2026-109348.html) · [rpm 公告](https://linux.oracle.com/errata/ELSA-2026-111400.html) · [Go 运行时输入锁](licenses/runtime-source-20261210.json) · [压缩模块源码锁](licenses/compress-1.20.2-source.json)

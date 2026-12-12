@@ -27,13 +27,11 @@
 
 ## 当前版本与维护
 
-> 使用 v0.2.10 源码标签时，请从 [v0.2.10 发行页](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.10) 获取本版安装说明和不可变镜像摘要。应用镜像在源码提交后生成，下方的已发布版本记录对应此前的稳定版。
+当前版本为 **[v0.2.10](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.10)**，面向个人学习与本地多角色演示。校园助手会核对“我要两杯奶茶”等指令中的目标数量。工具参数与已识别数量冲突时，助手会停止这次写入并请顾客澄清。
 
-当前部署发行版为 **[v0.2.8](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.8)**，面向个人学习与本地多角色使用。本次安全补丁更新 MySQL 8.4.13.1、Redis 8.10.5 和 Prometheus 3.16.0，并纳入 Caddy 和 Alertmanager 的依赖修复。数据库使用 Flyway V11。
+Gateway 和 Agent 均提供 Linux amd64 **Docker/OCI 镜像**。MySQL 与备份共用更新过 OpenSSL 的 8.4.13.1 镜像，Redis 8.10.5、Prometheus 3.16.0、Flyway V11 沿用原有配置。已有数据库请先完成备份和独立恢复验证。 [镜像获取与数据库升级](docs/distribution.md#版本与镜像身份)
 
-本次部署沿用 v0.2.6 的 Gateway 和 Agent **Docker/OCI 镜像**，平台为 Linux amd64。两张应用镜像的标签对应 v0.2.6 源码提交，摘要和许可材料仍随应用发行页提供。 [应用镜像与许可](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6) · [镜像获取与数据库升级](docs/distribution.md#版本与镜像身份)
-
-两张正式镜像已在隔离空库中完成匿名拉取、启动和校园业务回归。验收使用固定模型响应与模拟支付。发布前的真实模型对照使用独立的源码候选容器，优化版 Luna 从 29/36 提升到 36/36，续聊加购场景的中位输入 Token 下降 21.4%。 [发布验收](docs/verification/2026-12-10-v0.2.6.md) · [真实模型对照](docs/verification/2026-12-10-campus-agent-evaluation.md)
+[本版变更与验收](docs/verification/2026-12-12-v0.2.10.md) · [此前的真实模型对照](docs/verification/2026-12-10-campus-agent-evaluation.md)
 
 不使用时停止容器，保留源码、`.env` 和业务数据卷。后续按具体故障、安全问题或明确需求维护；再次运行、修改代码或启用外部服务时，按[运维指南](docs/operations.md)检查配置并执行相关验证。正式服务接入步骤见[上线准入](docs/production-readiness.md)。
 
@@ -49,10 +47,10 @@
 
 以下命令用于全新部署。已有数据库请先阅读[已有数据的升级](docs/distribution.md#已有数据的升级)和[备份策略](docs/operations.md#备份恢复与清理)。
 
-安装使用 `v0.2.8` 标签中的部署配置和下方固定的应用镜像摘要。 [v0.2.8 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.8)
+安装使用 `v0.2.10` 标签中的部署配置和下方固定的应用镜像摘要。 [v0.2.10 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.10)
 
 ```powershell
-git clone --branch v0.2.8 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
+git clone --branch v0.2.10 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 $env:APP_REVISION = git rev-parse HEAD
 .\scripts\initialize-env.ps1
@@ -67,8 +65,8 @@ $env:APP_REVISION = git rev-parse HEAD
 **使用发布的应用镜像（Windows PowerShell）**
 
 ```powershell
-$gateway = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:727cf48064cc2fde4da1cd6c5a7fcee8a9ddbc056e3dea658918b260692dd8f0'
-$agent = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:e90bfebe9e63d2d2c051fe89d7d04c1242ad4e5857259117be736209bea56f23'
+$gateway = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:4a1c80d2b996330a961ea8857984f50400b4a32761e1b5a3c07a462d54013cc2'
+$agent = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:f25c1248bb3a97a61266258df620edb67c36d9d46d084005d595489a853fcab8'
 docker pull --platform linux/amd64 $gateway
 if ($LASTEXITCODE -ne 0) { throw 'Gateway pull failed' }
 docker pull --platform linux/amd64 $agent
@@ -97,7 +95,7 @@ $env:APP_REVISION = git rev-parse HEAD
 <summary>Linux：从源码首次部署</summary>
 
 ```bash
-git clone --branch v0.2.8 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
+git clone --branch v0.2.10 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 cp .env.example .env
 # 先按下方说明编辑 .env，再启动
@@ -259,8 +257,8 @@ LLM_MODEL=gpt-6-luna
 - [开发与协作](CONTRIBUTING.md)：本地环境、修改边界、必要检查与提交材料。
 - [应用分发](docs/distribution.md)：两张 GHCR 应用镜像、源码版本、首次启动、许可材料与按摘要升级。
 - [安全说明](SECURITY.md)：安全问题报告、版本检查与部署配置。
-- [v0.2.8 部署安全补丁](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.8) · [v0.2.6 应用镜像](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)
-- [v0.2.6 发布验收](docs/verification/2026-12-10-v0.2.6.md) · [校园 Agent 评测](docs/verification/2026-12-10-campus-agent-evaluation.md)
+- [v0.2.10 应用镜像与部署](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.10)
+- [v0.2.10 发布验收](docs/verification/2026-12-12-v0.2.10.md) · [校园 Agent 评测](docs/verification/2026-12-10-campus-agent-evaluation.md)
 
 默认启动仍面向本地演示。真实服务以接入配置和本轮验收记录为准；自动派单、平台抽佣及骑手资金结算不在当前范围。商家确认实际食材与后厨交叉接触信息后录入过敏原资料。
 
