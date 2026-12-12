@@ -14,7 +14,21 @@ import {
   accountSignal,
 } from "./api.js";
 import { installIntegrationPanels } from "./integrations.js";
+function markCurrentTask() {
+  const links = document.querySelectorAll(".task-nav a");
+  const hash = ["#deliverySection", "#budgetPanel"].includes(location.hash)
+    ? "#assistantSection" : location.hash;
+  let selected = Array.from(links).find((link) => link.hash === hash);
+  if (!selected && !location.hash) selected = links[0];
+  for (const link of links) {
+    if (link === selected) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+
 export async function initAuth(onReady) {
+  markCurrentTask();
+  window.addEventListener("hashchange", markCurrentTask);
   const loginButton = document.querySelector("#login button"),
     registerButton = document.querySelector("#register button");
   loginButton.disabled = true;

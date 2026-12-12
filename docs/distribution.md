@@ -1,5 +1,7 @@
 # 应用分发
 
+> 使用 v0.3.0 源码标签时，请从 [v0.3.0 发行页](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.0) 获取对应的安装说明和镜像摘要。下方的已发布版本记录对应此前的稳定版。
+
 应用通过 Gateway、Agent 两张 Docker/OCI 镜像交付。Maven 用于 Java 源码构建和测试。 [v0.2.10 应用镜像与许可](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.10)
 
 ## 当前部署版本 v0.2.10

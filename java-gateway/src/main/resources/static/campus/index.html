@@ -3,11 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="description" content="校园跨店点餐，核对真实报价后统一结算。" />
-    <title>校园多店点餐 · 校园点餐</title>
+    <meta name="description" content="告诉 AI 预算与口味，跨店搭配校园餐，核对报价后由你确认下单。" />
+    <title>AI 点餐 · 校园点餐</title>
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <link rel="stylesheet" href="/assets/app.css" />
     <link rel="stylesheet" href="/assets/integrations.css" />
+    <link rel="stylesheet" href="/assets/table.css" />
     <script src="/assets/vendor/qrcodegen.js"></script>
     <script type="module" src="/assets/campus-customer.js"></script>
   </head>
@@ -25,29 +26,13 @@
     </header>
     <div id="notice" role="status" aria-live="polite">正在加载</div>
     <main id="main">
-      <div class="page-intro">
-        <div>
-          <p class="eyebrow">校园生活 / 好好吃饭</p>
-          <h1>一餐好饭，<br />从这里开始。</h1>
-          <p class="intro-copy">
-            挑喜欢的店，搭配这一餐。跨店商品一起结算，<br
-              class="desktop-break"
-            />配送、自提和每一笔优惠，都在下单前核对。
-          </p>
-        </div>
-        <div class="intro-art" aria-hidden="true">
-          <svg viewBox="0 0 240 180" fill="none">
-            <path d="M25 120h190M47 145h146" stroke="currentColor" stroke-width="2" />
-            <ellipse cx="120" cy="94" rx="74" ry="45" stroke="currentColor" stroke-width="2" />
-            <ellipse cx="120" cy="94" rx="52" ry="30" stroke="currentColor" stroke-width="2" />
-            <path d="m102 81 16-9 20 13-8 22-27-4z" fill="currentColor" opacity=".14" />
-            <path
-              d="M101 90c17-15 23 15 40-1M68 26v28M77 26v28M86 26v28M77 54v61M174 26v89M174 26c20 9 20 34 0 39"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-            /></svg
-          ><span>把选择留给口味<br />把时间留给生活</span>
+      <div class="welcome">
+        <div class="welcome-copy">
+          <p class="eyebrow">校园点餐 / AI 跨店助手</p>
+          <h1>今天吃什么？<br />让 AI 帮你搭一餐。</h1>
+          <p>说说预算和口味，从校区菜单里找搭配。<br />选好后再核对优惠、配送费与实付金额。</p>
+          <div class="prompt-picks" aria-label="选择示例，登录后编辑"></div>
+          <p id="guestChoice" role="status">选个想法，登录后可以继续编辑。</p>
         </div>
       </div>
       <section id="auth">
@@ -114,68 +99,129 @@
       </details>
       <div id="workspace" hidden>
         <nav class="task-nav" aria-label="点餐步骤">
-          <a href="#browse" class="current">01 选店点餐</a><a href="#cartSection">02 购物车与报价</a
-          ><a href="#assistantSection">AI 搭配</a><a href="#ordersSection">我的订单</a
-          ><a href="#benefits">优惠券</a>
+          <a href="#assistantSection" aria-current="location">AI 点餐</a>
+          <a href="#browse">选店点餐</a>
+          <a href="#cartSection">购物车与报价</a>
+          <button id="mobileCartShortcut" type="button">购物车 · 0 件</button>
+          <a href="#ordersSection">我的订单</a>
+          <a href="#benefits">优惠券</a>
         </nav>
         <section id="activeOrderSummary" aria-label="进行中的订单" aria-live="polite" hidden></section>
         <section id="pendingSafetyEdits" aria-live="polite" hidden></section>
-        <section id="deliverySection" class="delivery-panel">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">开始前，确认送到哪里</p>
-              <h2>收货与校区</h2>
+        <div class="meal-start">
+          <section id="assistantSection" class="assistant-section">
+            <div class="assistant-welcome">
+              <p class="eyebrow">AI 跨店助手　<a id="mealContext" href="#deliverySection"></a></p>
+              <h2>今天想吃点什么？</h2>
+              <p>告诉我预算和口味，帮你查菜单、比搭配、算优惠。</p>
             </div>
-            <span class="subtle-tag">配送 / 到店自提</span>
-          </div>
-          <div class="delivery-fields">
-            <label>目的校区<select id="campus"></select></label
-            ><label
-              >履约方式<select id="mode">
-                <option value="DELIVERY">配送</option>
-                <option value="PICKUP">到店自提</option>
-              </select></label
-            ><label>收货地址<select id="address"></select></label>
-          </div>
-          <p id="modeHint">一次结算使用同一收货地址和履约方式，配送费用按店铺分别计算。</p>
-          <details class="address-manager">
-            <summary>管理 / 添加收货地址</summary>
-            <div id="addresses"></div>
-            <form id="addressForm">
-              <label
-                >收货人<input
-                  name="recipientName"
-                  placeholder="收货人"
-                  aria-label="收货人"
-                  required
-                  maxlength="50"
-                  autocomplete="name" /></label
-              ><label
-                >联系电话<input
-                  name="phone"
-                  type="tel"
-                  placeholder="联系电话"
-                  aria-label="联系电话"
-                  required
-                  maxlength="30"
-                  autocomplete="tel" /></label
-              ><label class="wide-field"
-                >详细地址<input
-                  name="detail"
-                  placeholder="楼栋、房间、校门或约定交接点"
-                  aria-label="楼栋、房间与配送说明"
-                  required
-                  maxlength="255"
-                  autocomplete="street-address" /></label
-              ><button>保存当前校区地址</button>
+            <div id="campusMessages" class="conversation" role="log" aria-label="跨店助手对话"></div>
+            <div class="prompt-picks" aria-label="填入示例需求"></div>
+            <form id="campusChat" class="composer">
+              <label class="sr-only" for="campusPrompt">告诉助手你的点餐需求</label
+              ><textarea
+                id="campusPrompt"
+                name="message"
+                aria-describedby="modelPrivacy"
+                rows="2"
+                placeholder="比如，30 元以内，帮我搭配一份饭和一杯茶"
+                required
+                maxlength="2000"
+              ></textarea
+              ><button>发送<span aria-hidden="true"> ↑</span></button>
             </form>
-          </details>
+            <p id="modelPrivacy">发送后，外部模型会接收消息和必要的点餐信息。最近对话保留至最后一轮后 15 分钟。请勿输入姓名、电话或详细地址。</p>
+            <div class="assistant-links">
+              <a href="#budgetPanel">按预算查组合</a>
+              <a href="#browse">自己选菜</a>
+              <span>下单与付款由你确认</span>
+            </div>
+          </section>
+          <section id="deliverySection" class="delivery-panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">送到哪里</p>
+                <h2>收货与校区</h2>
+              </div>
+              <a href="#assistantSection">回到 AI 点餐</a>
+            </div>
+            <div class="delivery-fields">
+              <label>目的校区<select id="campus"></select></label
+              ><label
+                >取餐方式<select id="mode">
+                  <option value="DELIVERY">配送</option>
+                  <option value="PICKUP">到店自提</option>
+                </select></label
+              ><label>收货地址<select id="address"></select></label>
+            </div>
+            <p id="modeHint">一次结算使用同一收货地址和履约方式，配送费用按店铺分别计算。</p>
+            <details class="address-manager">
+              <summary>管理 / 添加收货地址</summary>
+              <div id="addresses"></div>
+              <form id="addressForm">
+                <label
+                  >收货人<input
+                    name="recipientName"
+                    placeholder="收货人"
+                    aria-label="收货人"
+                    required
+                    maxlength="50"
+                    autocomplete="name" /></label
+                ><label
+                  >联系电话<input
+                    name="phone"
+                    type="tel"
+                    placeholder="联系电话"
+                    aria-label="联系电话"
+                    required
+                    maxlength="30"
+                    autocomplete="tel" /></label
+                ><label class="wide-field"
+                  >详细地址<input
+                    name="detail"
+                    placeholder="楼栋、房间、校门或约定交接点"
+                    aria-label="楼栋、房间与配送说明"
+                    required
+                    maxlength="255"
+                    autocomplete="street-address" /></label
+                ><button>保存当前校区地址</button>
+              </form>
+            </details>
+          </section>
+        </div>
+        <section class="budget-panel" id="budgetPanel">
+          <div>
+            <h2>按预算查找组合</h2>
+            <p class="muted">含包装与配送费，不调用模型。</p>
+          </div>
+          <form id="recommendForm">
+            <label
+              >单餐预算<input
+                name="budget"
+                type="number"
+                min=".01"
+                max="9999"
+                step=".01"
+                placeholder="例如 30 元"
+                aria-label="含包装配送的预算"
+                required /></label
+            ><label
+              >想吃的品类<input
+                name="keywords"
+                placeholder="例如 饭,茶"
+                aria-label="1-3个关键词，逗号分隔，例如：饭,茶"
+                required /></label
+            ><label><input name="preferSameShop" type="checkbox" />优先同一家店</label>
+            <label><input name="preferFastest" type="checkbox" />优先预计更快</label>
+            <button>查找组合</button>
+          </form>
+          <div id="recommendations"></div>
         </section>
         <div class="ordering-layout">
           <section id="browse" class="menu-section">
             <div class="section-heading">
               <div>
-                <p class="eyebrow">01 / 挑选这一餐</p>
+                <p class="eyebrow">手动选餐</p>
                 <h2>选店与菜单</h2>
               </div>
               <button id="refresh" type="button" class="secondary">刷新</button>
@@ -211,7 +257,7 @@
           <aside id="cartSection" class="cart-panel">
             <div class="section-heading">
               <div>
-                <p class="eyebrow">02 / 一起结算</p>
+                <p class="eyebrow">一起结算</p>
                 <h2>跨店购物车</h2>
               </div>
               <span id="campusCartCount" class="count-tag">0 件</span>
@@ -226,66 +272,6 @@
             </div>
           </aside>
         </div>
-        <button id="mobileCartShortcut" type="button" class="mobile-cart-shortcut secondary">购物车 · 0 件</button>
-        <section id="assistantSection" class="assistant-section">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">想好好吃饭，也想少纠结</p>
-              <h2>AI 跨店助手</h2>
-            </div>
-            <span class="subtle-tag">由你确认下单</span>
-          </div>
-          <div class="assistant-layout">
-            <div>
-              <p class="muted">
-                说出口味、预算或想吃的菜，助手可以搜索菜单、查询优惠和准备购物车。报价与支付由你核对。
-              </p>
-              <p class="muted">
-                发送后，已配置的外部模型会接收消息和必要的点餐信息。系统保留最近对话，最后一轮后 15 分钟失效。请勿输入姓名、电话或详细地址。
-              </p>
-              <div id="campusMessages" class="conversation" role="log" aria-label="跨店助手对话">
-                <p class="conversation-placeholder">今天想吃什么？也可以直接从菜单开始。</p>
-              </div>
-              <form id="campusChat" class="composer">
-                <label class="sr-only" for="campusPrompt">告诉助手你的点餐需求</label
-                ><textarea
-                  id="campusPrompt"
-                  name="message"
-                  placeholder="例如：帮我在预算内搭配饭和饮料"
-                  required
-                  maxlength="2000"
-                ></textarea
-                ><button>发送</button>
-              </form>
-            </div>
-            <div class="budget-panel">
-              <h3>按预算查找组合</h3>
-              <p class="muted">预算包含商品、包装和配送费用。</p>
-              <form id="recommendForm">
-                <label
-                  >单餐预算<input
-                    name="budget"
-                    type="number"
-                    min=".01"
-                    max="9999"
-                    step=".01"
-                    placeholder="含包装配送的预算"
-                    aria-label="含包装配送的预算"
-                    required /></label
-                ><label
-                  >想吃的品类<input
-                    name="keywords"
-                    placeholder="1-3个关键词，逗号分隔，例如：饭,茶"
-                    aria-label="1-3个关键词，逗号分隔，例如：饭,茶"
-                    required /></label
-                ><label><input name="preferSameShop" type="checkbox" />优先同一家店</label>
-                <label><input name="preferFastest" type="checkbox" />优先预计更快</label>
-                <button>查找组合</button>
-              </form>
-              <div id="recommendations"></div>
-            </div>
-          </div>
-        </section>
         <section id="ordersSection">
           <div class="section-heading">
             <div>

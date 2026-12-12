@@ -871,30 +871,6 @@ main:has(#workspace:not([hidden])) .page-intro .intro-copy {
   font-size: 11px;
 }
 
-.assistant-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(250px, 0.8fr);
-  gap: 32px;
-}
-
-.assistant-section {
-  margin-top: 6px;
-}
-
-.budget-panel {
-  border-left: 1px solid var(--border);
-  padding-left: 30px;
-}
-
-.budget-panel form {
-  display: grid;
-  grid-template-columns: 1fr;
-}
-
-.budget-panel button {
-  width: 100%;
-}
-
 .conversation {
   min-height: 130px;
   max-height: 390px;
@@ -902,18 +878,6 @@ main:has(#workspace:not([hidden])) .page-intro .intro-copy {
   overscroll-behavior: contain;
   margin: 18px 0;
   padding: 14px 0;
-}
-
-.conversation:has(.message) .conversation-placeholder {
-  display: none;
-}
-
-.conversation-placeholder {
-  color: #919589;
-  font-size: 13px;
-  border-left: 2px solid #d9dfce;
-  padding: 8px 16px;
-  margin: 20px 0;
 }
 
 .message {
@@ -1311,14 +1275,6 @@ tr:last-child td {
     gap: 18px;
   }
 
-  .assistant-layout {
-    gap: 22px;
-  }
-
-  .budget-panel {
-    padding-left: 22px;
-  }
-
   .secondary-layout {
     grid-template-columns: 1fr 1fr;
   }
@@ -1401,7 +1357,6 @@ tr:last-child td {
   }
 
   .ordering-layout,
-  .assistant-layout,
   .secondary-layout,
   .columns {
     grid-template-columns: 1fr;
@@ -1409,12 +1364,6 @@ tr:last-child td {
 
   .cart-panel {
     position: static;
-  }
-
-  .budget-panel {
-    border-left: 0;
-    border-top: 1px solid var(--border);
-    padding: 22px 0 0;
   }
 
   .task-nav {
@@ -1702,7 +1651,8 @@ tr:last-child td {
     animation: appear 0.45s ease-out both;
   }
 
-  #workspace:not([hidden]) {
+  /* 祖先的 transform 会改变手机底栏的固定定位参照。 */
+  body:not(.campus-page) #workspace:not([hidden]) {
     animation: appear 0.3s ease-out both;
   }
 
@@ -1907,24 +1857,6 @@ tr:last-child td {
 
 .shop-comparison > .muted {
   flex-basis: 100%;
-}
-
-.mobile-cart-shortcut {
-  display: none;
-}
-
-@media (max-width: 760px) {
-  .campus-page #workspace:not([hidden]) {
-    padding-bottom: 4rem;
-  }
-
-  .mobile-cart-shortcut {
-    display: block;
-    position: fixed;
-    inset-inline: 0.75rem;
-    bottom: max(0.75rem, env(safe-area-inset-bottom));
-    z-index: 4;
-  }
 }
 
 #guestBrowse,

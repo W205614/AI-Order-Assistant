@@ -93,6 +93,8 @@ function clearPrivateWorkspace() {
   for (const form of $("#workspace").querySelectorAll("form")) form.reset();
   for (const id of ["campusMessages", "recommendations", "addresses", "address", "couponList", "platformCoupon", "favoriteList", "feedbackList", "campusMenu"])
     $("#" + id).replaceChildren();
+  $("#mealContext").textContent = "";
+  $("#guestChoice").textContent = "选个想法，登录后可以继续编辑。";
   $("#campusMessages").removeAttribute("aria-busy");
   cartController.reset();
   safetyController.reset();
@@ -139,9 +141,16 @@ function rememberLocation() {
   }
 }
 
+function showMealContext() {
+  const campus = $("#campus").selectedOptions[0]?.textContent;
+  const mode = $("#mode").value === "PICKUP" ? "自提" : $("#address").value ? "配送" : "请添加地址或选自提";
+  $("#mealContext").textContent = campus ? campus + " · " + mode : "选择校区";
+}
+
 function showMode() {
   const pickup = $("#mode").value === "PICKUP";
   $("#address").disabled = pickup;
+  showMealContext();
   $("#modeHint").textContent = pickup
     ? "自提无需收货地址，仅支持店铺所在校区，最低消费由店铺设置。"
     : "一次结算使用同一收货地址和履约方式，配送费用按店铺分别计算。";
@@ -189,6 +198,7 @@ async function loadAddresses(isCurrent = () => true) {
     $("#address").value = old;
   if (!$("#address").options.length)
     $("#address").append(node("option", "当前校区无收货地址，请添加", { value: "" }));
+  showMealContext();
   $("#addresses").replaceChildren(
     ...addresses.map((a) => {
       const p = node("p", a.recipient_name + " · " + a.detail);
@@ -532,6 +542,7 @@ onForm("campusMenuSearch", async ({ keyword }) => {
 for (const id of ["address", "mode", "platformCoupon"])
   $("#" + id).addEventListener("change", invalidate);
 $("#campus").addEventListener("change", () => {
+  $("#mealContext").textContent = "正在切换校区…";
   rememberLocation();
   $("#campusSearchResults").replaceChildren();
   run(() => changeCampus());

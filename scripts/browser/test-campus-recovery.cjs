@@ -45,6 +45,7 @@ const checks = [];
       mode = "success",
       chatMode = "timeout",
       batchCalls = 0,
+      chatCalls = 0,
       cartReads = 0,
       failCart = false,
       releaseBatch,
@@ -126,6 +127,7 @@ const checks = [];
       if (p === "/campus-assistant/recommend")
         return json({ candidates: [candidate], message: "fixture" });
       if (p === "/campus-assistant/chat") {
+        chatCalls++;
         if (chatMode === "quote") {
           cart = products.map((product) =>
             row({
@@ -231,6 +233,17 @@ const checks = [];
     });
     await page.goto("http://127.0.0.1:19876/campus/");
     await page.locator("#workspace").waitFor({ state: "visible" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const prompt = page.locator("#campusPrompt");
+    const inputBox = await prompt.boundingBox();
+    const dock = await page.locator("#mobileCartShortcut").boundingBox();
+    assert.ok(inputBox.y >= 0 && inputBox.y + inputBox.height < dock.y && dock.y < 844);
+    await page.locator("#assistantSection .prompt-picks button").first().click();
+    assert.match(await prompt.inputValue(), /30 元/);
+    assert.equal(chatCalls, 0);
+    assert.equal(batchCalls, 0);
+    checks.push("mobile composer is reachable and picking a prompt does not dispatch");
+    await page.setViewportSize({ width: 1280, height: 850 });
     await page.locator("#recommendForm input[name=budget]").fill("100");
     await page.locator("#recommendForm input[name=keywords]").fill("商品");
     await page.locator("#recommendForm button").click();
@@ -239,6 +252,9 @@ const checks = [];
       exact: true,
     });
     await add.waitFor();
+    assert.equal(await page.locator(".budget-balance").innerText(), "预算剩余 ¥80.00");
+    assert.equal(chatCalls, 0);
+    checks.push("budget search shows remaining budget without a model call");
     mode = "held";
     const entered = new Promise((resolve) => {
       enteredBatch = resolve;
@@ -274,13 +290,15 @@ const checks = [];
     assert.equal(batchCalls, 3);
     assert.ok((await page.locator("#campusCart").innerText()).includes("× 2"));
     checks.push("lost response refreshes committed cart without retry");
-    await page.locator("#campusPrompt").fill("加入商品后超时");
-    await page.locator("#campusChat button").click();
+    await prompt.fill("加入商品后超时");
+    await prompt.press("Control+Enter");
     await page.waitForFunction(() =>
       document
         .querySelector("#notice")
         .textContent.includes("已同步购物车与安全状态"),
     );
+    assert.equal(await prompt.inputValue(), "加入商品后超时");
+    assert.equal(chatCalls, 1);
     const recoveryNotice = await page.locator("#notice").innerText();
     assert.ok(
       ["部分操作可能已完成", "逐店确认"].every((text) =>
@@ -313,6 +331,9 @@ const checks = [];
     checks.push(
       "successful assistant quote applies coupon selections through module contracts",
     );
+    assert.equal(await prompt.inputValue(), "");
+    assert.equal(await page.locator(".assistant-steps").innerText(), "已完成 · 更新购物车");
+    checks.push("verified tool steps are deduplicated and successful send clears the submitted draft");
     const review = page
       .locator("#campusMessages")
       .getByRole("button", { name: "核对购物车", exact: true });

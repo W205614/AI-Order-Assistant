@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 230" fill="none">
+  <defs>
+    <path id="leaf" d="M0 0C-35-5-43-33-23-33S3-20 0 0Z"/>
+    <path id="star" d="M0-13Q1-1 11 0Q1 1 0 13Q-1 1-11 0Q-1-1 0-13Z"/>
+    <path id="grain" d="M0 0l5 3" stroke="#d3c5a2" stroke-width="2.4" stroke-linecap="round"/>
+  </defs>
+  <ellipse cx="161" cy="194" rx="125" ry="15" fill="#224e39" opacity=".12"/>
+  <circle cx="147" cy="105" r="92" fill="#f7d589"/>
+  <g fill="#28624a">
+    <use href="#star" x="35" y="93"/>
+    <use href="#star" transform="translate(263 122) scale(.8)"/>
+    <use href="#star" transform="translate(82 24) scale(.65)"/>
+  </g>
+  <g stroke="#214936" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+    <path d="M134 174v17q35 13 69 0v-17" fill="#194834"/>
+    <path d="M56 109C57 77 262 68 271 107c2 52-49 79-103 79S65 163 56 109Z" fill="#fffcf0"/>
+    <ellipse cx="164" cy="108" rx="107" ry="29" fill="#85af81"/>
+    <path d="m172 105 132-90 5 6-131 88zM172 115l151-68 3 7-152 65z" fill="#d6773e"/>
+    <path d="M91 97Q87 73 109 73c-1-13 15-22 31-19 13-18 44-12 50 1 18-5 34 10 30 21 26 1 27 39 8 44l-115 5Z" fill="#fffdf1"/>
+    <use href="#grain" x="134" y="67"/><use href="#grain" x="154" y="55"/><use href="#grain" x="185" y="68"/><use href="#grain" x="197" y="79"/>
+    <g fill="#528d53">
+      <use href="#leaf" transform="translate(119 117) rotate(-26) scale(1.3)"/>
+      <use href="#leaf" transform="translate(129 121) rotate(15) scale(1.3)"/>
+      <use href="#leaf" transform="translate(200 120) rotate(95) scale(1.3)"/>
+      <path d="m87 99 31 14m-11-27 18 26m111-20-28 22" stroke-width="2"/>
+    </g>
+    <path d="M118 112c-6-15 7-31 25-30 22-24 65-8 63 14 20 13 1 34-18 34l-46-1q-19 0-24-17Z" fill="#fffae3"/>
+    <ellipse cx="167" cy="103" rx="22" ry="19" fill="#f8a835"/>
+    <path d="M155 100q4-7 10-7" stroke="#fff0a5" stroke-width="4"/>
+    <path d="M56 108q32 27 109 27t106-27c-9 50-50 78-103 78S65 163 56 108Z" fill="#337153"/>
+    <path d="M63 124q95 45 201-1" stroke="#fff9de" stroke-width="4"/>
+    <path d="M149 157v4m34-4v4m-22 1q5 8 11 0" stroke="#fff9de" stroke-width="4"/>
+    <path d="m102 161 4 2m8 0 4 2m100-1 4-2m7-2 4-2" stroke="#eda26b"/>
+    <path d="M64 53c-12-15 12-16 3-32M46 64c-9-10 9-15 3-24" stroke="#4b7e62"/>
+    <path d="M249 182q39-3 51-29-35-3-51 29Z" fill="#9cb867"/>
+    <path d="m246 185 36-21" stroke-width="2"/>
+  </g>
+</svg>
