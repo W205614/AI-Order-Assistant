@@ -1,5 +1,7 @@
 # 应用分发
 
+> 当前源码对应 v0.2.9。正式发布后的镜像摘要及安装、升级命令以 [v0.2.9 发行页](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.9) 中固定的分发文档为准。下方上一版本的摘要不能用于升级到 v0.2.9。
+
 应用通过 Gateway、Agent 两张 Docker/OCI 镜像交付。Maven 用于 Java 源码构建和测试。 [v0.2.8 部署发行](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.8) · [v0.2.6 应用镜像与许可](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)
 
 ## 当前部署版本 v0.2.8
@@ -70,7 +72,7 @@ foreach ($image in ($images | Sort-Object -Unique)) {
 
 初始化脚本为缺失配置生成独立随机值，保留已有键，已有空值不会被重新生成。自定义 EnvPath 须先创建父目录。模型密钥可留空，普通点餐及模拟支付不依赖模型；`.env` 与生成账号不能公开。
 
-`-ProjectName` 同时决定资源名和镜像前缀，`-p` 优先于 `COMPOSE_PROJECT_NAME`。Agent 的隐式镜像名为 `<项目>-agent:latest`。当前配套镜像为 `<项目>-mysql-runtime:8.4.13.1`、`<项目>-redis-runtime:8.10.5-security1`、`<项目>-prometheus:3.16.0-security1`。换项目名不会自动隔开端口、根 backups 和其他绑定路径。并行环境按运维指南的隔离配置处理。 [隔离配置](operations.md#启动与配置)
+`-ProjectName` 同时决定资源名和镜像前缀，`-p` 优先于 `COMPOSE_PROJECT_NAME`。Agent 的隐式镜像名为 `<项目>-agent:latest`。当前配套镜像为 `<项目>-mysql-runtime:8.4.13.1-security1`、`<项目>-redis-runtime:8.10.5-security1`、`<项目>-prometheus:3.16.0-security1`。换项目名不会自动隔开端口、根 backups 和其他绑定路径。并行环境按运维指南的隔离配置处理。 [隔离配置](operations.md#启动与配置)
 
 ### Linux 首次部署
 
@@ -98,7 +100,7 @@ docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml up --
 
 ## 已有数据的升级
 
-以下命令用于已有数据的本机默认 Compose 部署。进入原部署目录，继续使用原有 `.env`、项目名及数据卷。先停止业务和后台写入，保留旧 MySQL 运行并导出日常库。恢复时用 `-RestoreImage ai-order-assistant-mysql-runtime:8.4.13.1` 指定下方构建的新镜像，用 `-SourceProject ai-order-assistant` 或 `-SourceContainer` 比较源库与恢复库的指纹。使用实际备份文件与对应报告替换下方占位路径。 [v0.2.8 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.8) · [备份和独立恢复命令](operations.md#备份恢复与清理)
+以下命令用于已有数据的本机默认 Compose 部署。进入原部署目录，继续使用原有 `.env`、项目名及数据卷。先停止业务和后台写入，保留旧 MySQL 运行并导出日常库。恢复时用 `-RestoreImage ai-order-assistant-mysql-runtime:8.4.13.1-security1` 指定下方构建的新镜像，用 `-SourceProject ai-order-assistant` 或 `-SourceContainer` 比较源库与恢复库的指纹。使用实际备份文件与对应报告替换下方占位路径。 [v0.2.8 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.8) · [备份和独立恢复命令](operations.md#备份恢复与清理)
 
 如果日常备份已停用，使用 `backup-db.ps1 -OutputDirectory <新建的私有目录>` 单独导出一次，保留日常停用标记和监控状态。备份与报告需保留到升级和复验完成。
 

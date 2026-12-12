@@ -26,7 +26,7 @@ MEDIA_SPEC.loader.exec_module(media)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-directory", type=Path, default=ROOT / ".local/recovery-v9-verification")
-    parser.add_argument("--mysql-image", default="ai-order-assistant-mysql-runtime:8.4.13.1")
+    parser.add_argument("--mysql-image", default="ai-order-assistant-mysql-runtime:8.4.13.1-security1")
     parser.add_argument("--gateway-image", required=True, help="The current build containing V7-V9; never silently use an older daily runtime")
     parser.add_argument("--agent-image", default="ai-order-assistant-agent:latest")
     args = parser.parse_args()

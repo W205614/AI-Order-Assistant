@@ -38,7 +38,7 @@ x-integrations: &integrations
   AMAP_API_KEY_FILE: ${AMAP_API_KEY_FILE:-}
 services:
   mysql:
-    image: ${COMPOSE_PROJECT_NAME:-ai-order-assistant}-mysql-runtime:8.4.13.1
+    image: ${COMPOSE_PROJECT_NAME:-ai-order-assistant}-mysql-runtime:8.4.13.1-security1
     build:
       context: ./deploy/mysql
     restart: unless-stopped
@@ -229,7 +229,7 @@ services:
       mysql: { condition: service_healthy }
   backup:
     profiles: [manual-backup]
-    image: ${COMPOSE_PROJECT_NAME:-ai-order-assistant}-mysql-runtime:8.4.13.1
+    image: ${COMPOSE_PROJECT_NAME:-ai-order-assistant}-mysql-runtime:8.4.13.1-security1
     build:
       context: ./deploy/mysql
     restart: unless-stopped

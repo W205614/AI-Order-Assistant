@@ -6,7 +6,7 @@ param(
     [switch]$CampusSchema,
     [switch]$IntegrationSchema,
     [ValidateSet('legacy', 'campus', 'integration')][string]$SchemaMode = 'integration',
-    [string]$RestoreImage = 'ai-order-assistant-mysql-runtime:8.4.13.1',
+    [string]$RestoreImage = 'ai-order-assistant-mysql-runtime:8.4.13.1-security1',
     [string]$ReportPath = (Join-Path (Split-Path -Parent $PSScriptRoot) '.local/restore-report.json')
 )
 $ErrorActionPreference = 'Stop'

@@ -126,6 +126,7 @@ def main():
     print("PASS default: 5 running services + one-shot migration, isolated credentials/networks")
 
     manual_backup = config(profiles=("manual-backup",))["services"]
+    assert manual_backup["backup"]["image"] == default["mysql"]["image"], "Backup must share the patched MySQL runtime"
     agent_security(manual_backup)
     assert set(manual_backup) == BASE | OPERATIONS
     assert manual_backup["backup"]["profiles"] == ["manual-backup"]
