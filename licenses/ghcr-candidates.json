@@ -1,23 +1,23 @@
 {
-  "version": "0.2.10",
-  "sourceRevision": "0f34553058ab5a8fccf9401c243532586c6fc972",
+  "version": "0.3.0",
+  "sourceRevision": "6c4364149d9d083230d15d48c1abb38322dcdde9",
   "candidateArchive": {
-    "url": "https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.10/AI-Order-Assistant-0.2.10-container-candidates.tar.gz",
-    "sha256": "53a6da43c9aa5fc8c108c1db9352f28af84b6739b9c04556fcc5c47194311f3c",
-    "bytes": 207129589
+    "url": "https://github.com/W205614/AI-Order-Assistant/releases/download/v0.3.0/AI-Order-Assistant-0.3.0-container-candidates.tar.gz",
+    "sha256": "9911418b1ffb045594ef977321678700de3351958b930f5b55ed351a4435652d",
+    "bytes": 207114461
   },
   "images": [
     {
       "service": "gateway",
       "repository": "ghcr.io/w205614/ai-order-assistant-gateway",
-      "tag": "0f34553058ab5a8fccf9401c243532586c6fc972",
-      "imageId": "sha256:4a1c80d2b996330a961ea8857984f50400b4a32761e1b5a3c07a462d54013cc2"
+      "tag": "6c4364149d9d083230d15d48c1abb38322dcdde9",
+      "imageId": "sha256:840084bb8310000fefe38c9096cc619a071041667b66e32f8894cf06e67fd102"
     },
     {
       "service": "agent",
       "repository": "ghcr.io/w205614/ai-order-assistant-agent",
-      "tag": "0f34553058ab5a8fccf9401c243532586c6fc972",
-      "imageId": "sha256:f25c1248bb3a97a61266258df620edb67c36d9d46d084005d595489a853fcab8"
+      "tag": "6c4364149d9d083230d15d48c1abb38322dcdde9",
+      "imageId": "sha256:380c4923c5e27e279314104afcc34591e93efa1676a4d773955df5485392208e"
     }
   ]
 }

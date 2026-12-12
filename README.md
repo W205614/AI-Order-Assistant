@@ -3,37 +3,37 @@
 [![CI](https://github.com/W205614/AI-Order-Assistant/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/W205614/AI-Order-Assistant/actions/workflows/ci.yml)
 [![Security](https://github.com/W205614/AI-Order-Assistant/actions/workflows/security.yml/badge.svg?branch=master)](https://github.com/W205614/AI-Order-Assistant/actions/workflows/security.yml)
 
-一个支持本地演示及指定外部服务接入的校园多店点餐系统。顾客可以直接选菜，也可以让 AI 按口味和预算推荐、准备跨店购物车；核对报价后统一结算，再由各店独立备餐、配送或自提。
+**“30 元以内，帮我搭配一份饭和一杯茶，算上包装和配送费。”** 登录校园点餐页，直接说出预算和偏好。AI 查询校区菜单，调用 Java 报价工具，列出各店商品、费用和预计用时。你可以继续提要求、选择组合加入购物车，也可以自己选菜。
 
 项目采用 **Java 业务后端 + Python Agent**：Java 核验权限、价格、库存和订单，AI 负责理解需求与调用工具。创建订单和支付由顾客在页面确认。默认使用模拟支付、退款和本地图片存储，外部服务按需配置。
 
 [快速开始](#快速开始) · [体验第一笔订单](#体验第一笔订单) · [核心能力](#核心能力) · [上线准入](docs/production-readiness.md) · [更多文档](#更多文档)
 
-## 跨店点餐实拍
+## AI 点餐实拍
 
-下图来自 v0.2.6 公开镜像的隔离验收，展示顾客选店、跨店购物车、AI 助手入口和订单状态。校区及商户均为合成数据，付款使用模拟渠道。[跟做第一笔订单](#体验第一笔订单)
+![AI 点餐首屏、预算搭配示例和收货校区](docs/screenshots/v0.3.0-ai-desktop.png)
 
-![顾客手机端的选店、跨店购物车、AI 助手入口和订单状态](docs/screenshots/v0.2.6-customer-mobile.png)
+上图和下图来自 v0.3.0 候选镜像的同一次真实模型验收。合成菜单里，两家店的饭和奶茶合计 22.50 元。推荐时购物车保持原样，点击加购后由 Java 重新计算报价。[手机首屏](docs/screenshots/v0.3.0-ai-mobile.png) · [开启 AI 对话](#开启-ai-对话可选) · [跟做第一笔订单](#体验第一笔订单)
+
+![AI 查询搭配后的商品、费用、预计用时和加购入口](docs/screenshots/v0.3.0-ai-recommendation.png)
 
 ## 核心能力
 
 | 场景 | 已实现能力 |
 |---|---|
+| AI 点餐 | 按口味和预算推荐，支持优先同店或更快履约；Java 核价，选定方案后可一键加购 |
 | 顾客点餐 | 匿名浏览、跨店搜菜与比价、弱网结算恢复、按店追踪、复购预检和售后预估 |
 | 商户与配送 | 接单备餐、规格售罄和恢复、骑手任务分组、交接码核验、异常备注与人工改派 |
 | 资金与通知 | 本地模拟或微信服务商合单、异步退款、查单与对账、站内通知及可选短信 |
 | 账号与媒体 | 验证手机号、密码找回、菜品／店铺图片、按订单权限访问售后凭证 |
-| AI协助 | 按口味和预算推荐，支持优先同店或更快履约；Java 核价，选定方案后可一键加购 |
 
 ## 当前版本与维护
 
-> 使用 v0.3.0 源码标签时，请从 [v0.3.0 发行页](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.0) 获取对应的安装说明和镜像摘要。下方的已发布版本记录对应此前的稳定版。
-
-当前版本为 **[v0.2.10](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.10)**，面向个人学习与本地多角色演示。校园助手会核对“我要两杯奶茶”等指令中的目标数量。工具参数与已识别数量冲突时，助手会停止这次写入并请顾客澄清。
+当前版本为 **[v0.3.0](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.0)**，面向个人学习与本地多角色演示。校园页默认打开 AI 点餐。示例可以编辑，对话展示已完成的工具操作，推荐组合可直接加购。手机底栏可切换 AI、菜单、购物车、订单和优惠券。
 
 Gateway 和 Agent 均提供 Linux amd64 **Docker/OCI 镜像**。MySQL 与备份共用更新过 OpenSSL 的 8.4.13.1 镜像，Redis 8.10.5、Prometheus 3.16.0、Flyway V11 沿用原有配置。已有数据库请先完成备份和独立恢复验证。 [镜像获取与数据库升级](docs/distribution.md#版本与镜像身份)
 
-[本版变更与验收](docs/verification/2026-12-12-v0.2.10.md) · [此前的真实模型对照](docs/verification/2026-12-10-campus-agent-evaluation.md)
+[本版变更与验收](docs/verification/2026-12-12-v0.3.0.md) · [此前的真实模型对照](docs/verification/2026-12-10-campus-agent-evaluation.md)
 
 不使用时停止容器，保留源码、`.env` 和业务数据卷。后续按具体故障、安全问题或明确需求维护；再次运行、修改代码或启用外部服务时，按[运维指南](docs/operations.md)检查配置并执行相关验证。正式服务接入步骤见[上线准入](docs/production-readiness.md)。
 
@@ -49,10 +49,10 @@ Gateway 和 Agent 均提供 Linux amd64 **Docker/OCI 镜像**。MySQL 与备份�
 
 以下命令用于全新部署。已有数据库请先阅读[已有数据的升级](docs/distribution.md#已有数据的升级)和[备份策略](docs/operations.md#备份恢复与清理)。
 
-安装使用 `v0.2.10` 标签中的部署配置和下方固定的应用镜像摘要。 [v0.2.10 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.10)
+安装使用 `v0.3.0` 标签中的部署配置和下方固定的应用镜像摘要。 [v0.3.0 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.0)
 
 ```powershell
-git clone --branch v0.2.10 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
+git clone --branch v0.3.0 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 $env:APP_REVISION = git rev-parse HEAD
 .\scripts\initialize-env.ps1
@@ -67,8 +67,8 @@ $env:APP_REVISION = git rev-parse HEAD
 **使用发布的应用镜像（Windows PowerShell）**
 
 ```powershell
-$gateway = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:4a1c80d2b996330a961ea8857984f50400b4a32761e1b5a3c07a462d54013cc2'
-$agent = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:f25c1248bb3a97a61266258df620edb67c36d9d46d084005d595489a853fcab8'
+$gateway = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:840084bb8310000fefe38c9096cc619a071041667b66e32f8894cf06e67fd102'
+$agent = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:380c4923c5e27e279314104afcc34591e93efa1676a4d773955df5485392208e'
 docker pull --platform linux/amd64 $gateway
 if ($LASTEXITCODE -ne 0) { throw 'Gateway pull failed' }
 docker pull --platform linux/amd64 $agent
@@ -97,7 +97,7 @@ $env:APP_REVISION = git rev-parse HEAD
 <summary>Linux：从源码首次部署</summary>
 
 ```bash
-git clone --branch v0.2.10 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
+git clone --branch v0.3.0 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 cp .env.example .env
 # 先按下方说明编辑 .env，再启动
@@ -259,8 +259,8 @@ LLM_MODEL=gpt-6-luna
 - [开发与协作](CONTRIBUTING.md)：本地环境、修改边界、必要检查与提交材料。
 - [应用分发](docs/distribution.md)：两张 GHCR 应用镜像、源码版本、首次启动、许可材料与按摘要升级。
 - [安全说明](SECURITY.md)：安全问题报告、版本检查与部署配置。
-- [v0.2.10 应用镜像与部署](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.10)
-- [v0.2.10 发布验收](docs/verification/2026-12-12-v0.2.10.md) · [校园 Agent 评测](docs/verification/2026-12-10-campus-agent-evaluation.md)
+- [v0.3.0 应用镜像与部署](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.0)
+- [v0.3.0 发布验收](docs/verification/2026-12-12-v0.3.0.md) · [校园 Agent 评测](docs/verification/2026-12-10-campus-agent-evaluation.md)
 
 默认启动仍面向本地演示。真实服务以接入配置和本轮验收记录为准；自动派单、平台抽佣及骑手资金结算不在当前范围。商家确认实际食材与后厨交叉接触信息后录入过敏原资料。
 

@@ -110,6 +110,6 @@ Python 检查需使用项目锁定依赖环境；也可在隔离 Agent 容器中
 
 UI fixture 的 `password` 默认供顾客及可选角色登录；店主、骑手另行开通且密码不同时，可分别设置私有 `ownerPassword`、`riderPassword`，不应修改产品账号来迁就测试夹具。
 
-v0.2.10 同步更新两个应用镜像。已有 V11 数据库可使用 `restore-db.ps1 -IntegrationSchema` 进行独立恢复，显式提供源库后会比较指纹。 [v0.2.10 应用验收](verification/2026-12-12-v0.2.10.md) · [备份恢复步骤](operations.md#备份恢复与清理)
+v0.3.0 同步更新两个应用镜像。已有 V11 数据库可使用 `restore-db.ps1 -IntegrationSchema` 进行独立恢复，显式提供源库后会比较指纹。 [v0.3.0 应用验收](verification/2026-12-12-v0.3.0.md) · [备份恢复步骤](operations.md#备份恢复与清理)
 
 运行层命名为 `runtime`。安全更新需要刷新系统包时，可用 `docker build --no-cache-filter runtime -t ai-order-assistant-gateway java-gateway`，复用 Java 构建缓存并重新执行运行层系统包更新；构建后按新镜像摘要重新扫描并保存报告。
