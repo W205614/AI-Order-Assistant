@@ -1,6 +1,6 @@
 # 应用分发
 
-> 当前源码对应 v0.2.9。正式发布后的镜像摘要及安装、升级命令以 [v0.2.9 发行页](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.9) 中固定的分发文档为准。下方上一版本的摘要不能用于升级到 v0.2.9。
+> 当前源码对应 v0.2.10。正式发布后的镜像摘要及安装、升级命令以 [v0.2.10 发行页](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.10) 中固定的分发文档为准。下方上一版本的摘要不能用于升级到 v0.2.10。
 
 应用通过 Gateway、Agent 两张 Docker/OCI 镜像交付。Maven 用于 Java 源码构建和测试。 [v0.2.8 部署发行](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.8) · [v0.2.6 应用镜像与许可](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.6)
 

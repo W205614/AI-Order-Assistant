@@ -547,7 +547,8 @@ async function verifyRecommendationRequotes(
     await page.getByRole("button", { name: "确认本次报价并创建订单" }).click();
     await lost;
     assert.ok(original?.id);
-    await page.reload();
+    await page.getByRole("button", { name: "核对上次订单确认" }).waitFor();
+    await page.reload({ waitUntil: "domcontentloaded" });
     await page.locator("#workspace").waitFor({ state: "visible" });
     const recoveredHeader = page.waitForRequest((request) => request.url() === confirmPath);
     const checkout = await clickMutation(

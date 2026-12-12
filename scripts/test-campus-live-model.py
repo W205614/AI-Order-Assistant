@@ -199,6 +199,7 @@ def main(argv=None, shared_platform=None):
                 sessions.remove(platform)
                 shared_platform.append(platform)
         customer = session()
+        owners = []
         fixture_file = Path(args.fixture)
         if args.reuse_fixture:
             fixture = json.loads(fixture_file.read_text(encoding="utf-8"))
@@ -240,6 +241,7 @@ def main(argv=None, shared_platform=None):
                 fixture["stores"].append({**store, "ownerUsername": username})
                 owner = session(True)
                 owner.login(username, password, True)
+                owners.append(owner)
                 owner.ok(
                     "PUT",
                     "/admin/delivery-rules",
@@ -350,9 +352,7 @@ def main(argv=None, shared_platform=None):
                 "validStart": (now - timedelta(hours=1)).isoformat(timespec="seconds"),
                 "validEnd": (now + timedelta(hours=3)).isoformat(timespec="seconds"),
             }
-            owner = session(True)
-            owner.login(fixture["stores"][0]["ownerUsername"], password, True)
-            shop_campaign = owner.ok("POST", "/admin/coupons", campaign)
+            shop_campaign = owners[0].ok("POST", "/admin/coupons", campaign)
             platform_campaign = platform.ok(
                 "POST",
                 "/platform/coupons",
@@ -653,9 +653,12 @@ def main(argv=None, shared_platform=None):
         if args.group in {"selection", "quantity", "unknown-allergen"}:
             conversations(selected[0], customer, fixture, chat, verify)
         if args.group in {"sold-out", "price", "paused"}:
-            owner = session(True)
-            owner.login(fixture["stores"][1]["ownerUsername"],
-                        fixture_password(fixture["username"], env), True)
+            if args.reuse_fixture:
+                owner = session(True)
+                owner.login(fixture["stores"][1]["ownerUsername"],
+                            fixture_password(fixture["username"], env), True)
+            else:
+                owner = owners[1]
             availability(selected[0], customer, owner, fixture, chat, verify)
         order_unchanged = customer.ok("GET", "/checkouts") == before_orders
         verify("no_order_side_effects", order_unchanged)

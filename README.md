@@ -27,7 +27,7 @@
 
 ## 当前版本与维护
 
-> 使用 v0.2.9 源码标签时，请从 [v0.2.9 发行页](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.9) 获取本版安装说明和不可变镜像摘要。应用镜像在源码提交后生成，下方的已发布版本记录对应此前的稳定版。
+> 使用 v0.2.10 源码标签时，请从 [v0.2.10 发行页](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.10) 获取本版安装说明和不可变镜像摘要。应用镜像在源码提交后生成，下方的已发布版本记录对应此前的稳定版。
 
 当前部署发行版为 **[v0.2.8](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.8)**，面向个人学习与本地多角色使用。本次安全补丁更新 MySQL 8.4.13.1、Redis 8.10.5 和 Prometheus 3.16.0，并纳入 Caddy 和 Alertmanager 的依赖修复。数据库使用 Flyway V11。
 

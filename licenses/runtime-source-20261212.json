@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "Alpine apk-tools and libapk 3.0.12-r0 in v0.2.9 Gateway and Agent, x86_64",
+  "scope": "Alpine apk-tools and libapk 3.0.12-r0 in v0.2.10 Gateway and Agent, x86_64",
   "materials": [
     {
       "localPath": "alpine-sources/apk-tools-3.0.12-r0/apk-tools-v3.0.12.tar.gz",

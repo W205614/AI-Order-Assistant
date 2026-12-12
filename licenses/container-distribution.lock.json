@@ -728,7 +728,7 @@
     "deploy/prometheus/Dockerfile": "904ddeed40324a7c66a976358a22d796f4261f899ab4413b4e464c6e79b538a9",
     "deploy/alertmanager/Dockerfile": "06e182c2fa3b5a73353bd9115ef08bc488cf03011889299ed188bb1d4163dc45",
     "deploy/mysql/.dockerignore": "c4c61408c8507a6d47a623951343aae59fa85647a1c87cfc1f433e7b377b662e",
-    "deploy/mysql/Dockerfile": "59d6277dd7dffb8437ae56ca5edc453852ace87a9767746a2d1b327c7bf74cc2",
+    "deploy/mysql/Dockerfile": "43c1777f6a633e8046d8443ab972732a0b82318a53c66810c847fcb66be148be",
     "deploy/mysql/go.mod": "ae1ddde8ee44bccffcc7df1ac03ccfed4ac75776ad20b370b7b9c37298ea9bfa",
     "deploy/mysql/go.sum": "5f3a4dcbabbf663822ed2f1cdad2f3fae988f27878c440c3e04dbc996e8608e6",
     "deploy/mysql/init-users.sh": "25eeb4c6aad40eebede4d4e92d732427b5d3885553da925125caf0ebcac94b5c",
