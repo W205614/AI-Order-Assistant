@@ -88,7 +88,7 @@
 
 V6 为校园增量迁移，V7–V9 补充支付、用户服务和通知。V10 增加独立自提门槛、取餐点快照和校园规格临时售罄。V11 增加商家备餐区间及平台处置记录。已有自提门槛继承原规则，后续可设为 0。临时售罄只影响校园商品和套餐的可售状态，店员可操作本店规格，库存数量及旧单店流程沿用既有逻辑。旧商户归属默认校区并拥有零费用本校区配送规则，原文字配送区域、订单和支付记录保留。旧订单版本为 1，新结算订单为 2，两个处理路径明确区分，历史模拟资金模式不改成真实。升级前取得有效恢复点；应用回滚必须兼容当前结构及资金状态，数据库不自动降级，见 [发布与回滚](integrations.md#9-固定镜像发布与回滚)。
 
-可复现检查：
+在仓库根目录执行以下源码检查，环境要求见[开发与协作](../CONTRIBUTING.md#环境与配置)。
 
 ```powershell
 mvn -B -ntp test -f java-gateway/pom.xml
@@ -96,8 +96,13 @@ node scripts/check-static-js.mjs
 Push-Location agent-service
 python -m unittest discover -s tests -v
 Pop-Location
-node scripts/browser/test-campus-browser.cjs --base-url http://127.0.0.1:19090
-python scripts/check-load-invariants.py --project ai-order-campus
+```
+
+浏览器验收会写入合成数据。先按[验证与压测](operations.md#验证与压测)启动隔离项目 `ai-order-clean`，并在同一 PowerShell 窗口设置 `$playwrightModule` 和 `$browserPath`。以下两条命令必须指向同一套环境，若改用其他项目名或端口，请同步替换。
+
+```powershell
+node scripts/browser/test-campus-browser.cjs --base-url http://127.0.0.1:19090 --playwright-module $playwrightModule --browser-path $browserPath
+python scripts/check-load-invariants.py --project ai-order-clean --output load/results/campus-stock-invariants.json
 ```
 
 Python 检查需使用项目锁定依赖环境；也可在隔离 Agent 容器中只读挂载 `agent-service/tests` 执行。浏览器脚本只允许本机隔离端口，准备两个校区、三个店铺、两个骑手并执行跨店双券、剔除不可用店、数量退款、配送、自提和预约流程。真实模型端到端评测与固定工具测试分别运行并记录。

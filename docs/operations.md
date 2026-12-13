@@ -154,7 +154,7 @@ Caddy、Prometheus 3.16.0 和 Alertmanager 0.34.2 使用 Go 1.27.5、`x/net v0.6
 
 ## 请求、数据库与事件资源边界
 
-应用按实际读取字节限制请求体为 128 KiB，无长度头或分块请求同样受限，超出返回 `413 / BODY_TOO_LARGE`。公网 Caddy 使用相同上限。正常认证和 CSRF 检查仍然执行。
+普通请求体上限为 128 KiB，无长度头或分块请求同样按实际读取字节计量。只有使用 `multipart/form-data` 的 `POST /media` 可提交最多 6 MiB 的请求，其中单张图片最多 5 MiB。公网 Caddy 对普通请求和上传请求分别采用相同的请求体上限。超出请求体限制返回 HTTP 413。认证与 CSRF 检查仍然生效。[图片上传与存储](integrations.md#4-图片与-oss)
 
 | 配置 | 默认及含义 |
 |---|---|
@@ -178,7 +178,7 @@ Caddy、Prometheus 3.16.0 和 Alertmanager 0.34.2 使用 Go 1.27.5、`x/net v0.6
 
 ## 验证与压测
 
-README 给出基础验证命令。Java 真实 MySQL/Flyway 测试需要 Docker 且不允许跳过。普通 CI 无论成功或失败都保留已有的隔离验收 JSON、备份/代理夹具日志和 Surefire 报告14天，上传路径显式限定，不包含 `.env`、本地夹具或数据库导出。新增履约分页/隐私、响应字段白名单、聊天准入和截止取消仅做相应定向验证。Python 使用 Python 3.13 虚拟环境，并安装固定依赖：
+基础验证命令见[开发与协作](../CONTRIBUTING.md#必要检查)。Java 真实 MySQL/Flyway 测试需要 Docker 且不允许跳过。普通 CI 无论成功或失败都保留已有的隔离验收 JSON、备份/代理夹具日志和 Surefire 报告14天，上传路径显式限定，不包含 `.env`、本地夹具或数据库导出。新增履约分页/隐私、响应字段白名单、聊天准入和截止取消仅做相应定向验证。Python 使用 Python 3.13 虚拟环境，并安装固定依赖：
 
 ```powershell
 python -m pip install -r agent-service/requirements.txt -r agent-service/requirements.lock.txt

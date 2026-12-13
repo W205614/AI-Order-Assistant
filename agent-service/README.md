@@ -49,13 +49,17 @@ Compose 使用单机 Redis 原子共享额度和用户频率限制；额度键�
 | 路径 | 行为 |
 |---|---|
 | `GET /health` | 进程存活 |
-| `GET /ready` | Redis 等必需依赖就绪 |
+| `GET /ready` | 需要 `X-Agent-Internal-Key`。使用 Redis 限流时检查连接，模型是否已配置由 `modelConfigured` 单独表示 |
 | `GET /stats` | `X-Agent-Internal-Key` 保护的脱敏统计 |
 | `GET /metrics` | 独立 `MONITORING_API_KEY`，请求头 `X-Monitoring-Key`；不能使用业务密钥 |
 | `POST /chat` | 共享密钥、用户、商户、截止时间一致性校验 |
 | `POST /campus-chat` | 固定顾客及校园履约上下文，编排受限跨店工具 |
 
-`/chat` 需要 `X-Agent-Internal-Key`、`X-Agent-User-Id`、`X-Agent-Merchant-Id`、`X-Agent-Deadline`（毫秒时间戳）；用户 JWT 只在可信服务间传递，不返回浏览器。响应仍为非流式，`executionEvents` 是固定 UI 里程碑，不是模型推理过程。校园协议及工具授权范围见 [校园业务说明](../docs/campus-commerce.md)。
+两个对话接口均由 Java 网关调用。请求头 `X-Agent-Internal-Key` 用于内部认证，`X-Agent-User-Id` 和 `X-Agent-Deadline` 分别与请求体的 `userId` 和 `deadlineEpochMs`（毫秒时间戳）一致。`X-Agent-Merchant-Id` 在 `/chat` 中与 `merchantId` 一致，在 `/campus-chat` 中固定为 `0`，表示校园平台范围。
+
+浏览器登录成功后，Java 通过 HttpOnly Cookie 保存会话 JWT，顾客使用 `ao_user`，管理端使用 `ao_staff`。登录响应的 JSON 不含 JWT。Agent 回调需要顾客身份的 Java 接口时，通过 `Authorization` 请求头传递凭证。
+
+对话响应为非流式。`executionEvents` 展示执行进度，不包含模型推理过程。校园协议及工具授权范围见[校园业务说明](../docs/campus-commerce.md#ai-与权限)。
 
 ## 工具边界
 

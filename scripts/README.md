@@ -22,7 +22,7 @@
 | `start-demo.ps1` | 独立 `ai-order-demo`/19092 完整多角色演示；私有清单复用、不覆盖人工修改，默认不调用模型 |
 | `provision-db-user.ps1` | 创建或授权数据库应用账号，由启动脚本调用 |
 | `backup-db.ps1` | 创建数据库备份与校验文件，启动前调用，也可手动执行 |
-| `restore-db.ps1`、`restore-integrity.py` | 独立无外部网络MySQL恢复，默认核验V1–V9全列指纹和新增域不变量，输出媒体清单；旧结构须显式选择模式 |
+| `restore-db.ps1`、`restore-integrity.py` | 在独立、无外部网络的 MySQL 中恢复。默认 `integration` 模式要求至少 V9，按实际结构核验适用表的全列指纹与业务不变量，并输出媒体清单。V11 还核验平台处置记录。旧结构见[恢复步骤](../docs/operations.md#备份恢复与清理) |
 | `backup_metadata.py` | SQL摘要与UTC原始创建时间的统一元数据契约，复制／下载不刷新快照年龄 |
 | `backup-media.py`、`media_manifest.py` | 按恢复库清单备份本地／OSS对象，独立空目标恢复及逐对象校验，报告绑定数据库清单 |
 | `check-operations.ps1` | 只读检查服务、备份时效与完整性；报告仅显式指定时写入 |
@@ -75,7 +75,7 @@ python -B scripts/publish-source-materials.py --input .local/license-bundles/os 
 | `check-cloud-compose.py` | 使用合成配置验证云数据、告警及公网覆盖组合，不连接外部资源或启动服务 |
 | `test_integration_operations.py` | 运维预检查、恢复证据门禁、停用策略及OSS回读损坏的定向测试 |
 | `test_recovery_artifacts.py` | 原始备份时间与摘要、媒体对象归档和独立恢复、受控OSS及损坏拒绝 |
-| `test-recovery-integration.py` | 显式选择本轮网关与Agent镜像，真实独立MySQL验证V9完整恢复、媒体目录／卷恢复与各域损坏拒绝 |
+| `test-recovery-integration.py` | 显式指定 Gateway 和 Agent 镜像，在独立 MySQL 中验证 V11 数据恢复和源库指纹匹配，检查媒体目录与卷恢复以及损坏数据的拒绝行为 |
 | `test-alert-delivery.py` | 唯一隔离项目中运行真实Alertmanager、标准库HTTP/SMTP收件器和promtool，验证FIRING及RESOLVED实际投递；默认使用10.77.244.0/28测试子网，运行前核对占用，可用`--subnet`调整；结束只清理本测试项目 |
 | `check-static-js.mjs` | 检查页面脚本语法与相关静态约束 |
 | `test-backup-shell.py`、`test-backup-process.ps1` | 自动备份与宿主进程监督的定向测试，覆盖真实挂起、进程树、保锁与重试 |
