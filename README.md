@@ -43,7 +43,7 @@ Compose 部署通过 Redis 共享请求频率和每日额度。对话超时前�
 
 Gateway 和 Agent 提供 Linux amd64 **Docker/OCI 镜像**，数据库结构沿用 Flyway V11。已有数据库升级前请先备份并独立验证恢复。[镜像版本与升级步骤](docs/distribution.md#版本与镜像身份)
 
-[本版变更与验收](docs/verification/2026-12-12-v0.3.0.md) · [此前的真实模型对照](docs/verification/2026-12-10-campus-agent-evaluation.md)
+[本版变更与验收](docs/verification/2026-12-12-v0.3.0.md) · [此前的真实模型对照](https://github.com/W205614/AI-Order-Assistant/blob/95400251ecafcd4e439b1a849326f120407c36e6/docs/verification/2026-12-10-campus-agent-evaluation.md)
 
 日常维护和停止服务见[运维指南](docs/operations.md)，正式接入前请逐项核对[上线准入](docs/production-readiness.md)。
 
@@ -276,7 +276,7 @@ LLM_MODEL=gpt-6-luna
 - [应用分发](docs/distribution.md)：两张 GHCR 应用镜像、源码版本、首次启动、许可材料与按摘要升级。
 - [安全说明](SECURITY.md)：安全问题报告、版本检查与部署配置。
 - [v0.3.0 应用镜像与部署](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.0)
-- [v0.3.0 发布验收](docs/verification/2026-12-12-v0.3.0.md) · [校园 Agent 评测](docs/verification/2026-12-10-campus-agent-evaluation.md)
+- [v0.3.0 发布验收](docs/verification/2026-12-12-v0.3.0.md) · [校园 Agent 评测](https://github.com/W205614/AI-Order-Assistant/blob/95400251ecafcd4e439b1a849326f120407c36e6/docs/verification/2026-12-10-campus-agent-evaluation.md)
 
 默认启动仍面向本地演示。真实服务以接入配置和本轮验收记录为准；自动派单、平台抽佣及骑手资金结算不在当前范围。商家确认实际食材与后厨交叉接触信息后录入过敏原资料。
 

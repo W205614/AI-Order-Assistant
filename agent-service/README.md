@@ -85,4 +85,4 @@ FAQ 固定集含 39 条样本、11 类 FAQ 和 6 条无答案问题。报告分�
 
 原单店真实模型评测使用 `evals/run_live_eval.py --runs 3`。先启动 Java 和 Agent，准备测试账号和商户，再配置 `EVAL_USERNAME`（默认 `demo`）、测试账号的 `EVAL_PASSWORD` 与 `EVAL_MERCHANT_ID`。脚本通过 Cookie 和 CSRF 验证用户流程。
 
-校园评测在项目根目录通过 `scripts/run-campus-eval.py` 执行，覆盖 12 个场景并记录 Java 业务断言、提供商用量、时延和 Redis 账本。常规 CI 使用固定响应，真实提供商评测在指定隔离环境中按当次授权执行。 [评测步骤](../docs/operations.md#真实模型验收) · [校园模型对照](../docs/verification/2026-12-10-campus-agent-evaluation.md)
+校园评测在项目根目录通过 `scripts/run-campus-eval.py` 执行，覆盖 12 个场景并记录 Java 业务断言、提供商用量、时延和 Redis 账本。常规 CI 使用固定响应，真实提供商评测在指定隔离环境中按当次授权执行。 [评测步骤](../docs/operations.md#真实模型验收) · [校园模型对照](https://github.com/W205614/AI-Order-Assistant/blob/95400251ecafcd4e439b1a849326f120407c36e6/docs/verification/2026-12-10-campus-agent-evaluation.md)

@@ -89,4 +89,4 @@
 | `java-gateway/target/`、`__pycache__/` | 构建与解释器产物，已忽略，可在停止相关本机任务后重建 |
 | `load/results/`、`agent-service/evals/results/`、`security-reports/` | 压测、评测与扫描输出，已忽略 |
 
-提交业务变化时，运行直接受影响的检查，完整回归见该提交的 GitHub Actions。 [运维指南](operations.md) · [v0.3.0 发布验收](verification/2026-12-12-v0.3.0.md) · [校园 Agent 评测](verification/2026-12-10-campus-agent-evaluation.md)
+提交业务变化时，运行直接受影响的检查，完整回归见该提交的 GitHub Actions。 [运维指南](operations.md) · [v0.3.0 发布验收](verification/2026-12-12-v0.3.0.md) · [校园 Agent 评测](https://github.com/W205614/AI-Order-Assistant/blob/95400251ecafcd4e439b1a849326f120407c36e6/docs/verification/2026-12-10-campus-agent-evaluation.md)
