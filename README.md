@@ -3,7 +3,7 @@
 [![CI](https://github.com/W205614/AI-Order-Assistant/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/W205614/AI-Order-Assistant/actions/workflows/ci.yml)
 [![Security](https://github.com/W205614/AI-Order-Assistant/actions/workflows/security.yml/badge.svg?branch=master)](https://github.com/W205614/AI-Order-Assistant/actions/workflows/security.yml)
 
-**“30 元以内，帮我搭配一份饭和一杯茶，算上包装和配送费。”** 登录校园点餐页，直接说出预算和偏好。AI 查询校区菜单，调用 Java 报价工具，列出各店商品、费用和预计用时。你可以继续提要求、选择组合加入购物车，也可以自己选菜。
+**“25 元以内，帮我搭配一份饭和一杯柠檬水，算上包装费。”** 配置模型后，登录校园点餐页，选择到店自提，就可以用默认菜单试试这句话。AI 查询校区菜单，调用 Java 报价工具，列出各店商品、费用和预计用时。你可以继续提要求、选择组合加入购物车，也可以自己选菜。
 
 这是一个面向个人学习和本地多角色演示的校园多商户点餐系统。Java 核验权限、价格、库存和订单，Python Agent 理解需求并调用工具。下单和支付由顾客在页面确认。默认使用模拟支付、模拟退款和本地图片存储。
 
@@ -13,7 +13,7 @@
 
 ![AI 点餐首屏、预算搭配示例和收货校区](docs/screenshots/v0.3.0-ai-desktop.png)
 
-两张截图来自 v0.3.0 候选镜像的同一次真实模型验收。测试环境用两家店的合成菜单搭配出饭和奶茶，合计 22.50 元。推荐时购物车保持原样，点击加购后由 Java 重新核价。默认演示店提供柠檬水和酸梅汤，试用时可把示例中的“茶”换成“柠檬水”。[手机首屏](docs/screenshots/v0.3.0-ai-mobile.png) · [验收记录](docs/verification/2026-12-12-v0.3.0.md)
+下方搭配与上方首屏来自 v0.3.0 候选镜像的同一次真实模型验收。两家店使用合成菜单，饭和奶茶合计 22.50 元。推荐时购物车保持原样，点击加购后由 Java 重新核价。默认演示店的饮品是柠檬水和酸梅汤。[手机首屏](docs/screenshots/v0.3.0-ai-mobile.png) · [截图验收记录](https://github.com/W205614/AI-Order-Assistant/blob/ade9798aa4ef11e142f0b110a60b65b01b063348/docs/verification/2026-12-12-v0.3.0.md)
 
 ![AI 查询搭配后的商品、费用、预计用时和加购入口](docs/screenshots/v0.3.0-ai-recommendation.png)
 
@@ -62,53 +62,35 @@ Gateway 和 Agent 提供 Linux amd64 **Docker/OCI 镜像**，数据库结构沿�
 - 启动 Docker，确保本机 `9090`（应用）和 `19091`（监控）端口未被占用。
 - 首次构建需要联网下载镜像与依赖；使用 Docker 部署无需在本机安装 Java、Python 或 MySQL。
 
-### 2. 获取源码并配置
+### 2. 获取源码
 
-以下命令用于全新部署。已有数据库请先阅读[已有数据的升级](docs/distribution.md#已有数据的升级)和[备份策略](docs/operations.md#备份恢复与清理)。
+以下命令用于 Windows 全新部署。Linux 用户可直接展开下方的“Linux：从源码首次部署”。已有数据库请先阅读[已有数据的升级](docs/distribution.md#已有数据的升级)和[备份策略](docs/operations.md#备份恢复与清理)。
 
-检出 `v0.3.1` 标签获取部署配置。标签内的 README 仍保留上一版镜像信息，请继续使用本页下方的摘要或查看 [v0.3.1 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.1)
+用 `v0.3.1` 标签获取应用源码和部署配置。**检出后请继续使用本页。** 标签内的 README、分发清单和宿主开发命令仍对应 v0.3.0。离开本页后，可从 [v0.3.1 固定分发说明](https://github.com/W205614/AI-Order-Assistant/blob/19183b8fdd4c6a07128d933a05d7d692320f4470/docs/distribution.md) 获取镜像摘要，或查阅[同版宿主开发步骤](https://github.com/W205614/AI-Order-Assistant/blob/19183b8fdd4c6a07128d933a05d7d692320f4470/docs/operations.md#宿主源码开发)。
 
 ```powershell
 git clone --branch v0.3.1 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
-$env:APP_REVISION = git rev-parse HEAD
-.\scripts\initialize-env.ps1
 ```
 
-初始化脚本生成私有 `.env` 和随机演示密码。保留 `DEMO_SEED_ENABLED=true` 可加载演示菜单。模型密钥可留空，普通点餐和模拟支付仍可用。配置字段见 [.env.example](.env.example)，请保管生成的 `.env`。
+Windows 启动脚本会生成私有 `.env` 和随机演示密码。保留 `DEMO_SEED_ENABLED=true` 可加载演示菜单。模型密钥可留空，普通点餐和模拟支付仍可用。配置字段见 [.env.example](.env.example)，请保管生成的 `.env`。
 
 ### 3. 启动
 
-两条路线均使用仓库中的 Compose 和部署文件，启动 Gateway、Agent、MySQL、Redis、Prometheus 五个常驻服务，并执行一次性数据库迁移。
+在仓库根目录选择一种方式。两种方式都会运行一次性数据库迁移，并启动 Gateway、Agent、MySQL、Redis 和 Prometheus 五个常驻服务。
 
-**使用发布的应用镜像（Windows PowerShell）**
+**Windows 使用发布镜像**
 
-```powershell
-$gateway = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:ffa54d33065fa6eb0d54466a3902e83cae87e84915e36da2ec83856c74d3c629'
-$agent = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:285e2fc9fe2b51e65d6b705aa77748bd97013d40dd9e67664d33cf3f68102d73'
-docker pull --platform linux/amd64 $gateway
-if ($LASTEXITCODE -ne 0) { throw 'Gateway pull failed' }
-docker pull --platform linux/amd64 $agent
-if ($LASTEXITCODE -ne 0) { throw 'Agent pull failed' }
-docker tag $gateway ai-order-assistant-gateway:latest
-if ($LASTEXITCODE -ne 0) { throw 'Gateway tag failed' }
-docker tag $agent ai-order-assistant-agent:latest
-if ($LASTEXITCODE -ne 0) { throw 'Agent tag failed' }
-docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml build mysql redis prometheus
-if ($LASTEXITCODE -ne 0) { throw 'Infrastructure build failed' }
-.\start.ps1
-```
+按[首次镜像启动](docs/distribution.md#首次镜像启动)依次初始化配置、按摘要拉取 Gateway 和 Agent、构建三个配套服务，再启动应用。不要加 `-Build`，否则会从源码重建应用。
 
-MySQL、Redis、Prometheus 由本项目的 Dockerfile 在本地构建。应用镜像的本地 `latest` 别名供 Compose 启动，公开版本身份使用上面的完整摘要。
-
-**从源码构建全部服务**：完成克隆后，在仓库根目录运行：
+**Windows 从源码构建**
 
 ```powershell
 $env:APP_REVISION = git rev-parse HEAD
 .\start.ps1 -Build
 ```
 
-两条路线都无需宿主安装 Java、Python 或 MySQL。`start.ps1` 会补全配置、按本机策略备份、配置数据库账号并执行迁移；不加 `-Build` 时复用已有镜像，缺少镜像时仍可能自动构建。首次预构建镜像的完整步骤、自定义项目名及故障检查见[首次镜像启动](docs/distribution.md#首次镜像启动)。PowerShell 执行策略受限时，可用 `powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1`，源码构建再加 `-Build`。
+`start.ps1` 会补全配置、按本机策略备份、配置数据库账号并执行迁移。不加 `-Build` 时会复用已有镜像，缺少镜像时仍可能自动构建。PowerShell 执行策略受限时，可用 `powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1`，源码构建再加 `-Build`。
 
 <details>
 <summary>Linux：从源码首次部署</summary>
@@ -123,13 +105,11 @@ APP_REVISION="$(git rev-parse HEAD)" docker compose --env-file .env -p ai-order-
 
 启动前，将 `.env` 中的数据库、Redis、平台及演示账号密码和认证密钥全部替换为各自独立的随机值。账号密码至少 12 位，认证密钥至少 32 字符；完整名称见 [.env.example](.env.example)。保留 `DEMO_SEED_ENABLED=true` 以体验演示数据，模型密钥可留空。数据库结构由一次性 `migrate` 服务更新，成功退出后才启动网关；五个日常服务持续运行。
 
-Linux 使用预构建应用镜像的对应步骤见[应用分发](docs/distribution.md#linux-首次部署)。以上流程用于全新数据库；已有数据升级请先阅读[升级门禁](docs/distribution.md#已有数据的升级)。本轮没有验证 macOS 或 arm64。
+Linux 使用预构建应用镜像的对应步骤见[应用分发](docs/distribution.md#linux-首次部署)。以上流程用于全新数据库；已有数据升级请先阅读[升级门禁](docs/distribution.md#已有数据的升级)。macOS 和 arm64 未纳入本版验收。
 
 </details>
 
-从源码构建时，镜像对应当前检出的提交。需要运行正式分发的应用镜像时，使用上方的固定摘要。
-
-需要断点调试时，使用 JDK21/Maven 和 Python3.13，按[宿主源码开发](docs/operations.md#宿主源码开发)配置独立数据库、迁移与两个进程。已有数据的镜像升级继续通过 `scripts/release.py` 的备份、独立恢复及迁移门禁，不通过覆盖日常 `latest` 标签代替升级。
+需要断点调试时，使用 JDK 21、Maven 和 Python 3.13，按[宿主源码开发](docs/operations.md#宿主源码开发)配置独立数据库、迁移与两个进程。已有数据的镜像升级请使用[升级流程](docs/distribution.md#已有数据的升级)，先备份并独立验证恢复。
 
 ### 4. 访问并登录
 
@@ -186,7 +166,7 @@ flowchart LR
     Java --> Providers[微信／短信／OSS／高德]
 ```
 
-本地模式直接访问Java；公网模式由Caddy提供入口。外部能力按配置启用，Agent不直接操作业务数据库。持久化后台任务和第三方网络调用的边界见 [项目结构](docs/project-structure.md)。
+本地模式直接访问 Java，公网模式由 Caddy 提供入口。外部能力按配置启用，Agent 不直接操作业务数据库。持久化后台任务和第三方网络调用的边界见[项目结构](docs/project-structure.md)。
 
 Caddy 与监控镜像使用固定来源和修补后的 Go 依赖构建，MySQL、Redis 也使用项目维护的运行镜像。构建、许可材料、完整严重级别扫描与保留数据的更新边界见[安全镜像说明](deploy/security-runtimes.md)。
 
@@ -210,11 +190,12 @@ LLM_MODEL=gpt-6-luna
 
 保存后，在 Windows 重新运行 `.\start.ps1`，在 Linux 重新运行对应的 Compose 启动命令。更新 Agent 代码后首次启动加上 `-Build`（Compose 使用 `--build`）。调用模型可能产生提供商费用。
 
-登录校园页后，在「收货与校区」选择校区和取餐方式。配送需要先选收货地址，试用时也可以选到店自提。在「AI 点餐」选择「预算搭配」等示例，按需修改再发送。示例只填入草稿，发送后才会调用模型。核对助手使用的工具、推荐商品和费用，再明确选择要加购的商品。未配置模型时，可直接使用「按预算查组合」或「自己选菜」。到购物车核对 Java 返回的报价后，可以在页面确认下单和模拟支付。需要复现模型效果、调用用量或成本时，使用[隔离评测入口](docs/operations.md#真实模型验收)。
+登录校园页后，在「收货与校区」选择校区和取餐方式。配送需要先选收货地址，试用时也可以选到店自提。在「AI 点餐」选择「预算搭配」等示例，将示例中的“茶”改为“柠檬水”再发送。示例只填入草稿，发送后才会调用模型。核对助手使用的工具、推荐商品和费用，再明确选择要加购的商品。未配置模型时，可直接使用「按预算查组合」或「自己选菜」。到购物车核对 Java 返回的报价后，可以在页面确认下单和模拟支付。需要复现模型效果、调用用量或成本时，使用[隔离评测入口](docs/operations.md#真实模型验收)。
 
 ### 一次准备完整多角色演示（可选）
 
 ```powershell
+$env:APP_REVISION = git rev-parse HEAD
 .\scripts\start-demo.ps1 -Build
 ```
 
@@ -235,7 +216,7 @@ LLM_MODEL=gpt-6-luna
 
 ## 试运营与外部服务接入
 
-已选定的接入方向为微信服务商合单支付（Native/H5/JSAPI）、阿里云短信和 OSS、高德地址与骑行路线，以及外部 MySQL/Redis。各店独立收款，本轮不抽佣；平台券作为参与商户承担折扣的联合活动。
+已选定的接入方向为微信服务商合单支付（Native/H5/JSAPI）、阿里云短信和 OSS、高德地址与骑行路线，以及外部 MySQL/Redis。各店独立收款，平台不抽佣；平台券作为参与商户承担折扣的联合活动。
 
 从 [服务接入指南](docs/integrations.md) 开始，按 [配置模板](deploy/integrations.env.example) 准备身份、资质、域名、权限和云资源。指南包含逐项配置、回调、启用命令、失败处理，以及告警、异地备份和固定镜像发布／回滚步骤。`python scripts/check-integrations.py --env-file .env` 可进行不发短信、不扣款、不调用模型的预检查。
 
@@ -271,14 +252,14 @@ LLM_MODEL=gpt-6-luna
 - [校园业务说明](docs/campus-commerce.md)：跨店结算、优惠退款、预约履约及 AI 工具的详细规则。
 - [部署与运维指南](docs/operations.md)：完整配置、Linux 部署、升级、HTTPS、备份恢复与监控。默认监控入口为 [Prometheus](http://localhost:19091/)。
 - [试运营服务接入指南](docs/integrations.md)：微信合单、短信找回、图片、地图、云数据、告警投递、异地备份及发布回滚。
-- [上线准入](docs/production-readiness.md)：个人版本保存、服务接入和发布验收步骤。
+- [上线准入](docs/production-readiness.md)：正式接入、恢复演练和发布验收要求。
 - [开发与协作](CONTRIBUTING.md)：本地环境、修改边界、必要检查与提交材料。
 - [应用分发](docs/distribution.md)：两张 GHCR 应用镜像、源码版本、首次启动、许可材料与按摘要升级。
 - [安全说明](SECURITY.md)：安全问题报告、版本检查与部署配置。
 - [v0.3.1 应用镜像与部署](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.1)
 - [v0.3.1 发布验收](docs/verification/2026-12-14-v0.3.1.md) · [校园 Agent 评测](https://github.com/W205614/AI-Order-Assistant/blob/95400251ecafcd4e439b1a849326f120407c36e6/docs/verification/2026-12-10-campus-agent-evaluation.md)
 
-默认启动仍面向本地演示。真实服务以接入配置和本轮验收记录为准；自动派单、平台抽佣及骑手资金结算不在当前范围。商家确认实际食材与后厨交叉接触信息后录入过敏原资料。
+默认启动仍面向本地演示。真实服务须在目标环境单独验收；自动派单、平台抽佣及骑手资金结算不在当前范围。商家确认实际食材与后厨交叉接触信息后录入过敏原资料。
 
 ## 许可证
 

@@ -34,7 +34,7 @@ python scripts/check-integrations.py --env-file .env --production --cloud
 
 ## 2. 微信支付：各商户独立收款
 
-资金模式固定为服务商合单：平台是合单发起方，每家店对应已授权的子商户，资金按渠道规则进入对应商户。本轮不抽佣，不实现平台代收后手工打款。平台券属于参与商户承担折扣的联合活动，商户须明确参与；报表展示的是商户承担金额，不是平台真实资金补贴。
+资金模式固定为服务商合单：平台是合单发起方，每家店对应已授权的子商户，资金按渠道规则进入对应商户。平台不抽佣，不实现平台代收后手工打款。平台券属于参与商户承担折扣的联合活动，商户须明确参与；报表展示的是商户承担金额，不是平台真实资金补贴。
 
 ### 2.1 申请与控制台设置
 
@@ -151,7 +151,7 @@ docker compose -p ai-order-assistant -f docker-compose.yml -f deploy/compose/ope
 
 ## 8. 备份、异地副本与独立恢复
 
-本机 `.backup-disabled` 继续生效。脚本遇到所选目录中的停用标记会拒绝导出或上传，不删除标记、不静默覆盖策略。生产可单独使用 `.local/cloud-backups/`，并用 `BACKUP_HEALTH_HOST_DIRECTORY=./.local/cloud-backups/health` 让 Agent 只读健康元数据；Agent 不挂载 SQL 内容。
+如果所选目录含 `.backup-disabled`，备份脚本会按停用策略跳过或拒绝导出和上传。生产可单独使用 `.local/cloud-backups/`，并用 `BACKUP_HEALTH_HOST_DIRECTORY=./.local/cloud-backups/health` 让 Agent 只读健康元数据。Agent 不挂载 SQL 内容。
 
 安装与数据库匹配的 MySQL 8.4 客户端和[官方 ossutil 2.x](https://help.aliyun.com/zh/oss/developer-reference/ossutil-overview/)，凭据通过环境或受保护文件传递，不放进命令行。配置 `BACKUP_DB_HOST/PORT/NAME/USERNAME/PASSWORD`，按需指定 CA；备份账号权限须覆盖实际表、视图、触发器、事件及存储过程读取。OSS 使用单独的备份 Bucket、前缀和凭据。
 
@@ -189,7 +189,7 @@ python scripts/backup-media.py restore --backup-directory .local/media-copy-2026
 
 ## 9. 固定镜像发布与回滚
 
-`scripts/release.py` 在 Windows/Linux 使用相同参数，应用和 Caddy 镜像必须带不可变 `@sha256:` 摘要。构建、镜像仓库权限和镜像上传按实际环境准备；脚本不自动推送源码或镜像。
+`scripts/release.py` 在 Windows 和 Linux 使用相同参数。Gateway、Agent 和公网模式的 Caddy 均须指定不可变镜像引用。仓库镜像使用 `仓库@sha256:<64位摘要>`，部署时按摘要拉取。已在目标主机验证的本地镜像可用完整 `sha256:<64位镜像ID>`，脚本不会拉取或重建该镜像。两种方式都不接受可变标签，部署和回滚都要核验备份与恢复报告。脚本不推送源码或镜像。
 
 ```powershell
 # 先准备并验证发布组合，不更改运行服务
@@ -198,7 +198,7 @@ python scripts/release.py prepare --project ai-order-assistant --env-file .env -
 python scripts/release.py deploy --project ai-order-assistant --env-file .env --gateway-image 仓库/gateway@sha256:实际64位摘要 --agent-image 仓库/agent@sha256:实际64位摘要 --backup-file 实际备份.sql --restore-report 实际恢复报告.json
 ```
 
-云部署加`--cloud`，公网加`--public --proxy-image 仓库/caddy@sha256:实际摘要`，已准备告警配置则加`--operations`。公网/云发布运行生产配置检查。发布要求三十小时内创建的原始快照及与其匹配的独立 integration 恢复报告，恢复结构至少为 V9，当前日常库为 V11；存在媒体记录时还要加`--media-restore-report .local/media-restore.json`，数量和清单摘要必须一致。先迁移再启动应用，镜像不重新构建、不删除业务卷。发布回执位于`.local/releases/项目/时间/receipt.json`，`last-successful.json`记录最近成功发布，当前服务状态通过巡检获取。
+云部署加`--cloud`，公网加`--public --proxy-image 仓库/caddy@sha256:实际摘要`，已准备告警配置则加`--operations`。公网/云发布运行生产配置检查。发布要求三十小时内创建的原始快照及与其匹配的独立 integration 恢复报告，恢复结构至少为 V9，v0.3.1 使用 V11；存在媒体记录时还要加`--media-restore-report .local/media-restore.json`，数量和清单摘要必须一致。先迁移再启动应用，镜像不重新构建、不删除业务卷。发布回执位于`.local/releases/项目/时间/receipt.json`，`last-successful.json`记录最近成功发布，当前服务状态通过巡检获取。
 
 回滚使用先前成功回执，同时重新提供有效备份和恢复报告，并显式确认旧应用兼容当前数据库结构：
 
@@ -225,9 +225,9 @@ python scripts/release.py rollback --project ai-order-assistant --env-file .env 
 
 接入记录按上表填写实现、本地验证和生产实联三栏，附对应命令及结果。
 
-本轮新增短信 SDK 引入的旧 Bouncy Castle 传递依赖已在 Maven 中统一锁定 `bcprov-jdk18on:1.86`，避免继续使用已被扫描识别为存在可修复高危问题的 `1.78.1`。[官方稳定版发布说明](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-86/)；具体扫描结论及镜像标识见本轮验收报告。
+上表记录的是 2026-11-06 的接入验证。v0.3.1 的 Gateway 在 [pom.xml](../java-gateway/pom.xml) 中将短信 SDK 间接引入的 `bcprov-jdk18on` 锁定为 `1.87`。镜像和 Java 运行时依赖的检查范围见 [v0.3.1 验收](verification/2026-12-14-v0.3.1.md#检查结果)。
 
-新增依赖固定版本：微信 `wechatpay-java-core:0.2.17`、短信 `dysmsapi20170525:4.6.0`、OSS `alibabacloud-oss-v2:0.6.1`，均采用官方维护的 Java SDK 和 Apache-2.0 许可。选择微信核心模块以复用官方签名、验签和解密，不引入本轮未使用的产品模块；高德复用 JDK HTTP 客户端。Java 21 编译和 JRE 25 容器运行均已验证；依赖纳入 Maven、运行镜像 SBOM 和现有安全扫描。页面二维码复用 Nayuki MIT 实现，原始许可、固定来源和摘要见 [vendor说明](../java-gateway/src/main/resources/static/assets/vendor/README.md)，不额外引入前端框架。
+接入依赖固定版本：微信 `wechatpay-java-core:0.2.17`、短信 `dysmsapi20170525:4.6.0`、OSS `alibabacloud-oss-v2:0.6.1`，均采用官方维护的 Java SDK 和 Apache-2.0 许可。选择微信核心模块以复用官方签名、验签和解密，不引入未使用的产品模块；高德复用 JDK HTTP 客户端。Java 21 编译和 JRE 25 容器运行均已验证；依赖纳入 Maven、运行镜像 SBOM 和现有安全扫描。页面二维码复用 Nayuki MIT 实现，原始许可、固定来源和摘要见 [vendor说明](../java-gateway/src/main/resources/static/assets/vendor/README.md)，不额外引入前端框架。
 
 ## 11. 执行生产服务验收
 

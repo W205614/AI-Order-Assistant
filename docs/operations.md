@@ -2,7 +2,7 @@
 
 功能、架构及页面预览见 [项目 README](../README.md)。本文保留配置、隔离验证和恢复操作，具体验收数据以各版本报告为准。
 
-真实微信支付、短信、OSS、高德、云数据库/缓存及告警投递见[试运营服务接入指南](integrations.md)。云覆盖和新运维脚本使用独立配置；本地备份停用标记继续生效。
+真实微信支付、短信、OSS、高德、云数据库/缓存及告警投递见[试运营服务接入指南](integrations.md)。云环境单独配置备份。若本地存在 `backups/.backup-disabled`，启动脚本会跳过默认目录的备份。
 
 ## 启动与配置
 
@@ -53,7 +53,7 @@ docker compose -p ai-order-assistant -f docker-compose.yml stop
 
 ## 宿主源码开发
 
-源码 Docker 路线见[README](../README.md#快速开始)，应用镜像首次启动与不可变摘要升级见[应用分发](distribution.md)。以下用于需要断点调试的Windows开发：JDK21/Maven、Python3.13，以及Docker提供的独享MySQL。页面由Java同源提供，没有独立npm开发服务器。该路线使用Java内存缓存与Agent内存限流，不能代替完整Redis部署验收。
+源码 Docker 路线见[README](../README.md#快速开始)，应用镜像首次启动与不可变摘要升级见[应用分发](distribution.md)。以下用于需要断点调试的 Windows 开发环境，需要 JDK 21、Maven、Python 3.13 和 Docker 提供的独享 MySQL。页面由 Java 同源提供，无需启动独立的 npm 开发服务器。该路线使用 Java 内存缓存与 Agent 内存限流。Redis 行为需要在完整部署中验证。
 
 在**全新开发副本**的根目录准备独立配置和仅本机数据端口，确认13306、9090、8800未占用。不要对日常目录、已有业务卷套用此初始化。
 
@@ -70,7 +70,7 @@ docker compose --env-file .local/development/.env -p ai-order-development -f doc
 docker compose --env-file .local/development/.env -p ai-order-development -f docker-compose.yml -f .local/development/ports.yml up -d --wait mysql
 ```
 
-MySQL首次初始化生成业务账号和独立迁移账号。将这份**私有开发配置**导入当前PowerShell进程（不导入MySQL root密码），构建并运行仓库已有的一次性迁移入口：
+MySQL 首次初始化生成业务账号和独立迁移账号。将这份**私有开发配置**导入当前 PowerShell 进程（不导入 MySQL root 密码），构建并运行仓库已有的一次性迁移入口：
 
 ```powershell
 Get-Content .local/development/.env | ForEach-Object {
@@ -96,7 +96,7 @@ mvn -f java-gateway/pom.xml spring-boot:run
 
 上面的 `-DskipTests` 只服务宿主开发构建，相关测试见 [CONTRIBUTING](../CONTRIBUTING.md)。Java 进程使用上述显式导入的配置。迁移凭据只给一次性进程，HTTP 应用使用 DML 账号。JAR 文件名对应 v0.3.1 源码，修改应用版本时同步核对构建名称。
 
-在另一个PowerShell窗口、同一开发副本根目录为Agent准备专属Python3.13环境。仅从同一私有开发配置设置内部认证及监控密钥，不复制日常`.env`：
+在另一个 PowerShell 窗口、同一开发副本根目录为 Agent 准备专属 Python 3.13 环境。仅从同一私有开发配置设置内部认证及监控密钥，不复制日常`.env`：
 
 ```powershell
 python -m venv .local/development/venv
@@ -170,7 +170,7 @@ Caddy、Prometheus 3.16.0 和 Alertmanager 0.34.2 使用 Go 1.27.5、`x/net v0.6
 
 `DATABASE_TIMEOUT` 返回 504；数据库连接或提交失败导致结果无法确认时返回 `503 / DATABASE_RESULT_UNCONFIRMED`，应先查询购物车或订单，禁止自动重试写入。MySQL 锁冲突继续使用现有 `409 / CONCURRENT_OPERATION`。组合推荐超额返回 `429 / RECOMMEND_LIMIT`，结果列明本轮已验证的候选组合与搜索范围。
 
-新增 `PUT /cart/batch`，沿用现有认证、CSRF 和结果封装，请求为 `{"items":[{"productType":"SKU","productId":1,"quantity":2,"remark":"","expectedVersion":1}]}`。数量为目标绝对数量，每批 1–100 个不重复商品，成功返回购物车项 ID 列表；新项版本为 null 或 0，已有项必须提供当前版本。先锁用户后读取，同一事务复用单项检查，任一失败整批回滚。请求不自动重放；响应丢失后查询购物车核对结果。
+`PUT /cart/batch`，沿用现有认证、CSRF 和结果封装，请求为 `{"items":[{"productType":"SKU","productId":1,"quantity":2,"remark":"","expectedVersion":1}]}`。数量为目标绝对数量，每批 1–100 个不重复商品，成功返回购物车项 ID 列表；新项版本为 null 或 0，已有项必须提供当前版本。先锁用户后读取，同一事务复用单项检查，任一失败整批回滚。请求不自动重放；响应丢失后查询购物车核对结果。
 
 日志统计保留进程内聚合与现有接口字段，后台写盘保留轮转；`agent_audit_write_failures_total` 表示写盘失败，`agent_audit_queue_dropped_total` 表示队列满或关闭时拒绝的新日志。关闭最多等待两秒，进程终止可能丢失尚未落盘的日志，业务数据库仍是交易依据。
 
@@ -256,7 +256,7 @@ docker compose -p ai-order-assistant -f docker-compose.yml --profile manual-back
 
 后台服务启用后的默认周期为每日一次，通常保留最近七份；未通过校验的旧备份保留供人工检查。成功导出将SQL、`.sha256`和`.metadata.json`作为同一备份集，额外副本同步复制并校验元数据。metadata绑定SQL摘要和UTC原始创建时间，不能用复制／下载后的文件时间判断快照年龄。
 
-恢复验证需要Python 3.13、PowerShell 7、Docker及MySQL运行镜像。默认 integration 模式按备份中的 Flyway 版本验证适用的业务表全列指纹、资金与身份归属不变量，并生成媒体清单；旧V6备份显式使用`-CampusSchema`，更旧结构用`-SchemaMode legacy`。停用且已清理全部备份的部署没有现成恢复点。传入`-SourceProject`或`-SourceContainer`才会额外比较源库与恢复库指纹；比较前应停止写流量及后台写任务。媒体对象独立恢复，具体步骤见 [接入指南](integrations.md#8-备份异地副本与独立恢复)。旧恢复报告、缺少创建元数据的历史备份，不能满足新支付域的发布门禁。
+恢复验证需要 Python 3.13、PowerShell 7、Docker 及 MySQL 运行镜像。默认 integration 模式按备份中的 Flyway 版本验证适用的业务表全列指纹、资金与身份归属不变量，并生成媒体清单；旧V6备份显式使用`-CampusSchema`，更旧结构用`-SchemaMode legacy`。停用且已清理全部备份的部署没有现成恢复点。传入`-SourceProject`或`-SourceContainer`才会额外比较源库与恢复库指纹；比较前应停止写流量及后台写任务。媒体对象独立恢复，具体步骤见 [接入指南](integrations.md#8-备份异地副本与独立恢复)。旧恢复报告、缺少创建元数据的历史备份，不能满足新支付域的发布门禁。
 
 导出阶段默认超时300秒（`BACKUP_DUMP_TIMEOUT_SECONDS`，1–3600），额外副本阶段默认120秒（`BACKUP_COPY_TIMEOUT_SECONDS`，1–1800）。手动脚本也接受 `-DumpTimeoutSeconds`、`-CopyTimeoutSeconds`，优先级为显式参数、进程环境变量、`.env`、默认值。自动备份及手动备份的容器导出/清理均寻找并核验GNU timeout实现；同名uutils实现不能替代该进程组语义，没有可用GNU实现时本轮失败。超时后终止阶段进程组、必要时强制终止并等待；Windows 手动备份同时监督容器内导出与宿主复制。确认 worker 结束后才清理临时文件及本轮持有的锁，保留旧成功时间和有效备份，自动循环继续既有退避重试。
 

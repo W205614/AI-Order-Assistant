@@ -5,8 +5,8 @@
 ## 使用入口
 
 - `/campus/`：顾客跨校区选店、购物车、优惠、统一结算、预约自提、退款、收藏和反馈。
-- `/admin/`：原菜单及库存功能保留；新增校园订单处理、规格套餐、服务校区、券活动、预约和售后。
-- `/platform/`：新增校区、平台券、骑手开通及校区授权、指派改派、异常、争议售后和经营台账。
+- `/admin/`：菜单、库存、校园订单处理、规格套餐、服务校区、券活动、预约和售后。
+- `/platform/`：校区管理、平台券、骑手开通及校区授权、指派改派、异常、争议售后和经营台账。
 - `/rider/`：授权校区任务池、抢单、取餐、送达码核验及异常报告。
 - `/chat/`：原单店对话与本店临时过敏约束确认仍可使用。
 
@@ -26,7 +26,7 @@
 
 确认幂等键绑定用户、报价及版本；同键不同内容拒绝，同报价也不能创建第二份结算。支付期限为十分钟，到期由后台补偿。整份结算共用支付会话；真实模式向渠道提交非零子单，零元子单内部免支付。未付款取消会协调关闭整份结算，真实模式确认渠道关闭后才释放占用；未知结果先查单，不能当作未付款。支付后各店独立履约和退款。新订单禁止通过旧单店接口单独支付、取消或推进状态。
 
-顾客页默认查看进行中的结算，可切换历史并在刷新时保留已加载页数。`GET /checkouts` 新增可选 `scope=all|active|history`，在分页前筛选。不传参数仍返回全部范围的第一页，每页 100 条。确认成功后页面在原位置展示该笔应付款和付款入口，未支付订单重新打开页面后仍可从进行中列表继续。报价冲突会展示已核实的不可用原因、地址变化或新旧总额。商家校园队列显示商品、备注和预约明细，按待接单、可备餐和待取餐分组，已支付新单沿用站内通知。
+顾客页默认查看进行中的结算，可切换历史并在刷新时保留已加载页数。`GET /checkouts` 支持可选 `scope=all|active|history`，在分页前筛选。不传参数仍返回全部范围的第一页，每页 100 条。确认成功后页面在原位置展示该笔应付款和付款入口，未支付订单重新打开页面后仍可从进行中列表继续。报价冲突会展示已核实的不可用原因、地址变化或新旧总额。商家校园队列显示商品、备注和预约明细，按待接单、可备餐和待取餐分组，已支付新单沿用站内通知。
 
 库存操作统一先按父菜品标识、再按 SKU 标识升序加锁；券先锁活动再锁券，预约容量在其后处理。订单单位按不可变主键当前读和精确更新，避免区间锁及等待后的旧快照影响库存。事件在提交前统一持久化，最后获取共享游标锁，仍与业务同事务提交或回滚。
 
@@ -98,7 +98,7 @@ python -m unittest discover -s tests -v
 Pop-Location
 ```
 
-浏览器验收会写入合成数据。先按[验证与压测](operations.md#验证与压测)启动隔离项目 `ai-order-clean`，并在同一 PowerShell 窗口设置 `$playwrightModule` 和 `$browserPath`。以下两条命令必须指向同一套环境，若改用其他项目名或端口，请同步替换。
+浏览器验收会写入合成数据。先按[验证与压测](operations.md#验证与压测)启动隔离项目 `ai-order-clean`，并在同一 PowerShell 窗口设置 `$playwrightModule` 和 `$browserPath`。以下两条命令必须指向同一套环境，如需更换，须同时满足[库存检查的项目名白名单](../scripts/check-load-invariants.py)和[浏览器脚本的端口限制](operations.md#验证与压测)，并在两条命令中指定同一份 `--env-file`。
 
 ```powershell
 node scripts/browser/test-campus-browser.cjs --base-url http://127.0.0.1:19090 --playwright-module $playwrightModule --browser-path $browserPath
@@ -117,4 +117,10 @@ UI fixture 的 `password` 默认供顾客及可选角色登录；店主、骑手
 
 v0.3.1 更新 Agent 依赖，同步两个应用镜像的版本，数据库仍为 V11。已有 V11 数据库可使用 `restore-db.ps1 -IntegrationSchema` 进行独立恢复，显式提供源库后会比较指纹。 [v0.3.1 应用验收](verification/2026-12-14-v0.3.1.md) · [备份恢复步骤](operations.md#备份恢复与清理)
 
-运行层命名为 `runtime`。安全更新需要刷新系统包时，可用 `docker build --no-cache-filter runtime -t ai-order-assistant-gateway java-gateway`，复用 Java 构建缓存并重新执行运行层系统包更新；构建后按新镜像摘要重新扫描并保存报告。
+需要刷新 Gateway 运行层的系统包时，在干净的源码检出中构建独立候选镜像。下列命令仅重建 `runtime` 阶段，允许复用 Java 构建缓存。扫描时使用候选镜像 ID，保留报告，避免覆盖日常网关和迁移服务共用的 `ai-order-assistant-gateway:latest`。
+
+```powershell
+$revision = git rev-parse HEAD
+if ($LASTEXITCODE -ne 0) { throw 'Cannot identify source revision' }
+docker build --no-cache-filter runtime --build-arg "VCS_REF=$revision" -t "ai-order-assistant-gateway:review-$revision" java-gateway
+```

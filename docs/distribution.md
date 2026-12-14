@@ -8,21 +8,11 @@
 
 ## 版本与镜像身份
 
-平台为 **Linux amd64**。部署配置和配套 Dockerfile 使用 `v0.3.1` 标签。下列应用镜像由 `v0.3.1` 源码提交 `ade9798aa4ef11e142f0b110a60b65b01b063348` 构建，GHCR 镜像标签为该完整提交 SHA。 [应用镜像来源](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.1)
+平台为 **Linux amd64**。`v0.3.1` 标签对应应用源码和部署配置，提交为 `ade9798aa4ef11e142f0b110a60b65b01b063348`。两张应用镜像使用该完整 SHA 作为 GHCR 标签。[分发提交 19183b8](https://github.com/W205614/AI-Order-Assistant/tree/19183b8fdd4c6a07128d933a05d7d692320f4470) 补充了本版镜像摘要和验收结果。源码标签中的清单仍指向 v0.3.0，请使用[本版清单](https://github.com/W205614/AI-Order-Assistant/blob/19183b8fdd4c6a07128d933a05d7d692320f4470/licenses/ghcr-candidates.json)或下文的固定摘要。
 
 ### GHCR 应用镜像
 
-首次安装和部署使用仓库 manifest 摘要。完整源码 SHA 同时用作镜像标签，可用于核对发布来源。
-
-```powershell
-$gateway = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:ffa54d33065fa6eb0d54466a3902e83cae87e84915e36da2ec83856c74d3c629'
-$agent = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:285e2fc9fe2b51e65d6b705aa77748bd97013d40dd9e67664d33cf3f68102d73'
-docker pull --platform linux/amd64 $gateway
-docker pull --platform linux/amd64 $agent
-
-docker image inspect --format '{{json .RepoDigests}}' $gateway
-docker image inspect --format '{{json .RepoDigests}}' $agent
-```
+首次安装请按 [Windows](#首次镜像启动) 或 [Linux](#linux-首次部署) 的完整流程操作。先核对镜像仓库和 manifest 摘要，再为 Compose 设置本地别名。拉取后可用 `docker image inspect --format '{{json .RepoDigests}}' <镜像引用>` 核对仓库摘要。
 
 公开 GHCR 包允许匿名获取；需要认证时按 [GitHub Container registry 说明](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)登录，不能把凭据写入仓库、Compose或示例。
 
@@ -32,7 +22,7 @@ docker image inspect --format '{{json .RepoDigests}}' $agent
 
 候选归档包含两张单层镜像。每张镜像保留运行配置、原始通知和对应源码入口。核对来源时分别检查归档、仓库 manifest、配置摘要和解压层摘要。 [本版验收](verification/2026-12-14-v0.3.1.md)
 
-Docker save可能重新序列化配置JSON，因此运行配置字段相同，不保证配置字节或整个归档SHA相同。image ID在不同存储实现中可能表示manifest或config digest；工具沿实际描述链、按身份类型分别核对，不假设二者相等。拉取和升级使用Release记录的完整仓库manifest摘要，源码SHA、config digest、diffID和归档SHA不能互相替代。
+`docker save` 可能重新序列化配置 JSON。即使运行配置相同，配置文件和归档的字节也可能变化。不同存储实现中的镜像 ID 可能对应 manifest 或 config 摘要。拉取和升级时请使用 Release 记录的仓库 manifest 摘要，源码 SHA、config 摘要、diffID 和归档 SHA 各自用于核对不同对象。
 
 发布维护使用 [publish-containers.yml](../.github/workflows/publish-containers.yml) 和 [publish-container-images.py](../scripts/publish-container-images.py)：从审查过的固定候选取得相同制品，校验当前包装提交的 CI/安全结果及原应用 Tag，验证归档的每张镜像、单层文件系统、运行配置和完整摘要，再推送并按 registry 摘要回拉。它不会重新构建应用，也不会部署日常环境。公开可见性和匿名拉取另以 Packages 页面及最终获取回执确认。
 
@@ -66,7 +56,7 @@ foreach ($image in ($images | Sort-Object -Unique)) {
 .\start.ps1 -ProjectName $project -EnvPath $envPath
 ```
 
-这里把同一已拉取镜像赋予 Compose 需要的本地名称，migrate 与 Gateway 使用同一镜像。`latest` 只是启动别名，版本身份仍以Release记录的仓库摘要核对。不要给这条镜像路线加 `-Build`；缺少可构建镜像时，即使不加它也可能自动构建，因此先准备全部镜像。源码 Docker 路线直接运行 `$env:APP_REVISION = git rev-parse HEAD` 和 `.\start.ps1 -Build`。
+这里把同一已拉取镜像赋予 Compose 需要的本地名称，migrate 与 Gateway 使用同一镜像。`latest` 只是启动别名，版本身份仍以 Release 记录的仓库摘要核对。不要给这条镜像路线加 `-Build`；缺少可构建镜像时，即使不加它也可能自动构建，因此先准备全部镜像。源码 Docker 路线直接运行 `$env:APP_REVISION = git rev-parse HEAD` 和 `.\start.ps1 -Build`。
 
 初始化脚本为缺失配置生成独立随机值，保留已有键，已有空值不会被重新生成。自定义 EnvPath 须先创建父目录。模型密钥可留空，普通点餐及模拟支付不依赖模型；`.env` 与生成账号不能公开。
 
@@ -88,11 +78,11 @@ docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml build
 docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml up --no-build -d --wait
 ```
 
-源码Docker路线使用 `APP_REVISION="$(git rev-parse HEAD)" docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml up --build -d --wait`。空库由MySQL初始化业务/迁移账号，migrate成功后网关才启动。已有卷不能直接套用首次步骤。本轮不据此声称macOS或arm64验收通过。
+源码 Docker 路线使用 `APP_REVISION="$(git rev-parse HEAD)" docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml up --build -d --wait`。空库由 MySQL 初始化业务和迁移账号，`migrate` 成功后网关才启动。已有卷不能直接套用首次步骤。macOS 和 arm64 未纳入 v0.3.1 验收。
 
 ### 检查与停止
 
-使用相同项目和配置执行 `docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml ps --all`；五个常驻服务应正常，migrate应成功退出。打开 `http://127.0.0.1:9090/campus/`，就绪接口为 `/actuator/health/readiness`，Prometheus为 `http://127.0.0.1:19091/`。真实登录及代表订单按[第一笔订单](../README.md#体验第一笔订单)验证，页面可打开不等于业务通过。
+使用相同项目和配置执行 `docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml ps --all`；五个常驻服务应正常，`migrate` 应成功退出。打开 `http://127.0.0.1:9090/campus/`，就绪接口为 `/actuator/health/readiness`，Prometheus 为 `http://127.0.0.1:19091/`。真实登录及代表订单按[第一笔订单](../README.md#体验第一笔订单)验证，页面可打开不等于业务通过。
 
 查看日志用 `docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml logs --tail 100 gateway agent migrate`；停止并保留数据用相同前缀执行 `stop`，不要删卷。拉取失败先核对平台、完整标签/摘要和访问条件，不以其他版本裸镜像替代。
 
@@ -121,21 +111,24 @@ python scripts/release.py deploy --project ai-order-assistant --env-file .env --
 if ($LASTEXITCODE -ne 0) { throw 'Release deployment failed' }
 ```
 
-存在媒体记录时还需匹配的 `--media-restore-report`。`prepare` 只准备和检查配置。`deploy` 校验备份时效与指纹，复用既有业务卷，执行一次迁移并启动服务。公网、云配置和回滚见[固定镜像发布与回滚](integrations.md#9-固定镜像发布与回滚)及[配套镜像维护](../deploy/security-runtimes.md)。
+存在媒体记录时还需匹配的 `--media-restore-report`。`prepare` 只准备和检查配置。`deploy` 校验备份时效与指纹，复用既有业务卷，执行迁移并启动服务。
+
+本机已有经验证的候选镜像时，也可传入完整 `sha256:<64位镜像ID>`。发布脚本会直接使用本地镜像。仓库镜像使用 `仓库@sha256:<摘要>`，部署时按摘要拉取。两条路径都要求有效备份和独立恢复报告。公网、云配置和回滚见[固定镜像发布与回滚](integrations.md#9-固定镜像发布与回滚)及[配套镜像维护](../deploy/security-runtimes.md)。
 
 部署后核对全部服务、业务入口及 MySQL、Redis、Prometheus 的实际镜像 ID。MySQL 的 `io.ai-order.gosu.go-version` 应为 `1.27.5`，Prometheus 的 `com.ai-order.security.compress` 应为 `v1.20.3`。如继续用 `start.ps1` 日常启动，验收通过后将已验证的 `$gatewayImage` 和 `$agentImage` 分别以 `docker tag` 同步到 `ai-order-assistant-gateway:latest` 和 `ai-order-assistant-agent:latest`。原环境处于停止状态时，验收结束后恢复停止。 [检查与停止](#检查与停止)
 
 ## 历史 Maven 入口迁移
 
-当前应用入口已迁移为GHCR及源码启动，Maven仅用于本地Java构建和测试。v0.1.2曾发布薄JAR、POM及自身源码JAR；这是历史发表事实，不是v0.1.3的获取方式。旧v0.1.2应用包已纳入授权清退，具体执行与删除回执见 [v0.1.3 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.1.3)；本文不再提供旧包获取教程。
-
-正常历史Tag/Release、原JavaZIP、第三方源码、原始通知和恢复材料继续保留。旧版验证报告保留原测试与发表记录，由Release说明交代当前入口；不改写历史为从未发布Maven，也不因应用包退役删除对应源码。
+Maven 仅用于 Java 源码构建和测试。v0.1.2 曾发布的薄 JAR、POM 和自身源码 JAR 已清退，回执见 [v0.1.3 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.1.3)。历史标签、发行页、Java ZIP、第三方源码与原始通知继续保留。
 
 ## 容器的许可与对应源码
 
-v0.3.1 应用镜像内的 `/licenses` 索引记录实际组件、对应源码和原始许可。Gateway 的 Java 依赖保持不变。Agent 镜像内的 `/licenses/python-v0.3.1/` 包含[本次更新的 Python 包](../licenses/agent-python-0.3.1.json)的源码及许可。两张镜像沿用 v0.2.10 的 Alpine 源码附件和校验清单。配套监控与反代镜像的 Go 1.27.5 输入单独固定。 [Alpine 源码](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.10/AI-Order-Assistant-0.2.10-alpine-runtime-sources.tar.gz) · [SHA-256 清单](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.10/AI-Order-Assistant-0.2.10-SHA256SUMS.txt) · [运行时输入锁](../licenses/runtime-source-20261212.json)
+v0.3.1 应用镜像内的 `/licenses` 索引记录实际组件、对应源码和原始许可。Gateway 的 Java 依赖保持不变。Agent 镜像内的 `/licenses/python-v0.3.1/` 包含[本次更新的 Python 包](../licenses/agent-python-0.3.1.json)的源码及许可。两张镜像沿用 v0.2.10 的 Alpine 源码附件和校验清单。配套监控与反代镜像的 Go 1.27.5 输入单独固定。 [Alpine 源码](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.10/AI-Order-Assistant-0.2.10-alpine-runtime-sources.tar.gz) · [SHA-256 清单](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.10/AI-Order-Assistant-0.2.10-SHA256SUMS.txt) · [Alpine 输入锁](../licenses/runtime-source-20261212.json) · [Go 1.27.5 输入锁](../licenses/runtime-source-20261210.json)
 
-安全 CI 中可以下载的 Caddy、Prometheus、Alertmanager 镜像归档也属于分发。历史 7 份工件按每一层检查，包含已被后续 `COPY` 或包升级覆盖、仍实际存在于归档中的程序和包；仅检查最终 rootfs、根 MIT 或扫描报告不够。
+<details>
+<summary>历史基础镜像、对应源码与许可核验步骤</summary>
+
+安全 CI 提供下载的 Caddy、Prometheus、Alertmanager 镜像归档也属于分发。历史 7 份工件按层核对，覆盖后续 `COPY` 或包升级替换后仍留在归档中的程序和包。
 
 [container-distribution.lock.json](../licenses/container-distribution.lock.json)固定实际组件与材料。历史基础材料由以下四份互补的Release资产提供，v0.1.3追加基础设施增量，不能只下载其中一份来替代完整清单：
 
@@ -156,20 +149,21 @@ BusyBox材料保留精确上游镜像层映射、配置、补丁、Buildroot和u
 
 历史 `legacy` scope保留OS/追加Go候选重建语义；v0.1.3历史增量使用 `scope=release-delta`、[增量输入锁](../licenses/release-delta-source-inputs.json)及明确 `--version 0.1.3`。此工作流的手动 `publish=true` 才允许向既有Release追加，可用成功 `prepared_run_id` 推广同仓库、同工作流的原候选，不重建另一份、不自动创建Tag/Release。发布前核对适用锁，同名不同字节必须失败。v0.1.4应用增量使用本文下方列出的独立输入锁与公开资产；各版本对应源码、通知、锁和回执按其覆盖范围保留，不因CI工件到期删除Release资产。
 
+</details>
+
 ## 发布维护
 
-1. 对干净应用源码运行适用测试、安全和质量检查，固定源码Tag、制品摘要及对应源码/通知；全部适用严重级别未解决告警或扫描错误均阻止安全门禁。
-2. 完成相应分支/标签CI及许可门禁后，推广同一已验候选至两个GHCR仓库的完整源码SHA标签，不重新构建应用、不覆盖已有公开版本。
-3. 实际匿名拉取标签与摘要，核对OCI描述链、config、层字节与运行配置，完成适用平台的隔离运行及约定本机环境验收。
-4. 更新并远端核验文档入口、版本与验证边界，保留正常历史版本、附件和对应源码；历史Maven入口迁移状态见上节。
+1. 对干净的应用源码运行适用测试和质量检查，固定源码标签、制品摘要、对应源码及通知。适用严重级别中的未解决告警和扫描错误均会阻止发布。
+2. 分支和标签的 CI、安全及许可检查通过后，将同一候选镜像推送至两个 GHCR 仓库，使用完整源码 SHA 作为标签。保留已有公开版本和附件。
+3. 分别按标签和摘要匿名拉取镜像，核对 OCI 描述链、配置和层字节，在隔离环境和约定的本机环境验收。
+4. 更新文档，核对远端入口、版本和验收范围。分发文档可以晚于源码提交，无需重打标签或重新发布。权限或材料不足时记录具体阻碍。
 
-文档提交可晚于镜像来源，不能为使SHA相同重打Tag或重复发布。原Maven应用发布脚本和工作流已从当前工程回收，Git历史保留其实现；它们不是当前下载或发布入口。
-
-旧版本保留，不重打 Tag 或覆盖历史附件。权限或材料不齐时如实记录受阻项，不将列表查询失败推断为没有包或无法推送。
+<details>
+<summary>v0.1.4 应用增量源码与通知</summary>
 
 v0.1.4 应用另提供[固定应用增量源包](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.4/AI-Order-Assistant-0.1.4-application-delta-source-materials.tar.gz)、[完整原始通知](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.4/AI-Order-Assistant-0.1.4-application-delta-NOTICES.txt)及[逐成员摘要清单](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.4/AI-Order-Assistant-0.1.4-application-delta-source-materials.manifest.json)。源包 SHA-256 为 `a69e40fe57ce64d76c8cda4a25917771549353404329e993940b3fbc2973fb23`，固定输入见 [application-0.1.4-source-inputs.json](../licenses/application-0.1.4-source-inputs.json)。它补充 Okio 3.18.2、六个升级的 Python 分发以及 pydantic-core 锁中六个新增 Rust crate 版本的精确源码、匹配 wheel 与原始法律文本；其余组件按镜像 `/licenses/inventories/` 继续对应上述历史材料。下载新增量包不能代替历史完整源码和通知，Go 1.27.4 基础设施补件也不能代替本应用增量。
 
-本机日常升级也可向 `scripts/release.py` 传入已有候选的完整 `sha256:<64位镜像ID>`，它不会拉取或重新构建本地镜像；registry 镜像仍使用 `仓库@sha256:<摘要>`。两条路径都要求匹配的数据库备份及独立恢复证据，不接受可变标签，也不会跳过迁移和数据保留门禁。本机镜像与公开应用包的身份及实际来源另留验收记录，不将本地镜像当作已经公开发布的镜像包。
+</details>
 
 ## v0.2.0 应用增量材料
 

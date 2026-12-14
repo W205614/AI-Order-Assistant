@@ -16,7 +16,7 @@
 
 前端是 Java 提供的原生 HTML/CSS/JavaScript，位于 `java-gateway/src/main/resources/static/`，无需单独安装前端依赖。CI 中的 Node 用于脚本检查和浏览器验证。
 
-应用由 Gateway、Agent 两张 Docker/OCI 镜像分发；`scripts/publish-container-images.py` 与手动容器工作流核验并推广同一候选，源码、包装提交和仓库摘要分别关联，见[应用分发](distribution.md)。Maven用于Java源码构建与测试；旧Maven应用发表实现仅供历史追溯，当前下载入口已迁移。普通推送只触发验证，不自动发布应用或部署。
+应用由 Gateway、Agent 两张 Docker/OCI 镜像分发；`scripts/publish-container-images.py` 与手动容器工作流核验并推广同一候选，源码、包装提交和仓库摘要分别关联，见[应用分发](distribution.md)。Maven 用于 Java 源码构建与测试。[历史 Maven 应用包](distribution.md#历史-maven-入口迁移)已清退。普通推送只触发验证，不自动发布应用或部署。
 
 ## Java：从页面到交易
 
@@ -73,7 +73,7 @@
 4. [app/agent/graph.py](../agent-service/app/agent/graph.py)、`tools.py`、`cart_router.py` 和 `app/rag/`：原单店编排、工具、确定性购物车路由与 FAQ。
 5. `app/config.py`、`redis_client.py`、`budget.py`、`metrics.py`、`backup_metrics.py`：配置、共享 Redis 连接、额度、日志指标和备份健康指标。
 
-普通页面操作通过Java完成；AI对话经Java调用Python，Python按需回调Java工具。AI可以准备购物车或草稿，确认下单、取消和支付仍需顾客在页面操作。模型与第三方支付网络调用不放进数据库事务内；支付、退款和通知任务保存在MySQL，重启后继续查询或处理，渠道结果未知时保留待查询状态。FAQ的运行时能力约束见`app/rag/runtime_policy.py`。
+普通页面操作通过 Java 完成。AI 对话经 Java 调用 Python，Python 按需回调 Java 工具。AI 可以准备购物车或草稿，确认下单、取消和支付仍需顾客在页面操作。模型与第三方支付网络调用不放进数据库事务内；支付、退款和通知任务保存在 MySQL，重启后继续查询或处理，渠道结果未知时保留待查询状态。FAQ 的运行时能力约束见 `app/rag/runtime_policy.py`。
 
 `agent-service/tests/` 提供确定性回归。`agent-service/evals/` 提供离线 FAQ 评测和原单店真实模型评测。校园 12 场景评测从 [run-campus-eval.py](../scripts/run-campus-eval.py) 进入，生成场景结果和用量报告。真实提供商调用需显式配置且可能收费。`requirements.txt` 与 `requirements.lock.txt` 一起安装，`environment.yml` 与 `run-*.bat/sh` 是可选 Conda 开发入口。
 
