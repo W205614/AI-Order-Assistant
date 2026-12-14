@@ -35,15 +35,15 @@
 2. **搜索并核价。** Agent 提取预算和商品需求，Java 在可售菜单中搜索组合，核算商品、包装和配送费用。也可以直接在页面输入预算和关键词，跳过模型。
 3. **由顾客决定是否加购。** 推荐不会改动购物车。点击方案加购时，Java 复核履约条件、商品版本和库存。用文字要求加购时，Agent 还会检查写入意图，工具数量与已识别的目标数量冲突时会请顾客澄清。创建订单和支付始终需要顾客在页面确认。
 
-Compose 部署通过 Redis 共享请求频率和每日额度。对话超时前已完成的加购可能已经生效，重试前请先核对购物车。校园回归覆盖 12 个场景，常规 CI 使用固定响应，真实模型单独验收。[工具与权限](docs/campus-commerce.md#ai-与权限) · [预算与降级](docs/operations.md#ai-预算与降级) · [本版验收](docs/verification/2026-12-12-v0.3.0.md)
+Compose 部署通过 Redis 共享请求频率和每日额度。对话超时前已完成的加购可能已经生效，重试前请先核对购物车。校园回归覆盖 12 个场景，常规 CI 使用固定响应，真实模型单独验收。[工具与权限](docs/campus-commerce.md#ai-与权限) · [预算与降级](docs/operations.md#ai-预算与降级) · [本版验收](docs/verification/2026-12-14-v0.3.1.md)
 
 ## 当前版本与维护
 
-当前版本为 **[v0.3.0](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.0)**，校园页默认打开 AI 点餐。示例可以编辑，对话展示已完成的工具操作，推荐组合可直接加购。手机底栏可切换 AI、菜单、购物车、订单和优惠券。
+当前版本为 **[v0.3.1](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.1)**，本次补丁更新 Agent 序列化依赖。校园页默认打开 AI 点餐。示例可以编辑，对话展示已完成的工具操作，推荐组合可直接加购。手机底栏可切换 AI、菜单、购物车、订单和优惠券。
 
 Gateway 和 Agent 提供 Linux amd64 **Docker/OCI 镜像**，数据库结构沿用 Flyway V11。已有数据库升级前请先备份并独立验证恢复。[镜像版本与升级步骤](docs/distribution.md#版本与镜像身份)
 
-[本版变更与验收](docs/verification/2026-12-12-v0.3.0.md) · [此前的真实模型对照](https://github.com/W205614/AI-Order-Assistant/blob/95400251ecafcd4e439b1a849326f120407c36e6/docs/verification/2026-12-10-campus-agent-evaluation.md)
+[本版变更与验收](docs/verification/2026-12-14-v0.3.1.md) · [此前的真实模型对照](https://github.com/W205614/AI-Order-Assistant/blob/95400251ecafcd4e439b1a849326f120407c36e6/docs/verification/2026-12-10-campus-agent-evaluation.md)
 
 日常维护和停止服务见[运维指南](docs/operations.md)，正式接入前请逐项核对[上线准入](docs/production-readiness.md)。
 
@@ -66,10 +66,10 @@ Gateway 和 Agent 提供 Linux amd64 **Docker/OCI 镜像**，数据库结构沿�
 
 以下命令用于全新部署。已有数据库请先阅读[已有数据的升级](docs/distribution.md#已有数据的升级)和[备份策略](docs/operations.md#备份恢复与清理)。
 
-检出 `v0.3.0` 标签获取部署配置。标签内的 README 仍保留上一版镜像信息，请继续使用本页下方的摘要或查看 [v0.3.0 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.0)
+检出 `v0.3.1` 标签获取部署配置。标签内的 README 仍保留上一版镜像信息，请继续使用本页下方的摘要或查看 [v0.3.1 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.1)
 
 ```powershell
-git clone --branch v0.3.0 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
+git clone --branch v0.3.1 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 $env:APP_REVISION = git rev-parse HEAD
 .\scripts\initialize-env.ps1
@@ -84,8 +84,8 @@ $env:APP_REVISION = git rev-parse HEAD
 **使用发布的应用镜像（Windows PowerShell）**
 
 ```powershell
-$gateway = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:840084bb8310000fefe38c9096cc619a071041667b66e32f8894cf06e67fd102'
-$agent = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:380c4923c5e27e279314104afcc34591e93efa1676a4d773955df5485392208e'
+$gateway = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:ffa54d33065fa6eb0d54466a3902e83cae87e84915e36da2ec83856c74d3c629'
+$agent = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:285e2fc9fe2b51e65d6b705aa77748bd97013d40dd9e67664d33cf3f68102d73'
 docker pull --platform linux/amd64 $gateway
 if ($LASTEXITCODE -ne 0) { throw 'Gateway pull failed' }
 docker pull --platform linux/amd64 $agent
@@ -114,7 +114,7 @@ $env:APP_REVISION = git rev-parse HEAD
 <summary>Linux：从源码首次部署</summary>
 
 ```bash
-git clone --branch v0.3.0 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
+git clone --branch v0.3.1 --depth 1 https://github.com/W205614/AI-Order-Assistant.git
 cd AI-Order-Assistant
 cp .env.example .env
 # 先按下方说明编辑 .env，再启动
@@ -275,8 +275,8 @@ LLM_MODEL=gpt-6-luna
 - [开发与协作](CONTRIBUTING.md)：本地环境、修改边界、必要检查与提交材料。
 - [应用分发](docs/distribution.md)：两张 GHCR 应用镜像、源码版本、首次启动、许可材料与按摘要升级。
 - [安全说明](SECURITY.md)：安全问题报告、版本检查与部署配置。
-- [v0.3.0 应用镜像与部署](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.0)
-- [v0.3.0 发布验收](docs/verification/2026-12-12-v0.3.0.md) · [校园 Agent 评测](https://github.com/W205614/AI-Order-Assistant/blob/95400251ecafcd4e439b1a849326f120407c36e6/docs/verification/2026-12-10-campus-agent-evaluation.md)
+- [v0.3.1 应用镜像与部署](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.1)
+- [v0.3.1 发布验收](docs/verification/2026-12-14-v0.3.1.md) · [校园 Agent 评测](https://github.com/W205614/AI-Order-Assistant/blob/95400251ecafcd4e439b1a849326f120407c36e6/docs/verification/2026-12-10-campus-agent-evaluation.md)
 
 默认启动仍面向本地演示。真实服务以接入配置和本轮验收记录为准；自动派单、平台抽佣及骑手资金结算不在当前范围。商家确认实际食材与后厨交叉接触信息后录入过敏原资料。
 
