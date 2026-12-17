@@ -750,7 +750,7 @@
     "licenses/compress-1.20.2-source.json": "7d69d0c0ac26741e3afc361b8bbe818f65fb4cbc6bfd825396038825a1a486d7",
     "licenses/prometheus-3.16.0-source.json": "0cdc3dab85fd915530eb3ff965ca09f9c635023fd84840f74c02dc4e25218ab5",
     "licenses/caddy-apk-tools-3.0.12-source.json": "be9364555cabf251f2004168d64b53b5c6762a441d76c6fa74e044f814723ecf",
-    "licenses/caddy-busybox-1.37.0-r33-source.json": "5d8556c1eb87af4c53f93f963acdf69f92840388ed55d14e4e7be2f0e692af35"
+    "licenses/caddy-busybox-1.37.0-r33-source.json": "2c8ff05b07655cca742b4201867a35b930107f98cad932147802bfc14fc5e5bb"
   },
   "bundles": [
     {
