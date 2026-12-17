@@ -14,7 +14,7 @@ import urllib.request
 SPEC = importlib.util.spec_from_file_location("source_bundle", Path(__file__).with_name("build-distribution-bundle.py"))
 BUNDLE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BUNDLE)
-REPOSITORY = "W205614/AI-Order-Assistant"
+REPOSITORY = "WangJinyangX/AI-Order-Assistant"
 WORKFLOW_PATH = ".github/workflows/prepare-license-materials.yml"
 
 

@@ -5889,7 +5889,7 @@
         }
       ],
       "sha256": "1ca2d9453529956b7f7e6b23f9d444be6244514f8ff812a1be0e395b102adb22",
-      "url": "https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-go-base-source-materials.tar.gz"
+      "url": "https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-go-base-source-materials.tar.gz"
     },
     {
       "bytes": 30596232,
@@ -7837,7 +7837,7 @@
         }
       ],
       "sha256": "7d14f3aa6b135ec666f82399448ded33812e574dc031fd96477934cc5e5a3e11",
-      "url": "https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-ui-source-materials.tar.gz"
+      "url": "https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-ui-source-materials.tar.gz"
     },
     {
       "bytes": 765907196,
@@ -17004,7 +17004,7 @@
         }
       ],
       "sha256": "ac70cfe0f989fd36d93715b0889e6556dd7e9a184297322858e5d3515159c989",
-      "url": "https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-os-source-materials.tar.gz"
+      "url": "https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-os-source-materials.tar.gz"
     },
     {
       "bytes": 336719069,
@@ -17336,11 +17336,11 @@
         }
       ],
       "sha256": "3e7b82f993ffe348401809193d5067e4e61df410081f99ed7898c147077e901c",
-      "url": "https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-go-additional-source-materials.tar.gz"
+      "url": "https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-go-additional-source-materials.tar.gz"
     },
     {
       "id": "release-delta-0.1.3",
-      "url": "https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-release-delta-source-materials.tar.gz",
+      "url": "https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-release-delta-source-materials.tar.gz",
       "sha256": "a65624290909fbd83c56421f25334da99aa87347a08c6a97819bcb0e3e8243d0",
       "bytes": 200852435,
       "manifestPath": "MANIFEST.json",
@@ -19467,7 +19467,7 @@
     },
     {
       "id": "go-security-20261112",
-      "url": "https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-go1.27.4-20261112-source-materials.tar.gz",
+      "url": "https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-go1.27.4-20261112-source-materials.tar.gz",
       "sha256": "ed9f7cf923b972b46ba192c77b2e507061640ad7115ef14df55fbfc7e643e6a9",
       "bytes": 34693039,
       "manifestPath": "MANIFEST.json",
@@ -19639,7 +19639,7 @@
     },
     {
       "id": "otel-sdk-log-20261114",
-      "url": "https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-go-additional-source-materials.tar.gz",
+      "url": "https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-go-additional-source-materials.tar.gz",
       "sha256": "6359147e8ecc89b69f3a41d3aa00c3b18efe043a20e8c618b6b42dda15577c97",
       "bytes": 129498,
       "manifestPath": "MANIFEST.json",
@@ -19774,11 +19774,11 @@
           "bytes": 2583537
         }
       ],
-      "url": "https://raw.githubusercontent.com/W205614/AI-Order-Assistant/1e24508ba94ccd43397a634ead91c8d924345d4d/licenses/caddy-alpine-20261125-source-materials.tar.gz"
+      "url": "https://raw.githubusercontent.com/WangJinyangX/AI-Order-Assistant/1e24508ba94ccd43397a634ead91c8d924345d4d/licenses/caddy-alpine-20261125-source-materials.tar.gz"
     },
     {
       "id": "caddy-alpine-20261202",
-      "url": "https://raw.githubusercontent.com/W205614/AI-Order-Assistant/6922e7d0b9190fa66a218b912a144a9de2a393a3/licenses/caddy-alpine-20261202-source-materials.tar.gz",
+      "url": "https://raw.githubusercontent.com/WangJinyangX/AI-Order-Assistant/6922e7d0b9190fa66a218b912a144a9de2a393a3/licenses/caddy-alpine-20261202-source-materials.tar.gz",
       "sha256": "6f098a7c085409f361b95ed4e3b700cc4dc3a33a853efaed057a1ee106468446",
       "bytes": 505814,
       "manifestPath": "MANIFEST.json",
@@ -20262,7 +20262,7 @@
           "bytes": 53337293
         }
       ],
-      "url": "https://raw.githubusercontent.com/W205614/AI-Order-Assistant/46418577d5f8cdf12ae7353f12a3e7aedaaf9aaa/licenses/caddy-openssl-20261202-source-materials.tar.gz"
+      "url": "https://raw.githubusercontent.com/WangJinyangX/AI-Order-Assistant/46418577d5f8cdf12ae7353f12a3e7aedaaf9aaa/licenses/caddy-openssl-20261202-source-materials.tar.gz"
     },
     {
       "id": "runtime-20261210",

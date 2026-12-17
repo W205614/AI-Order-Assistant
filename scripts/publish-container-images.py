@@ -17,9 +17,9 @@ import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORY = "W205614/AI-Order-Assistant"
+REPOSITORY = "WangJinyangX/AI-Order-Assistant"
 SOURCE_URL = "https://github.com/" + REPOSITORY
-TARGETS = {service: "ghcr.io/w205614/ai-order-assistant-" + service for service in ("gateway", "agent")}
+TARGETS = {service: "ghcr.io/wangjinyangx/ai-order-assistant-" + service for service in ("gateway", "agent")}
 ACCEPT_MANIFESTS = ", ".join([
     "application/vnd.oci.image.manifest.v1+json", "application/vnd.docker.distribution.manifest.v2+json",
     "application/vnd.oci.image.index.v1+json", "application/vnd.docker.distribution.manifest.list.v2+json",

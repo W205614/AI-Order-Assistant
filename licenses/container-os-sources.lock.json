@@ -7,7 +7,7 @@
       "sources-lock-fetchable.json": "d4648c54334de7a8e8192e240d5ee93cf4154b55d1c6de99b74f9d73ec7f6771",
       "infra-os-sources-lock.json": "6fe118fe3bc861cfd19f5e5b33f5d71dc10461faad9b0aaace67c9bfe0f701fa"
     },
-    "historicalArtifactInspectionRun": "https://github.com/W205614/AI-Order-Assistant/actions/runs/42622652839",
+    "historicalArtifactInspectionRun": "https://github.com/WangJinyangX/AI-Order-Assistant/actions/runs/42622652839",
     "busyboxRootfsDiffId": "sha256:aa34e3131bf0650960e1ec314a32f7295b019a881db18dda84d319e96c3d68df",
     "busyboxRecipeCommit": "7f8c76693ac4a64018eb67cf2768e5792d24bf6e",
     "applicationGatewayImageId": "sha256:5f184b57e079c5cdc639e7b41968f8465fd93cb26eccdda2c6d5ad839419b509",
@@ -10609,7 +10609,7 @@
         {
           "component": "Captured final-runtime legal and build records",
           "version": "0.1.2",
-          "sourceURL": "https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-captured-runtime-notices.tar.gz",
+          "sourceURL": "https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-captured-runtime-notices.tar.gz",
           "role": "captured-notices-archive"
         }
       ],
@@ -10617,7 +10617,7 @@
       "bytes": 1331006,
       "component": "Captured final-runtime legal and build records",
       "version": "0.1.2",
-      "sourceURL": "https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-captured-runtime-notices.tar.gz",
+      "sourceURL": "https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-captured-runtime-notices.tar.gz",
       "roles": [
         "captured-notices-archive"
       ],

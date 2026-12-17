@@ -366,7 +366,7 @@ class ActualDockerSaveTest(unittest.TestCase):
     def test_actual_docker_save_descriptor_chain_and_engine_identity(self):
         nonce = uuid.uuid4().hex
         version = "0.0." + str(int(nonce, 16))
-        marker = "io.github.w205614.ai-order-assistant.publication-fixture"
+        marker = "io.github.wangjinyangx.ai-order-assistant.publication-fixture"
         created = []
         try:
             for service in ("gateway", "agent"):

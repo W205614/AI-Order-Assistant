@@ -2666,7 +2666,7 @@
     },
     {
       "localPath": "project-caddy/deploy/caddy/.dockerignore",
-      "sourceURL": "https://raw.githubusercontent.com/W205614/AI-Order-Assistant/f8df0ad16a4b390c3d8ba649c407540377e18cac/deploy/caddy/.dockerignore",
+      "sourceURL": "https://raw.githubusercontent.com/WangJinyangX/AI-Order-Assistant/f8df0ad16a4b390c3d8ba649c407540377e18cac/deploy/caddy/.dockerignore",
       "sha256": "968671aff002076ef6d16a66c2dac09493ef05d454a5aae781ffd87df6b470a2",
       "bytes": 39,
       "component": "AI-Order-Assistant Caddy build inputs",
@@ -2677,7 +2677,7 @@
     },
     {
       "localPath": "project-caddy/deploy/caddy/Dockerfile",
-      "sourceURL": "https://raw.githubusercontent.com/W205614/AI-Order-Assistant/f8df0ad16a4b390c3d8ba649c407540377e18cac/deploy/caddy/Dockerfile",
+      "sourceURL": "https://raw.githubusercontent.com/WangJinyangX/AI-Order-Assistant/f8df0ad16a4b390c3d8ba649c407540377e18cac/deploy/caddy/Dockerfile",
       "sha256": "179c831ce240f588335112bb9c0a2e0c4d17fee3bd8098621071200bd0353cb7",
       "bytes": 1559,
       "component": "AI-Order-Assistant Caddy build inputs",
@@ -2688,7 +2688,7 @@
     },
     {
       "localPath": "project-caddy/deploy/caddy/go.mod",
-      "sourceURL": "https://raw.githubusercontent.com/W205614/AI-Order-Assistant/f8df0ad16a4b390c3d8ba649c407540377e18cac/deploy/caddy/go.mod",
+      "sourceURL": "https://raw.githubusercontent.com/WangJinyangX/AI-Order-Assistant/f8df0ad16a4b390c3d8ba649c407540377e18cac/deploy/caddy/go.mod",
       "sha256": "37b301fc5a23605645765cef537d56ed02b0816067e3e0bb5dd3210b054da9f9",
       "bytes": 9089,
       "component": "AI-Order-Assistant Caddy build inputs",
@@ -2699,7 +2699,7 @@
     },
     {
       "localPath": "project-caddy/deploy/caddy/go.sum",
-      "sourceURL": "https://raw.githubusercontent.com/W205614/AI-Order-Assistant/f8df0ad16a4b390c3d8ba649c407540377e18cac/deploy/caddy/go.sum",
+      "sourceURL": "https://raw.githubusercontent.com/WangJinyangX/AI-Order-Assistant/f8df0ad16a4b390c3d8ba649c407540377e18cac/deploy/caddy/go.sum",
       "sha256": "62b8ea4d6a99e8261f4d68b140ef65f37b7d6b8fd1722fc6c465a0fc6f53bcc7",
       "bytes": 54516,
       "component": "AI-Order-Assistant Caddy build inputs",
@@ -2710,7 +2710,7 @@
     },
     {
       "localPath": "project-caddy/deploy/caddy/main.go",
-      "sourceURL": "https://raw.githubusercontent.com/W205614/AI-Order-Assistant/f8df0ad16a4b390c3d8ba649c407540377e18cac/deploy/caddy/main.go",
+      "sourceURL": "https://raw.githubusercontent.com/WangJinyangX/AI-Order-Assistant/f8df0ad16a4b390c3d8ba649c407540377e18cac/deploy/caddy/main.go",
       "sha256": "8c6457a2403716f42b475e3c396427218eecbd9255f61083b3f9a28c0285f4c5",
       "bytes": 334,
       "component": "AI-Order-Assistant Caddy build inputs",

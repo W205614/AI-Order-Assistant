@@ -2,7 +2,7 @@
 
 v0.3.1 已完成个人学习与本地多角色演示验收。校园多商户试运营需要在目标环境验证正式渠道、数据恢复和运维流程。请按实际启用的能力逐项核对并留存证据。
 
-v0.3.1 更新 Agent 序列化依赖，沿用 v0.2.10 的数据库镜像。 [v0.3.1 部署验收](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.1) · [v0.3.1 应用验收](verification/2026-12-14-v0.3.1.md)
+v0.3.1 更新 Agent 序列化依赖，沿用 v0.2.10 的数据库镜像。 [v0.3.1 部署验收](https://github.com/WangJinyangX/AI-Order-Assistant/releases/tag/v0.3.1) · [v0.3.1 应用验收](verification/2026-12-14-v0.3.1.md)
 
 ## 启用前必须完成
 

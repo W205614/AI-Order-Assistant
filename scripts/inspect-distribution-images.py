@@ -188,7 +188,7 @@ def main():
     parser.add_argument("--inventory", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--scratch", type=Path, required=True)
-    parser.add_argument("--repository", default="W205614/AI-Order-Assistant")
+    parser.add_argument("--repository", default="WangJinyangX/AI-Order-Assistant")
     args = parser.parse_args()
     all_go_binaries = []
     all_errors = []
