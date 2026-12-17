@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "scope": "Alpine v3.23 BusyBox, busybox-binsh and ssl_client 1.37.0-r33 in the Caddy runtime. The aports archive contains the complete main/busybox recipe including patches and configuration.",
+  "materials": [
+    {
+      "localPath": "alpine-sources/busybox-1.37.0-r33/busybox-1.37.0.tar.bz2",
+      "sourceURL": "https://distfiles.alpinelinux.org/distfiles/v3.23/busybox-1.37.0.tar.bz2",
+      "sha256": "3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4",
+      "bytes": 2565764,
+      "role": "source"
+    },
+    {
+      "localPath": "alpine-sources/busybox-1.37.0-r33/aports-busybox.tar.gz",
+      "sourceURL": "https://gitlab.alpinelinux.org/alpine/aports/-/archive/1fe9ee6d2144c377da1028757fafc44e4746bff5/aports-1fe9ee6d2144c377da1028757fafc44e4746bff5-main-busybox.tar.gz?path=main/busybox",
+      "sha256": "03d1fae42fecbfbae67c8d3e9d4db8eb73accd79351c11a8d8a642b777086dc3",
+      "bytes": 81167,
+      "role": "build-recipe"
+    },
+    {
+      "localPath": "alpine-sources/busybox-1.37.0-r33/LICENSE",
+      "archivePath": "alpine-sources/busybox-1.37.0-r33/busybox-1.37.0.tar.bz2",
+      "archiveMember": "busybox-1.37.0/LICENSE",
+      "sha256": "bbfc9843646d483c334664f651c208b9839626891d8f17604db2146962f43548",
+      "bytes": 18348,
+      "role": "original-notice"
+    }
+  ]
+}
