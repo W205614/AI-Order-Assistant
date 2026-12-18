@@ -634,7 +634,8 @@
     "f3547b3d78d08a028a4833ddb83b77cf012838c078bfd2b76355f53d1d8bba62",
     "f737d4948fc1ef95b32775c94fbc892bd84d5f080e18cd6efb6e3b4c8056c839",
     "fa9c856a9ade2a121fa9e7ad7ae918e54404b4cf43d46e6af8084953d3ca4784",
-    "b9ded44156f801ce2134590afd601d4683dbb8aedd50deb1c7e40de6b46edc57"
+    "b9ded44156f801ce2134590afd601d4683dbb8aedd50deb1c7e40de6b46edc57",
+    "887a9eb04bea7ae726cbd2dd27bdac610e1034b307b8d2921384d76cc4d84e88"
   ],
   "approvedOsDatabases": [
     {
@@ -707,6 +708,18 @@
         "caddy-apk-tools-3.0.12",
         "caddy-busybox-1.37.0-r33"
       ]
+    },
+    {
+      "path": "lib/apk/db/installed",
+      "sha256": "c7a0d235d7986520142bbb79063ece0eb2b1978fece3b499ac45cfca95bc6e80",
+      "bundles": [
+        "os",
+        "caddy-alpine-20261125",
+        "caddy-alpine-20261202",
+        "caddy-openssl-20261202",
+        "caddy-apk-tools-3.0.12",
+        "caddy-busybox-1.37.0-r34"
+      ]
     }
   ],
   "buildInputDirectories": {
@@ -750,7 +763,8 @@
     "licenses/compress-1.20.2-source.json": "7d69d0c0ac26741e3afc361b8bbe818f65fb4cbc6bfd825396038825a1a486d7",
     "licenses/prometheus-3.16.0-source.json": "0cdc3dab85fd915530eb3ff965ca09f9c635023fd84840f74c02dc4e25218ab5",
     "licenses/caddy-apk-tools-3.0.12-source.json": "be9364555cabf251f2004168d64b53b5c6762a441d76c6fa74e044f814723ecf",
-    "licenses/caddy-busybox-1.37.0-r33-source.json": "2c8ff05b07655cca742b4201867a35b930107f98cad932147802bfc14fc5e5bb"
+    "licenses/caddy-busybox-1.37.0-r33-source.json": "2c8ff05b07655cca742b4201867a35b930107f98cad932147802bfc14fc5e5bb",
+    "licenses/caddy-busybox-1.37.0-r34-source.json": "fd34d73a1e1182ed7289673b268b59d96f3dc62a5f8558d45664d9de55601b38"
   },
   "bundles": [
     {
@@ -20512,6 +20526,13 @@
       "noticeMembers": [
         "alpine-sources/busybox-1.37.0-r33/LICENSE"
       ]
+    },
+    {
+      "id": "caddy-busybox-1.37.0-r34",
+      "upstreamInputLock": "licenses/caddy-busybox-1.37.0-r34-source.json",
+      "noticeMembers": [
+        "alpine-sources/busybox-1.37.0-r34/LICENSE"
+      ]
     }
   ],
   "compiledGoPaths": [
@@ -26288,6 +26309,34 @@
         }
       },
       "bundle": "caddy-busybox-1.37.0-r33"
+    },
+    "caddyBusybox20261218": {
+      "osDatabaseSHA256": "c7a0d235d7986520142bbb79063ece0eb2b1978fece3b499ac45cfca95bc6e80",
+      "packages": {
+        "busybox": {
+          "version": "1.37.0-r34",
+          "aportsCommit": "f6af83adcb64af9bf1f0cdb7f6955f17775e38d1",
+          "apkSHA256": "fa7fad070289ba79cc3c776f0f4155213a9dc004832ffea9bb8a780ca37ed163",
+          "files": {
+            "bin/busybox": "887a9eb04bea7ae726cbd2dd27bdac610e1034b307b8d2921384d76cc4d84e88"
+          }
+        },
+        "busybox-binsh": {
+          "version": "1.37.0-r34",
+          "aportsCommit": "f6af83adcb64af9bf1f0cdb7f6955f17775e38d1",
+          "apkSHA256": "c05e9ff1e83dcaafa69e8b2cddd20d14333efd261b21942cd25eae91b73c6ec4",
+          "files": {}
+        },
+        "ssl_client": {
+          "version": "1.37.0-r34",
+          "aportsCommit": "f6af83adcb64af9bf1f0cdb7f6955f17775e38d1",
+          "apkSHA256": "3b9f089cdf83b7191dd3f78ddfdc164d9e2f877df08948b712d91a95c2badc26",
+          "files": {
+            "usr/bin/ssl_client": "68a565c71dcfd70e59b2659cec765e704949b088e288648483680470c7827792"
+          }
+        }
+      },
+      "bundle": "caddy-busybox-1.37.0-r34"
     }
   },
   "schemaVersion": 1,
