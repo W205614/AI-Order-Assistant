@@ -8,9 +8,9 @@
 |---|---|---|
 | `java-gateway/src/main/resources/static/assets/vendor/qrcodegen.js` | [Project Nayuki](https://github.com/nayuki/QR-Code-generator)，MIT，Copyright (c) Project Nayuki | 原文件含完整版权和许可；[vendor 索引](java-gateway/src/main/resources/static/assets/vendor/README.md)记录下载来源与摘要，静态检查核验原始字节 |
 
-历史 go-jose v3 派生补丁保留上游声明：Copyright 2014 Square Inc.。0.1.3 已迁移到上游 jose/v4，活跃构建不再使用该补丁；[历史补丁说明](https://github.com/W205614/AI-Order-Assistant/blob/2e974980a637b598add862f939ce92e1bd5f6d9d/deploy/caddy/patches/README.md)、完整 Apache-2.0 文本及原对应源码仍在历史提交和原 `go-base` 来源包中保留。
+历史 go-jose v3 派生补丁保留上游声明：Copyright 2014 Square Inc.。0.1.3 已迁移到上游 jose/v4，活跃构建不再使用该补丁；[历史补丁说明](https://github.com/WangJinyangX/AI-Order-Assistant/blob/2e974980a637b598add862f939ce92e1bd5f6d9d/deploy/caddy/patches/README.md)、完整 Apache-2.0 文本及原对应源码仍在历史提交和原 `go-base` 来源包中保留。
 
-`docs/screenshots/` 保存[当前版本演示截图](README.md#页面预览)。[v0.2.2 验收实拍](https://github.com/W205614/AI-Order-Assistant/blob/95400251ecafcd4e439b1a849326f120407c36e6/docs/verification/2026-11-27-v0.2.2.md)保留在对应的历史提交中。页面其余图形为仓库内 SVG、CSS 及文字。
+`docs/screenshots/` 保存[当前版本演示截图](README.md#页面预览)。[v0.2.2 验收实拍](https://github.com/WangJinyangX/AI-Order-Assistant/blob/95400251ecafcd4e439b1a849326f120407c36e6/docs/verification/2026-11-27-v0.2.2.md)保留在对应的历史提交中。页面其余图形为仓库内 SVG、CSS 及文字。
 
 ## 应用依赖与构建产物
 
@@ -27,9 +27,9 @@ Agent 0.3.1 的 [Python 依赖变更清单](licenses/agent-python-0.3.1.json) �
 
 当前 `v0.3.1` 沿用 v0.2.10 的 Alpine 运行时材料，并更新上方列出的三个 Python 包，提供同版 Gateway、Agent 两张 GHCR Docker/OCI 镜像。镜像内 `/licenses` 提供实际组件清单。 [应用分发](docs/distribution.md) · [v0.2.10 运行时材料](#v0210-运行时材料) · [配套镜像源码与许可](deploy/security-runtimes.md) · [沿用的 v0.2.0 应用增量材料](docs/distribution.md#v020-应用增量材料)
 
-`v0.1.0` 和 `v0.1.1` 仅分发源码。`v0.1.2` 曾分发源码、Java ZIP、Maven 薄 JAR/POM/自身源码 JAR 和两张 GHCR 镜像。旧 Maven 应用包清退后，第三方源码、通知及必要历史附件继续保留。Agent 源码安装使用两份 requirements，容器按实际 Python 包、原生扩展和运行时核对许可。Spring Boot 可执行 JAR 与历史 Maven 薄 JAR 各有对应的依赖清单。 [v0.1.3 清退记录](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.1.3)
+`v0.1.0` 和 `v0.1.1` 仅分发源码。`v0.1.2` 曾分发源码、Java ZIP、Maven 薄 JAR/POM/自身源码 JAR 和两张 GHCR 镜像。旧 Maven 应用包清退后，第三方源码、通知及必要历史附件继续保留。Agent 源码安装使用两份 requirements，容器按实际 Python 包、原生扩展和运行时核对许可。Spring Boot 可执行 JAR 与历史 Maven 薄 JAR 各有对应的依赖清单。 [v0.1.3 清退记录](https://github.com/WangJinyangX/AI-Order-Assistant/releases/tag/v0.1.3)
 
-v0.2.2 Gateway 镜像包含 Alpine `libexpat 2.11.0-r0`。对应源码、原始 MIT 通知及 Alpine 打包来源见 [libexpat 对应材料](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.2/AI-Order-Assistant-0.2.2-libexpat-source-materials.tar.gz)。
+v0.2.2 Gateway 镜像包含 Alpine `libexpat 2.11.0-r0`。对应源码、原始 MIT 通知及 Alpine 打包来源见 [libexpat 对应材料](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.2.2/AI-Order-Assistant-0.2.2-libexpat-source-materials.tar.gz)。
 
 Java Release 应用包须随附实际嵌套 JAR 的摘要与版本清单、原始 LICENSE / NOTICE / COPYRIGHT / `about.html`、补充许可文本和来源记录。部分上游 JAR 没有独立许可文件，不能据此认为无署名要求；对应 Maven 源码 JAR 保留上游源码声明，Netty 与 Kotlin 的补充通知按实际版本保留。SBOM 包含的解析组件与最终嵌套 JAR 数量可能不同，分发核对以实际包内容为准。
 
@@ -62,7 +62,7 @@ Java Release 应用包须随附实际嵌套 JAR 的摘要与版本清单、原�
 
 ## 0.1.3 运行时源材料增量
 
-[release-delta-source-inputs.json](licenses/release-delta-source-inputs.json)固定新增 Go、Alpine/JRE、Java 与 GNU runtime 的 289 项输入。完整来源包、原始通知和逐成员清单分别为 `AI-Order-Assistant-0.1.3-release-delta-source-materials.tar.gz`、`AI-Order-Assistant-0.1.3-release-delta-NOTICES.txt` 和同名 manifest，发布到 [v0.1.3 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.1.3)。镜像发布前必须验证这些实际公开资产；保留原 v0.1.2 包及其摘要，不覆盖附件。
+[release-delta-source-inputs.json](licenses/release-delta-source-inputs.json)固定新增 Go、Alpine/JRE、Java 与 GNU runtime 的 289 项输入。完整来源包、原始通知和逐成员清单分别为 `AI-Order-Assistant-0.1.3-release-delta-source-materials.tar.gz`、`AI-Order-Assistant-0.1.3-release-delta-NOTICES.txt` 和同名 manifest，发布到 [v0.1.3 Release](https://github.com/WangJinyangX/AI-Order-Assistant/releases/tag/v0.1.3)。镜像发布前必须验证这些实际公开资产；保留原 v0.1.2 包及其摘要，不覆盖附件。
 
 Gateway 的 140 项实际嵌套依赖中，138 项与旧 Java ZIP 完全一致；Okio JVM 3.4.0、Kotlin common 1.8.0 的完整源码和原始声明在新增量包中。Temurin Alpine JRE 25.0.5+8 与官方 musl 二进制逐文件对应，复用旧包中的同版完整 OpenJDK 源码及 184 项相同 legal 内容，新增实际 Alpine recipe/source 与构建入口。
 
@@ -90,7 +90,7 @@ Gateway/Agent 候选还核对 Java 依赖、Python 包及原生扩展、OS、JRE
 
 ## v0.2.4 安全补丁材料
 
-Gateway 和 Agent 镜像的对应源码、实际版本与原始许可记录在各自的 `/licenses`。新增 Tomcat、FastAPI、Temurin 和 Alpine 源码由正式发布附件提供。[v0.2.4 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.2.4)
+Gateway 和 Agent 镜像的对应源码、实际版本与原始许可记录在各自的 `/licenses`。新增 Tomcat、FastAPI、Temurin 和 Alpine 源码由正式发布附件提供。[v0.2.4 Release](https://github.com/WangJinyangX/AI-Order-Assistant/releases/tag/v0.2.4)
 
 ## v0.2.5 MySQL 配套镜像
 
@@ -100,10 +100,10 @@ Caddy 对应材料覆盖 Alpine 3.23 层里的 BusyBox、apk-tools 与 OpenSSL 3
 
 ## v0.2.10 运行时材料
 
-Gateway 和 Agent 的 `apk-tools` 和 `libapk` 更新到 `3.0.12-r0`。两张镜像均在 `/licenses/alpine-v0.2.10/` 提供源码、Alpine 配方、补丁与原始许可。此前未变化的组件继续使用原有来源和通知。 [输入锁](licenses/runtime-source-20261212.json) · [源码附件](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.10/AI-Order-Assistant-0.2.10-alpine-runtime-sources.tar.gz)
+Gateway 和 Agent 的 `apk-tools` 和 `libapk` 更新到 `3.0.12-r0`。两张镜像均在 `/licenses/alpine-v0.2.10/` 提供源码、Alpine 配方、补丁与原始许可。此前未变化的组件继续使用原有来源和通知。 [输入锁](licenses/runtime-source-20261212.json) · [源码附件](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.2.10/AI-Order-Assistant-0.2.10-alpine-runtime-sources.tar.gz)
 
 ## v0.2.6 运行时材料
 
-Agent 镜像使用 Alpine `libffi 3.8.3-r0`、`sqlite-libs 3.54.1-r0`、`xz-libs 5.8.5-r0`。附件提供源包、配方、补丁及原始许可。镜像内 `/licenses/alpine-v0.2.6/source-inputs.json` 记录固定源和摘要，`/licenses/source-materials.json` 索引应用依赖的既有源码附件。 [v0.2.6 Alpine 源码附件](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.6/AI-Order-Assistant-0.2.6-alpine-source-materials.tar.gz)
+Agent 镜像使用 Alpine `libffi 3.8.3-r0`、`sqlite-libs 3.54.1-r0`、`xz-libs 5.8.5-r0`。附件提供源包、配方、补丁及原始许可。镜像内 `/licenses/alpine-v0.2.6/source-inputs.json` 记录固定源和摘要，`/licenses/source-materials.json` 索引应用依赖的既有源码附件。 [v0.2.6 Alpine 源码附件](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.2.6/AI-Order-Assistant-0.2.6-alpine-source-materials.tar.gz)
 
 MySQL 与备份镜像使用 Oracle Linux 签名包，新增的 OpenSSL 和 openssl-libs 版本为 3.5.10-1.0.1.el9_9。两个 RPM 的来源及 SHA-256 见 [MySQL 构建文件](deploy/mysql/Dockerfile)。官方公告提供 `glib2`、`zstd` 和 `rpm` 对应源码。Prometheus、Alertmanager 和 Caddy 的 Go 工具链及模块源码由各自的输入锁固定，`klauspost/compress v1.20.2` 的锁包含对应 Go 源码包和原始许可。 [glib2 公告](https://linux.oracle.com/errata/ELSA-2026-109517.html) · [zstd 公告](https://linux.oracle.com/errata/ELSA-2026-109348.html) · [rpm 公告](https://linux.oracle.com/errata/ELSA-2026-111400.html) · [Go 运行时输入锁](licenses/runtime-source-20261210.json) · [压缩模块源码锁](licenses/compress-1.20.2-source.json)

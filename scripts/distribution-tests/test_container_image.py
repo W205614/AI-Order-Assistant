@@ -103,7 +103,7 @@ class ContainerImageDockerTest(FileFixture):
         target_tag = images.STAGING_PREFIX + "fixture-" + nonce + ":verified"
         owned_images = []
         source_id = None
-        fixture_label = "io.github.w205614.ai-order-assistant.fixture"
+        fixture_label = "io.github.wangjinyangx.ai-order-assistant.fixture"
         try:
             lower = self.root / "lower"
             lower.mkdir()
@@ -144,7 +144,7 @@ class ContainerImageDockerTest(FileFixture):
             (notices / "THIRD-PARTY-NOTICES.txt").write_text("fixture attribution and license", encoding="utf-8")
             (notices / "source-materials.json").write_text('{"materials": []}', encoding="utf-8")
             args = argparse.Namespace(image=source["Id"], tag=target_tag, source_revision=REVISION,
-                                      source_url="https://github.com/W205614/AI-Order-Assistant",
+                                      source_url="https://github.com/WangJinyangX/AI-Order-Assistant",
                                       materials_url="https://example.invalid/exact-fixture-materials.tar.gz",
                                       version="fixture", title="Isolated fixture", notices=notices,
                                       notice_file="THIRD-PARTY-NOTICES.txt", source_manifest="source-materials.json",

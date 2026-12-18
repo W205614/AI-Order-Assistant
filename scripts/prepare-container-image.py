@@ -11,9 +11,9 @@ import subprocess
 import tarfile
 import uuid
 
-OWNER_LABEL = "io.github.w205614.ai-order-assistant.preparation"
-SOURCE_IMAGE_LABEL = "io.github.w205614.ai-order-assistant.source-image"
-MATERIALS_LABEL = "io.github.w205614.ai-order-assistant.materials"
+OWNER_LABEL = "io.github.wangjinyangx.ai-order-assistant.preparation"
+SOURCE_IMAGE_LABEL = "io.github.wangjinyangx.ai-order-assistant.source-image"
+MATERIALS_LABEL = "io.github.wangjinyangx.ai-order-assistant.materials"
 STAGING_PREFIX = "ai-order-assistant-staging-"
 RUNTIME_DEFAULTS = {
     "User": "",

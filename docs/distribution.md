@@ -1,6 +1,6 @@
 # 应用分发
 
-应用通过 Gateway、Agent 两张 Docker/OCI 镜像交付。Maven 用于 Java 源码构建和测试。 [v0.3.1 应用镜像与许可](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.1)
+应用通过 Gateway、Agent 两张 Docker/OCI 镜像交付。Maven 用于 Java 源码构建和测试。 [v0.3.1 应用镜像与许可](https://github.com/WangJinyangX/AI-Order-Assistant/releases/tag/v0.3.1)
 
 ## 当前部署版本 v0.3.1
 
@@ -8,7 +8,7 @@
 
 ## 版本与镜像身份
 
-平台为 **Linux amd64**。`v0.3.1` 标签对应应用源码和部署配置，提交为 `ade9798aa4ef11e142f0b110a60b65b01b063348`。两张应用镜像使用该完整 SHA 作为 GHCR 标签。[分发提交 19183b8](https://github.com/W205614/AI-Order-Assistant/tree/19183b8fdd4c6a07128d933a05d7d692320f4470) 补充了本版镜像摘要和验收结果。源码标签中的清单仍指向 v0.3.0，请使用[本版清单](https://github.com/W205614/AI-Order-Assistant/blob/19183b8fdd4c6a07128d933a05d7d692320f4470/licenses/ghcr-candidates.json)或下文的固定摘要。
+平台为 **Linux amd64**。`v0.3.1` 标签对应应用源码和部署配置，提交为 `ade9798aa4ef11e142f0b110a60b65b01b063348`。两张应用镜像使用该完整 SHA 作为 GHCR 标签。[分发提交 19183b8](https://github.com/WangJinyangX/AI-Order-Assistant/tree/19183b8fdd4c6a07128d933a05d7d692320f4470) 补充了本版镜像摘要和验收结果。源码标签中的清单仍指向 v0.3.0，请使用[本版清单](https://github.com/WangJinyangX/AI-Order-Assistant/blob/19183b8fdd4c6a07128d933a05d7d692320f4470/licenses/ghcr-candidates.json)或下文的固定摘要。
 
 ### GHCR 应用镜像
 
@@ -28,15 +28,15 @@
 
 ## 首次镜像启动
 
-此流程用于全新仓库目录与空业务卷。检出 `v0.3.1` 标签，在仓库根目录运行以下 PowerShell 命令。首次下载与构建需要联网，并需空出 9090 和 19091 端口。 [v0.3.1 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.1)
+此流程用于全新仓库目录与空业务卷。检出 `v0.3.1` 标签，在仓库根目录运行以下 PowerShell 命令。首次下载与构建需要联网，并需空出 9090 和 19091 端口。 [v0.3.1 Release](https://github.com/WangJinyangX/AI-Order-Assistant/releases/tag/v0.3.1)
 
 ```powershell
 $project = 'ai-order-assistant'
 $envPath = Join-Path $PWD '.env'
 $env:APP_REVISION = git rev-parse HEAD
 .\scripts\initialize-env.ps1 -EnvPath $envPath
-$gatewayImage = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:ffa54d33065fa6eb0d54466a3902e83cae87e84915e36da2ec83856c74d3c629'
-$agentImage = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:285e2fc9fe2b51e65d6b705aa77748bd97013d40dd9e67664d33cf3f68102d73'
+$gatewayImage = 'ghcr.io/wangjinyangx/ai-order-assistant-gateway@sha256:ffa54d33065fa6eb0d54466a3902e83cae87e84915e36da2ec83856c74d3c629'
+$agentImage = 'ghcr.io/wangjinyangx/ai-order-assistant-agent@sha256:285e2fc9fe2b51e65d6b705aa77748bd97013d40dd9e67664d33cf3f68102d73'
 docker pull --platform linux/amd64 $gatewayImage
 if ($LASTEXITCODE -ne 0) { throw 'Gateway pull failed' }
 docker pull --platform linux/amd64 $agentImage
@@ -68,8 +68,8 @@ foreach ($image in ($images | Sort-Object -Unique)) {
 
 ```bash
 export APP_REVISION="$(git rev-parse HEAD)"
-gateway='ghcr.io/w205614/ai-order-assistant-gateway@sha256:ffa54d33065fa6eb0d54466a3902e83cae87e84915e36da2ec83856c74d3c629'
-agent='ghcr.io/w205614/ai-order-assistant-agent@sha256:285e2fc9fe2b51e65d6b705aa77748bd97013d40dd9e67664d33cf3f68102d73'
+gateway='ghcr.io/wangjinyangx/ai-order-assistant-gateway@sha256:ffa54d33065fa6eb0d54466a3902e83cae87e84915e36da2ec83856c74d3c629'
+agent='ghcr.io/wangjinyangx/ai-order-assistant-agent@sha256:285e2fc9fe2b51e65d6b705aa77748bd97013d40dd9e67664d33cf3f68102d73'
 docker pull --platform linux/amd64 "$gateway" &&
 docker pull --platform linux/amd64 "$agent" &&
 docker tag "$gateway" ai-order-assistant-gateway:latest &&
@@ -88,15 +88,15 @@ docker compose --env-file .env -p ai-order-assistant -f docker-compose.yml up --
 
 ## 已有数据的升级
 
-以下命令用于已有数据的本机默认 Compose 部署。进入原部署目录，继续使用原有 `.env`、项目名及数据卷。先停止业务和后台写入，保留旧 MySQL 运行并导出日常库。恢复时用 `-RestoreImage ai-order-assistant-mysql-runtime:8.4.13.1-security1` 指定下方构建的新镜像，用 `-SourceProject ai-order-assistant` 或 `-SourceContainer` 比较源库与恢复库的指纹。使用实际备份文件与对应报告替换下方占位路径。 [v0.3.1 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.3.1) · [备份和独立恢复命令](operations.md#备份恢复与清理)
+以下命令用于已有数据的本机默认 Compose 部署。进入原部署目录，继续使用原有 `.env`、项目名及数据卷。先停止业务和后台写入，保留旧 MySQL 运行并导出日常库。恢复时用 `-RestoreImage ai-order-assistant-mysql-runtime:8.4.13.1-security1` 指定下方构建的新镜像，用 `-SourceProject ai-order-assistant` 或 `-SourceContainer` 比较源库与恢复库的指纹。使用实际备份文件与对应报告替换下方占位路径。 [v0.3.1 Release](https://github.com/WangJinyangX/AI-Order-Assistant/releases/tag/v0.3.1) · [备份和独立恢复命令](operations.md#备份恢复与清理)
 
 如果日常备份已停用，使用 `backup-db.ps1 -OutputDirectory <新建的私有目录>` 单独导出一次，保留日常停用标记和监控状态。备份与报告需保留到升级和复验完成。
 
 先构建 MySQL、Redis 和 Prometheus，再用新版 MySQL 镜像独立恢复。恢复验证通过后，按完整仓库摘要部署 Gateway 和 Agent，发布脚本会使用已经构建的配套镜像。
 
 ```powershell
-$gatewayImage = 'ghcr.io/w205614/ai-order-assistant-gateway@sha256:ffa54d33065fa6eb0d54466a3902e83cae87e84915e36da2ec83856c74d3c629'
-$agentImage = 'ghcr.io/w205614/ai-order-assistant-agent@sha256:285e2fc9fe2b51e65d6b705aa77748bd97013d40dd9e67664d33cf3f68102d73'
+$gatewayImage = 'ghcr.io/wangjinyangx/ai-order-assistant-gateway@sha256:ffa54d33065fa6eb0d54466a3902e83cae87e84915e36da2ec83856c74d3c629'
+$agentImage = 'ghcr.io/wangjinyangx/ai-order-assistant-agent@sha256:285e2fc9fe2b51e65d6b705aa77748bd97013d40dd9e67664d33cf3f68102d73'
 git fetch origin tag v0.3.1
 if ($LASTEXITCODE -ne 0) { throw 'Deployment tag fetch failed' }
 git switch --detach v0.3.1
@@ -119,11 +119,11 @@ if ($LASTEXITCODE -ne 0) { throw 'Release deployment failed' }
 
 ## 历史 Maven 入口迁移
 
-Maven 仅用于 Java 源码构建和测试。v0.1.2 曾发布的薄 JAR、POM 和自身源码 JAR 已清退，回执见 [v0.1.3 Release](https://github.com/W205614/AI-Order-Assistant/releases/tag/v0.1.3)。历史标签、发行页、Java ZIP、第三方源码与原始通知继续保留。
+Maven 仅用于 Java 源码构建和测试。v0.1.2 曾发布的薄 JAR、POM 和自身源码 JAR 已清退，回执见 [v0.1.3 Release](https://github.com/WangJinyangX/AI-Order-Assistant/releases/tag/v0.1.3)。历史标签、发行页、Java ZIP、第三方源码与原始通知继续保留。
 
 ## 容器的许可与对应源码
 
-v0.3.1 应用镜像内的 `/licenses` 索引记录实际组件、对应源码和原始许可。Gateway 的 Java 依赖保持不变。Agent 镜像内的 `/licenses/python-v0.3.1/` 包含[本次更新的 Python 包](../licenses/agent-python-0.3.1.json)的源码及许可。两张镜像沿用 v0.2.10 的 Alpine 源码附件和校验清单。配套监控与反代镜像的 Go 1.27.5 输入单独固定。 [Alpine 源码](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.10/AI-Order-Assistant-0.2.10-alpine-runtime-sources.tar.gz) · [SHA-256 清单](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.10/AI-Order-Assistant-0.2.10-SHA256SUMS.txt) · [Alpine 输入锁](../licenses/runtime-source-20261212.json) · [Go 1.27.5 输入锁](../licenses/runtime-source-20261210.json)
+v0.3.1 应用镜像内的 `/licenses` 索引记录实际组件、对应源码和原始许可。Gateway 的 Java 依赖保持不变。Agent 镜像内的 `/licenses/python-v0.3.1/` 包含[本次更新的 Python 包](../licenses/agent-python-0.3.1.json)的源码及许可。两张镜像沿用 v0.2.10 的 Alpine 源码附件和校验清单。配套监控与反代镜像的 Go 1.27.5 输入单独固定。 [Alpine 源码](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.2.10/AI-Order-Assistant-0.2.10-alpine-runtime-sources.tar.gz) · [SHA-256 清单](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.2.10/AI-Order-Assistant-0.2.10-SHA256SUMS.txt) · [Alpine 输入锁](../licenses/runtime-source-20261212.json) · [Go 1.27.5 输入锁](../licenses/runtime-source-20261210.json)
 
 <details>
 <summary>历史基础镜像、对应源码与许可核验步骤</summary>
@@ -134,12 +134,12 @@ v0.3.1 应用镜像内的 `/licenses` 索引记录实际组件、对应源码和
 
 | 标识 | 对应源码与原始通知 |
 |---|---|
-| `go-base` | [Go 基础材料](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-go-base-source-materials.tar.gz)：411 个模块版本项、主要程序源码、重建入口及已有工具链源码 |
-| `ui` | [Web UI 材料](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-ui-source-materials.tar.gz)：Prometheus/Alertmanager 实际嵌入页面的来源、依赖锁和原始许可通知 |
-| `os` | [OS/runtime 材料](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-os-source-materials.tar.gz)：基础层、BusyBox/uClibc、25 组 Caddy 系统源版本、Gateway/Agent 系统及语言运行时源码、配方和完整法律文本 |
-| `go-additional` | [Go 追加材料](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-go-additional-source-materials.tar.gz)：其余 8 个模块版本项和另一版工具链源码 |
+| `go-base` | [Go 基础材料](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-go-base-source-materials.tar.gz)：411 个模块版本项、主要程序源码、重建入口及已有工具链源码 |
+| `ui` | [Web UI 材料](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-ui-source-materials.tar.gz)：Prometheus/Alertmanager 实际嵌入页面的来源、依赖锁和原始许可通知 |
+| `os` | [OS/runtime 材料](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-os-source-materials.tar.gz)：基础层、BusyBox/uClibc、25 组 Caddy 系统源版本、Gateway/Agent 系统及语言运行时源码、配方和完整法律文本 |
+| `go-additional` | [Go 追加材料](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.2/AI-Order-Assistant-0.1.2-go-additional-source-materials.tar.gz)：其余 8 个模块版本项和另一版工具链源码 |
 
-这四份历史材料覆盖 419 个 Go 模块版本项及 Go `1.26.8`、`1.26.10`、`1.27.3` 三版标准库源码。v0.1.3 增量归档补充当时新增的 28 个 Go 模块版本项及 Java、OS/runtime 对应材料，源包 SHA-256 为 `a65624290909fbd83c56421f25334da99aa87347a08c6a97819bcb0e3e8243d0`。 [源材料](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-release-delta-source-materials.tar.gz) · [全文通知](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-release-delta-NOTICES.txt) · [摘要清单](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-release-delta-source-materials.manifest.json)
+这四份历史材料覆盖 419 个 Go 模块版本项及 Go `1.26.8`、`1.26.10`、`1.27.3` 三版标准库源码。v0.1.3 增量归档补充当时新增的 28 个 Go 模块版本项及 Java、OS/runtime 对应材料，源包 SHA-256 为 `a65624290909fbd83c56421f25334da99aa87347a08c6a97819bcb0e3e8243d0`。 [源材料](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-release-delta-source-materials.tar.gz) · [全文通知](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-release-delta-NOTICES.txt) · [摘要清单](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.3/AI-Order-Assistant-0.1.3-release-delta-source-materials.manifest.json)
 
 BusyBox材料保留精确上游镜像层映射、配置、补丁、Buildroot和uClibc。v0.1.3的Java实际140个运行依赖中138个与更早材料字节相同，Okio/Kotlin两项升级补充精确材料；Agent的Python依赖、原生扩展及语言运行时按实际镜像核对。不能用基础设施Go清单替代Java/Python分发材料，也不因旧Maven入口清退删除这些材料。
 
@@ -161,7 +161,7 @@ BusyBox材料保留精确上游镜像层映射、配置、补丁、Buildroot和u
 <details>
 <summary>v0.1.4 应用增量源码与通知</summary>
 
-v0.1.4 应用另提供[固定应用增量源包](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.4/AI-Order-Assistant-0.1.4-application-delta-source-materials.tar.gz)、[完整原始通知](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.4/AI-Order-Assistant-0.1.4-application-delta-NOTICES.txt)及[逐成员摘要清单](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.1.4/AI-Order-Assistant-0.1.4-application-delta-source-materials.manifest.json)。源包 SHA-256 为 `a69e40fe57ce64d76c8cda4a25917771549353404329e993940b3fbc2973fb23`，固定输入见 [application-0.1.4-source-inputs.json](../licenses/application-0.1.4-source-inputs.json)。它补充 Okio 3.18.2、六个升级的 Python 分发以及 pydantic-core 锁中六个新增 Rust crate 版本的精确源码、匹配 wheel 与原始法律文本；其余组件按镜像 `/licenses/inventories/` 继续对应上述历史材料。下载新增量包不能代替历史完整源码和通知，Go 1.27.4 基础设施补件也不能代替本应用增量。
+v0.1.4 应用另提供[固定应用增量源包](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.4/AI-Order-Assistant-0.1.4-application-delta-source-materials.tar.gz)、[完整原始通知](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.4/AI-Order-Assistant-0.1.4-application-delta-NOTICES.txt)及[逐成员摘要清单](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.1.4/AI-Order-Assistant-0.1.4-application-delta-source-materials.manifest.json)。源包 SHA-256 为 `a69e40fe57ce64d76c8cda4a25917771549353404329e993940b3fbc2973fb23`，固定输入见 [application-0.1.4-source-inputs.json](../licenses/application-0.1.4-source-inputs.json)。它补充 Okio 3.18.2、六个升级的 Python 分发以及 pydantic-core 锁中六个新增 Rust crate 版本的精确源码、匹配 wheel 与原始法律文本；其余组件按镜像 `/licenses/inventories/` 继续对应上述历史材料。下载新增量包不能代替历史完整源码和通知，Go 1.27.4 基础设施补件也不能代替本应用增量。
 
 </details>
 
@@ -169,6 +169,6 @@ v0.1.4 应用另提供[固定应用增量源包](https://github.com/W205614/AI-O
 
 v0.2.0 的实际组件清单和第三方许可位于两个应用镜像的 `/licenses`。本版增量包含更新的 Java/Python 依赖和 Alpine 源码与配方，来源见[固定输入锁](../licenses/application-0.2.0-source-inputs.json)。镜像所用历史组件的对应材料按镜像内清单获取。
 
-- [应用增量源包](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.0/AI-Order-Assistant-0.2.0-application-delta-source-materials.tar.gz)
-- [完整原始通知](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.0/AI-Order-Assistant-0.2.0-application-delta-NOTICES.txt)
-- [逐成员摘要清单](https://github.com/W205614/AI-Order-Assistant/releases/download/v0.2.0/AI-Order-Assistant-0.2.0-application-delta-source-materials.manifest.json)
+- [应用增量源包](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.2.0/AI-Order-Assistant-0.2.0-application-delta-source-materials.tar.gz)
+- [完整原始通知](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.2.0/AI-Order-Assistant-0.2.0-application-delta-NOTICES.txt)
+- [逐成员摘要清单](https://github.com/WangJinyangX/AI-Order-Assistant/releases/download/v0.2.0/AI-Order-Assistant-0.2.0-application-delta-source-materials.manifest.json)

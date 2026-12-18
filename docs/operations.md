@@ -142,7 +142,7 @@ Caddy、Prometheus 3.16.0 和 Alertmanager 0.34.2 使用 Go 1.27.5、`x/net v0.6
 
 扫描脚本从根配置、公网配置和 operations 覆盖提取实际镜像，按image ID去重，并额外扫描Java构建SBOM。Alertmanager 即使未在本机启动也纳入默认扫描；本地维护镜像须先构建，缺失的第三方运行镜像按既有策略拉取，不启动业务服务。每轮写入新的报告子目录与manifest，包含服务、配置镜像、实际ID/RepoDigests、原始发现及错误；缺镜像、扫描失败、报告损坏或SBOM缺失均使门禁失败。PowerShell可指定 `-ProjectName`、`-OutputDirectory`、`-EnvPath`；显式 `-SkipPublic` 只排除公网代理，仍保留 operations 镜像覆盖。未发布修复的告警保留在扫描报告中。
 
-依赖与镜像扫描见 [security.yml](../.github/workflows/security.yml) 和 [scan-images.ps1](../scripts/scan-images.ps1)。当前门禁覆盖 UNKNOWN、LOW、MEDIUM、HIGH、CRITICAL 全五级；任一未解决漏洞或扫描错误均失败，不以 `ignore-unfixed` 或忽略规则隐藏发现。扫描报告绑定当时数据库和实际制品，不保证未来没有新增告警。微信账单 SHA1 仍有协议兼容约束。[CodeQL 例外与处置记录](https://github.com/W205614/AI-Order-Assistant/blob/c1cffdc4d03e732a2ca142aa27ea5c99be53a869/docs/verification/2026-11-10-release.md)
+依赖与镜像扫描见 [security.yml](../.github/workflows/security.yml) 和 [scan-images.ps1](../scripts/scan-images.ps1)。当前门禁覆盖 UNKNOWN、LOW、MEDIUM、HIGH、CRITICAL 全五级；任一未解决漏洞或扫描错误均失败，不以 `ignore-unfixed` 或忽略规则隐藏发现。扫描报告绑定当时数据库和实际制品，不保证未来没有新增告警。微信账单 SHA1 仍有协议兼容约束。[CodeQL 例外与处置记录](https://github.com/WangJinyangX/AI-Order-Assistant/blob/c1cffdc4d03e732a2ca142aa27ea5c99be53a869/docs/verification/2026-11-10-release.md)
 
 ## AI 预算与降级
 
